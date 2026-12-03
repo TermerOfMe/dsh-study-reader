@@ -103,6 +103,9 @@ globalThis.__ModuleLoader__.load({
         shortcutNeedsSelection: '请先选择文字或框选页面区域',
         shortcutQuestion: 'Q 聚焦提问',
         searchPlaceholder: '搜索正文关键词…',
+        searchCaseSensitive: '区分大小写',
+        searchWholeWord: '整词匹配',
+        searchTextUnit: '文字单元',
         searchEmpty: '输入关键词搜索正文',
         searchNoResult: '没有找到匹配内容',
         searchResults: '找到 {n} 处',
@@ -280,7 +283,14 @@ globalThis.__ModuleLoader__.load({
         pdfRenderFailed: '原貌渲染失败',
         prevPage: '上一页',
         nextPage: '下一页',
-        pageInput: '页码',
+        pageInput: 'PDF 页码',
+        printedPage: '书页', physicalPage: 'PDF 页', pageNumbering: '校准书页',
+        numberingHint: '输入一组对应页码，后续按固定偏移换算。例如 PDF 第 17 页对应书上第 1 页。封面、前言等无正整数书页的页面仍按 PDF 页码浏览。',
+        numberingScope: '搜索、目录、引用和批注中的页码仍为 PDF 物理页码。本设置适用于连续的阿拉伯数字页码；罗马数字前言或中途重新编号请使用 PDF 页码。',
+        numberingInvalid: '请输入有效的正整数；PDF 页码不能超过总页数。',
+        numberingUnavailable: '书页设置未能读取，请重试后再校准。',
+        numberingReset: '清除校准', numberingSaved: '书页设置已保存', numberingRetry: '重试读取书页设置',
+        printedJumpInvalid: '此书页超出当前文档范围。',
         pdfSelectionHint: '直接拖选文字；按住 Ctrl（Mac 为 ⌘）拖动可框选页面区域，作为截图引用。',
         originalNewTab: '新标签页打开原文件',
         annotations: '书签与批注', bookmark: '添加书签', highlight: '高亮', addNote: '批注', editNote: '编辑批注', saveNote: '保存', deleteNote: '删除', noteText: '笔记', noteTags: '标签（逗号分隔）', noteFilter: '搜索原文、笔记或标签', notesEmpty: '还没有书签或批注。选中文字或框选区域即可添加。', notesSaved: '已保存到本机', notesFailed: '批注操作失败', noteDeleteConfirm: '删除这条书签或批注？', annotationType: '类型', allNotes: '全部', noQuote: '页面书签', pageBookmark: '本页书签', onePageOnly: '请在同一页内选择要高亮的文字。', evidenceTitle: '引用依据', evidenceHint: '以下是引用位置的原文，需结合上下文核对回答；定位成功不代表结论已被自动验证。', evidenceNoText: '此位置没有可提取文字，请核对页面图片。', evidenceTruncated: '预览已截取，请打开原文阅读完整上下文。', evidenceNoMapping: '这条引用对应原文文字单元，暂无法准确映射到转换后的 PDF 页。', evidenceJump: '跳到原文', evidenceFailed: '无法定位这条引用', evidenceImageFailed: '页面图片加载失败，可跳到原文查看。', noteLoading: '正在读取批注…',
@@ -352,6 +362,9 @@ globalThis.__ModuleLoader__.load({
         shortcutNeedsSelection: 'Select text or a page region first',
         shortcutQuestion: 'Q focuses the question box',
         searchPlaceholder: 'Search the document…',
+        searchCaseSensitive: 'Match case',
+        searchWholeWord: 'Whole word',
+        searchTextUnit: 'Text unit',
         searchEmpty: 'Type a keyword to search the text',
         searchNoResult: 'No matches',
         searchResults: '{n} matches',
@@ -529,7 +542,14 @@ globalThis.__ModuleLoader__.load({
         pdfRenderFailed: 'Could not render the original view',
         prevPage: 'Previous page',
         nextPage: 'Next page',
-        pageInput: 'Page number',
+        pageInput: 'PDF page number',
+        printedPage: 'Book', physicalPage: 'PDF page', pageNumbering: 'Calibrate book pages',
+        numberingHint: 'Enter one pair of corresponding pages. Later pages use the same offset. For example, PDF page 17 is book page 1. Browse covers and front matter without positive book numbers by PDF page.',
+        numberingScope: 'Search, outline, citations and annotations still use physical PDF pages. Calibration supports consecutive Arabic page numbers; use PDF pages for Roman front matter or numbering restarts.',
+        numberingInvalid: 'Enter positive integers; the PDF page must be within this document.',
+        numberingUnavailable: 'Book page settings could not be loaded. Retry before calibrating.',
+        numberingReset: 'Clear calibration', numberingSaved: 'Book page settings saved', numberingRetry: 'Retry book page settings',
+        printedJumpInvalid: 'This book page is outside the document.',
         pdfSelectionHint: 'Drag to select text; hold Ctrl (⌘ on Mac) and drag to quote a page region as an image.',
         originalNewTab: 'Open original in a new tab',
         annotations: 'Bookmarks & notes', bookmark: 'Add bookmark', highlight: 'Highlight', addNote: 'Add note', editNote: 'Edit annotation', saveNote: 'Save', deleteNote: 'Delete', noteText: 'Note', noteTags: 'Tags (comma separated)', noteFilter: 'Search quote, note or tags', notesEmpty: 'No bookmarks or annotations yet. Select text or a region to add one.', notesSaved: 'Saved on this computer', notesFailed: 'Annotation operation failed', noteDeleteConfirm: 'Delete this bookmark or annotation?', annotationType: 'Type', allNotes: 'All', noQuote: 'Page bookmark', pageBookmark: 'Bookmark this page', onePageOnly: 'Select text within one page to highlight.', evidenceTitle: 'Source evidence', evidenceHint: 'Check the cited source and its context. Locating a source does not automatically verify the answer.', evidenceNoText: 'No extractable text here. Check the page image.', evidenceTruncated: 'Preview is shortened. Open the source for full context.', evidenceNoMapping: 'This source text unit has no exact page mapping in the converted PDF.', evidenceJump: 'Go to source', evidenceFailed: 'Cannot locate this reference', evidenceImageFailed: 'Page image unavailable. Open the source page to check.', noteLoading: 'Loading annotations…',
@@ -1402,31 +1422,29 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       }, [containerRef, enabled])
     }
 
-    /** Case-insensitive search over outline titles and extracted paragraphs. */
-    function searchBlocks(doc, query) {
-      const needle = String(query ?? '').trim().toLowerCase()
-      if (needle === '' || doc === null) return []
-      const results = []
+    /** Search results and page marks share the same normalization and bounds. */
+    function searchBlocks(doc, query, options = {}) {
+      if (doc === null || !searchTextIndex(query, options).text) return []
+      const results = [], pageOccurrences = new Map()
       const push = (text, blockId, page, kind) => {
-        const haystack = text.toLowerCase()
-        const at = haystack.indexOf(needle)
-        if (at < 0) return
-        const start = Math.max(0, at - 36)
-        const end = Math.min(text.length, at + needle.length + 52)
-        results.push({
-          blockId,
-          page,
-          label: doc.pages[page]?.label ?? '',
-          kind,
-          context: text,
-          query: String(query).trim(),
-          prefix: `${start > 0 ? '…' : ''}${text.slice(start, at)}`,
-          match: text.slice(at, at + needle.length),
-          suffix: `${text.slice(at + needle.length, end)}${end < text.length ? '…' : ''}`,
-        })
+        const found = searchTextMatches(text, query, '', options)
+        for (const match of found.matches) {
+          const start = Math.max(0, match.start - 36)
+          const end = Math.min(text.length, match.end + 52)
+          const pageOccurrence = kind === 'text' ? (pageOccurrences.get(page) || 0) : undefined
+          if (kind === 'text') pageOccurrences.set(page, pageOccurrence + 1)
+          results.push({
+            blockId, page, label: doc.pages[page]?.label ?? '', kind,
+            context: text, contextStart: match.start, pageOccurrence,
+            query: String(query).trim(),
+            options: { caseSensitive: !!options.caseSensitive, wholeWord: !!options.wholeWord },
+            prefix: `${start > 0 ? '…' : ''}${text.slice(start, match.start)}`,
+            match: text.slice(match.start, match.end),
+            suffix: `${text.slice(match.end, end)}${end < text.length ? '…' : ''}`,
+          })
+          if (results.length >= SEARCH_RESULT_LIMIT) return
+        }
       }
-      // Outline titles are real text even when the page glyphs have no
-      // ToUnicode mapping, so they make search useful for scanned/vector PDFs.
       for (const item of doc.toc ?? []) {
         push(item.title, item.blockId, item.page, 'toc')
         if (results.length >= SEARCH_RESULT_LIMIT) return results
@@ -1438,39 +1456,63 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       return results
     }
 
-    // Keep UTF-16 offsets back to original text while joining PDF fragments,
-    // wrapped lines, compatibility ligatures and case-insensitive matches.
-    function searchTextIndex(value) {
+    // Preserve UTF-16 source offsets through NFKC expansion, line fragments,
+    // discretionary hyphens and word-breaking hyphens at explicit line ends.
+    function searchTextIndex(value, options = {}) {
       const source = String(value ?? '')
+      const omitted = new Set()
+      for (const match of source.matchAll(/[\p{L}\p{M}][-\u2010][ \t]*\r?\n\s*(?=\p{L})/gu)) {
+        const hyphen = match.index + match[0].search(/[-\u2010]/u)
+        for (let i = hyphen; i < match.index + match[0].length; i++) omitted.add(i)
+      }
       let text = ''
       const starts = [], ends = []
       let offset = 0
       for (const segment of source.matchAll(/\P{M}\p{M}*|\p{M}+/gu)) {
         const character = segment[0]
         const end = offset + character.length
-        const normalized = character.normalize('NFKC').toLowerCase().replace(/[\s\u00ad]/gu, '')
+        let normalized = character.normalize('NFKC')
+        if (!options.caseSensitive) normalized = normalized.toLowerCase()
+        normalized = omitted.has(offset) ? '' : normalized.replace(/[\s\u00ad]/gu, '')
         for (let i = 0; i < normalized.length; i++) { text += normalized[i]; starts.push(offset); ends.push(end) }
         offset = end
       }
       return { text, starts, ends }
     }
 
-    function searchTextMatches(source, query, context = '') {
-      const index = searchTextIndex(source)
-      const needle = searchTextIndex(query).text
+    function searchTextMatches(source, query, context = '', options = {}, selection = {}) {
+      source = String(source ?? '')
+      const index = searchTextIndex(source, options)
+      const needle = searchTextIndex(query, options).text
       if (!needle) return { matches: [], active: -1 }
-      const surrounding = searchTextIndex(context).text
-      const contextAt = surrounding.indexOf(needle)
-      const before = contextAt < 0 ? '' : surrounding.slice(Math.max(0, contextAt - 80), contextAt)
-      const after = contextAt < 0 ? '' : surrounding.slice(contextAt + needle.length, contextAt + needle.length + 80)
+      const surrounding = searchTextIndex(context, options)
+      const selected = Number.isInteger(selection.contextStart)
+        ? surrounding.starts.findIndex(start => start >= selection.contextStart) : -1
+      const contextAt = selected >= 0 && surrounding.text.slice(selected, selected + needle.length) === needle
+        ? selected : surrounding.text.indexOf(needle)
+      const before = contextAt < 0 ? '' : surrounding.text.slice(Math.max(0, contextAt - 80), contextAt)
+      const after = contextAt < 0 ? '' : surrounding.text.slice(contextAt + needle.length, contextAt + needle.length + 80)
+      const word = value => /[\p{L}\p{N}\p{M}_]/u.test(value)
+      const needleCharacters = Array.from(needle)
+      const joined = gap => { const visible = gap.replace(/\u00ad/gu, ''); return visible === '' || /^[-\u2010][ \t]*\r?\n\s*$/u.test(visible) }
       const matches = []
       let active = -1, best = -1, at = 0
       while ((at = index.text.indexOf(needle, at)) >= 0 && matches.length < 2000) {
-        let score = 0
-        for (let i = 1; i <= before.length && at >= i && before[before.length-i] === index.text[at-i]; i++) score++
-        for (let i = 0; i < after.length && after[i] === index.text[at+needle.length+i]; i++) score++
-        if (score > best) { best = score; active = matches.length }
-        matches.push({ start: index.starts[at], end: index.ends[at+needle.length-1] })
+        const start = index.starts[at], end = index.ends[at + needle.length - 1]
+        const left = Array.from(index.text.slice(Math.max(0, at - 2), at)).at(-1) || ''
+        const right = Array.from(index.text.slice(at + needle.length, at + needle.length + 2))[0] || ''
+        const leftContinues = at > 0 && joined(source.slice(index.ends[at - 1], start)) && word(left)
+        const rightContinues = at + needle.length < index.text.length && joined(source.slice(end, index.starts[at + needle.length])) && word(right)
+        const boundary = !options.wholeWord || ((!leftContinues || !word(needleCharacters[0])) && (!rightContinues || !word(needleCharacters.at(-1))))
+        const duplicate = matches.length && matches.at(-1).start === start && matches.at(-1).end === end
+        if (boundary && !duplicate) {
+          let score = 0
+          for (let i = 1; i <= before.length && at >= i && before[before.length-i] === index.text[at-i]; i++) score++
+          for (let i = 0; i < after.length && after[i] === index.text[at+needle.length+i]; i++) score++
+          if (score > best || (score === best && matches.length === selection.pageOccurrence)) { best = score; active = matches.length }
+          // Compatibility expansion can produce several normalized hits in one glyph.
+          matches.push({ start, end })
+        }
         at += needle.length
       }
       return { matches, active }
@@ -1479,15 +1521,16 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
     function pageSearchGeometry(page, hit) {
       const layer = page.querySelector('.dsr-pdf-textLayer')
       if (!layer || layer.dataset.searchPage !== page.dataset.page) return null
-      const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT)
+      const walker = document.createTreeWalker(layer, NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT)
       const nodes = []
       let source = '', node
       while ((node = walker.nextNode())) {
+        if (node.nodeType === 1) { if (node.tagName === 'BR') source += '\n'; continue }
         if (!node.textContent) continue
         nodes.push({ node, start: source.length, end: source.length + node.textContent.length })
         source += node.textContent
       }
-      const found = searchTextMatches(source, hit.query, hit.context)
+      const found = searchTextMatches(source, hit.query, hit.context, hit.options, hit)
       const pageRect = page.getBoundingClientRect()
       const marks = []
       let target = null
@@ -1807,9 +1850,10 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       return at === -1 ? '' : name.slice(at + 1).toLowerCase()
     }
 
-    async function apiGet(path) {
+    async function apiGet(path, options = {}) {
       const response = await fetch(`${APP_BASE}${path}`, {
         method: 'GET',
+        signal: options.signal,
         credentials: 'same-origin',
         cache: 'no-store',
         headers: { accept: 'application/json' },
@@ -3632,13 +3676,18 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     function SearchDialog({ doc, t, onJump, onClose, onQuery, positionStatus }) {
       const [query, setQuery] = useState('')
+      const [options, setOptions] = useState({ caseSensitive: false, wholeWord: false })
       const [active, setActive] = useState(0)
       const [browsing, setBrowsing] = useState(false)
       const panelRef = useRef(null)
       const inputRef = useRef(null)
       const resultRef = useRef(null)
       useModalFocus(true, onClose, panelRef, inputRef)
-      const results = useMemo(() => searchBlocks(doc, query), [doc, query])
+      const results = useMemo(() => searchBlocks(doc, query, options), [doc, query, options])
+      const changeOption = key => {
+        setOptions(previous => ({ ...previous, [key]: !previous[key] }))
+        setActive(0); setBrowsing(false); onQuery()
+      }
       const searchable = doc.blocks.length > 0 || (doc.toc?.length ?? 0) > 0
       const choose = index => {
         if (!results.length) return
@@ -3679,6 +3728,10 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             }),
             h('button', { type: 'button', className: 'dsr-icon-btn', onClick: onClose, title: t('close'), 'aria-label': t('close') }, h(Icon, { name: 'close', size: 13 }))
           ),
+          h('div', { className: 'dsr-search-meta', style: { display: 'flex', gap: '12px', flexWrap: 'wrap' } },
+            [['caseSensitive', 'searchCaseSensitive'], ['wholeWord', 'searchWholeWord']].map(([key, label]) =>
+              h('label', { key, style: { display: 'inline-flex', alignItems: 'center', gap: '4px', cursor: 'pointer' } },
+                h('input', { type: 'checkbox', checked: options[key], onChange: () => changeOption(key) }), t(label)))),
           h('div', { className: 'dsr-search-meta' }, meta),
           positionStatus ? h('div', { className: 'dsr-search-meta', role: 'status' }, t(positionStatus)) : null,
           h('div', { className: 'dsr-search-meta', 'aria-live': 'polite' }, t(browsing ? 'searchBrowseKeys' : 'searchInputKeys')),
@@ -3690,7 +3743,9 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
               onClick: () => choose(index),
             },
               h('span', { className: 'dsr-search-snippet' }, result.prefix, h('mark', null, result.match), result.suffix),
-              h('span', { className: 'dsr-search-page' }, result.label)
+              h('span', { className: 'dsr-search-page' }, Number.isInteger(doc.pages[result.page]?.pdfPage) && doc.pages[result.page].pdfPage >= 1
+                ? 'PDF ' + doc.pages[result.page].pdfPage
+                : doc.extension === 'pdf' ? 'PDF ' + (result.page + 1) : [result.label, t('searchTextUnit')].filter(Boolean).join(' · '))
             )))
         )
       )
@@ -4297,6 +4352,59 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     // ── original view ────────────────────────────────────────────────────────
 
+    function validPageNumbering(value, pageCount = Number.MAX_SAFE_INTEGER) {
+      return value && Number.isSafeInteger(value.physicalPage) && value.physicalPage >= 1 && value.physicalPage <= pageCount
+        && Number.isSafeInteger(value.printedPage) && value.printedPage >= 1
+        ? { physicalPage: value.physicalPage, printedPage: value.printedPage } : null
+    }
+
+    function printedPageNumber(physicalPage, numbering) {
+      const valid = validPageNumbering(numbering)
+      const printed = valid ? physicalPage - valid.physicalPage + valid.printedPage : null
+      return Number.isSafeInteger(printed) && printed >= 1 ? printed : null
+    }
+
+    function physicalPageNumber(printed, numbering, pageCount) {
+      const valid = validPageNumbering(numbering, pageCount)
+      if (!valid || !Number.isSafeInteger(printed) || printed < 1) return null
+      const physical = printed - valid.printedPage + valid.physicalPage
+      return Number.isSafeInteger(physical) && physical >= 1 && physical <= pageCount ? physical : null
+    }
+
+    function PageNumberingDialog({ numbering, pageNumber, pageCount, t, onSave, onClose }) {
+      const ref = useRef(null)
+      const [physical, setPhysical] = useState(String(pageNumber))
+      const [printed, setPrinted] = useState(String(printedPageNumber(pageNumber, numbering) ?? 1))
+      const [saving, setSaving] = useState(false)
+      const [error, setError] = useState('')
+      const printedRef = useRef(null)
+      const close = () => { if (!saving) onClose() }
+      useModalFocus(true, close, ref, printedRef)
+      const save = async reset => {
+        if (saving) return
+        const next = reset ? null : validPageNumbering({ physicalPage: Number(physical), printedPage: Number(printed) }, pageCount)
+        if (!reset && !next) { setError(t('numberingInvalid')); return }
+        setSaving(true); setError('')
+        try { await onSave(next); onClose() }
+        catch (err) { setError(err.message) }
+        finally { setSaving(false) }
+      }
+      return h('div', { className: 'dsr-modal-layer', onMouseDown: event => { if (event.target === event.currentTarget) close() } },
+        h('div', { className: 'dsr-study-dialog', ref, role: 'dialog', 'aria-modal': true, 'aria-label': t('pageNumbering'), tabIndex: -1 },
+          h('div', { className: 'dsr-study-dialog-head' }, h('strong', null, t('pageNumbering')), h('button', { type: 'button', className: 'dsr-icon-btn', disabled: saving, onClick: close, 'aria-label': t('close') }, h(Icon, { name: 'close', size: 14 }))),
+          h('form', { className: 'dsr-study-dialog-body', onSubmit: event => { event.preventDefault(); void save(false) } },
+            h('p', null, t('numberingHint')),
+            h('label', null, t('physicalPage'), h('input', { type: 'number', min: 1, max: pageCount, step: 1, required: true, value: physical, disabled: saving, onChange: event => setPhysical(event.target.value) })),
+            h('label', null, t('printedPage'), h('input', { ref: printedRef, type: 'number', min: 1, step: 1, required: true, value: printed, disabled: saving, onChange: event => setPrinted(event.target.value) })),
+            h('p', { className: 'dsr-note-meta' }, t('numberingScope')),
+            error ? h('div', { className: 'dsr-error-box', role: 'alert' }, error) : null,
+            h('div', { className: 'dsr-note-actions' },
+              h('button', { type: 'submit', className: 'dsr-btn dsr-btn-primary', disabled: saving }, saving ? t('loading') : t('saveNote')),
+              numbering ? h('button', { type: 'button', className: 'dsr-btn', disabled: saving, onClick: () => void save(true) }, t('numberingReset')) : null,
+              h('button', { type: 'button', className: 'dsr-btn', disabled: saving, onClick: close }, t('cancel'))))
+        ))
+    }
+
     function OriginalView({ doc, t, pdfjsInfo, onSelect, onPositionBlock, onPageChange, jumpRequest, onEngine, annotations, onEditNote, onBookmark, onNotes, controlsRef, searchHit, onSearchStatus }) {
       const marksByPage = useMemo(() => { const map = new Map(); for (const item of annotations) { if (!map.has(item.pdfPage)) map.set(item.pdfPage, []); map.get(item.pdfPage).push(item) } return map }, [annotations])
       const [status, setStatus] = useState('loading')
@@ -4329,6 +4437,38 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const [pageSize, setPageSize] = useState({ width: 0, height: 0 })
       const [rendering, setRendering] = useState(false)
       const [pageDraft, setPageDraft] = useState('1')
+      const [numbering, setNumbering] = useState(null)
+      const [numberingReady, setNumberingReady] = useState(false)
+      const [numberingError, setNumberingError] = useState('')
+      const [numberingReload, setNumberingReload] = useState(0)
+      const [numberingOpen, setNumberingOpen] = useState(false)
+      const [printedDraft, setPrintedDraft] = useState('')
+      const [printedError, setPrintedError] = useState(false)
+      const currentPrinted = printedPageNumber(pageNumber, numbering)
+      useEffect(() => {
+        let alive = true
+        const controller = new AbortController()
+        const timer = setTimeout(() => controller.abort(), 15000)
+        setNumberingReady(false); setNumberingError(''); setNumbering(null)
+        void apiGet('/page-numbering?id=' + encodeURIComponent(doc.id), { signal: controller.signal }).then(body => {
+          if (!alive) return
+          if (body.ok !== true || (body.numbering !== null && !validPageNumbering(body.numbering))) throw new Error(tRef.current('numberingUnavailable'))
+          setNumbering(body.numbering); setNumberingReady(true)
+        }).catch(err => { if (alive) setNumberingError(err.message) }).finally(() => clearTimeout(timer))
+        return () => { alive = false; clearTimeout(timer); controller.abort() }
+      }, [doc.id, numberingReload])
+      useEffect(() => { setPrintedDraft(currentPrinted === null ? '' : String(currentPrinted)); setPrintedError(false) }, [pageNumber, numbering])
+      const saveNumbering = async next => {
+        const response = await apiPost('/page-numbering', { docId: doc.id, numbering: next }, { signal: AbortSignal.timeout(15000) })
+        const body = await response.json()
+        if (body.ok !== true || (body.numbering !== null && !validPageNumbering(body.numbering, pageCount))) throw new Error(body.error?.message || tRef.current('numberingUnavailable'))
+        setNumbering(body.numbering)
+      }
+      const commitPrintedDraft = () => {
+        const target = physicalPageNumber(Number(printedDraft), numbering, pageCount)
+        if (target === null) { setPrintedError(true); return }
+        setPrintedError(false); goPage(target)
+      }
       const [engine, setEngine] = useState('')
       const [mode, setMode] = useState(() => readStore('originalMode', 'single') === 'continuous' ? 'continuous' : 'single')
       const stageRef = useRef(null)
@@ -4868,7 +5008,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           }
           else if (command === 'back' || command === 'forward') travel(command)
           else if (command === 'page-number') {
-            const input = root.closest('.dsr-original')?.querySelector('.dsr-pdf-page-input')
+            const pager = root.closest('.dsr-original')
+            const input = pager?.querySelector('.dsr-printed-page-input') || pager?.querySelector('.dsr-pdf-page-input')
             input?.focus({ preventScroll: true }); input?.select()
           } else if (command === 'zoom-in' || command === 'zoom-out') changeZoom({ mode: 'custom', percent: Math.min(300, Math.max(25, Math.round(width / naturalSize.width * 100) + (command === 'zoom-in' ? 25 : -25))) })
           else return false
@@ -4927,6 +5068,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
               title: t('prevPage') + ' (← / A)',
               'aria-label': t('prevPage'),
             }, h('span', { style: { display: 'flex', transform: 'rotate(180deg)' } }, h(Icon, { name: 'chevron', size: 13 }))),
+            h('span', { className: 'dsr-pdf-count' }, t('physicalPage')),
             h('input', {
               className: 'dsr-pdf-page-input',
               inputMode: 'numeric',
@@ -4954,6 +5096,24 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
               'aria-label': t('nextPage'),
             }, h(Icon, { name: 'chevron', size: 13 }))
           ),
+          numbering ? h('div', { className: 'dsr-pdf-pager' },
+            h('label', { className: 'dsr-pdf-count', htmlFor: 'dsr-printed-page' }, t('printedPage')),
+            h('input', {
+              id: 'dsr-printed-page', className: 'dsr-pdf-page-input dsr-printed-page-input', inputMode: 'numeric', value: printedDraft,
+              placeholder: '—', disabled: status !== 'ready', 'aria-label': t('printedPage'), 'aria-invalid': printedError,
+              title: t('printedPage') + ' (G)',
+              onChange: event => { setPrintedDraft(event.target.value.replace(/[^\d]/g, '')); setPrintedError(false) },
+              onKeyDown: event => {
+                if (event.nativeEvent.isComposing || event.keyCode === 229) return
+                if (event.key === 'Enter' || event.key === 'Escape') {
+                  event.preventDefault(); event.stopPropagation()
+                  if (event.key === 'Enter') { if (physicalPageNumber(Number(printedDraft), numbering, pageCount) === null) { setPrintedError(true); return }; commitPrintedDraft() }
+                  else { setPrintedDraft(currentPrinted === null ? '' : String(currentPrinted)); setPrintedError(false) }
+                  scrollRef.current?.focus({ preventScroll: true })
+                }
+              },
+            })) : null,
+          h('button', { type: 'button', className: 'dsr-btn', disabled: status !== 'ready' || !numberingReady, onClick: () => setNumberingOpen(true) }, t('pageNumbering')),
           h('button', { type: 'button', className: 'dsr-btn', disabled: status !== 'ready', onClick: () => onBookmark(pageNumber), title: t('pageBookmark') }, '◆'),
           h('button', { type: 'button', className: 'dsr-btn', onClick: onNotes }, t('annotations')),
           h('a', { className: 'dsr-btn', href: fallbackUrl, target: '_blank', rel: 'noreferrer noopener' }, t('originalNewTab'))
@@ -4962,6 +5122,9 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           ? h('div', { className: 'dsr-original-warnings' },
             h('div', { className: 'dsr-warning' }, h(Icon, { name: 'alert', size: 12 }), h('span', null, tr(t, 'pdfCompatWarning', { version: pluginVersion || '?' }))))
           : null,
+        numberingOpen ? h(PageNumberingDialog, { numbering, pageNumber, pageCount, t, onSave: saveNumbering, onClose: () => setNumberingOpen(false) }) : null,
+        numberingError ? h('div', { className: 'dsr-warning', role: 'status', style: { padding: '7px 12px' } }, t('numberingUnavailable'), ' ', h('button', { type: 'button', className: 'dsr-mini-btn', onClick: () => setNumberingReload(value => value + 1) }, t('numberingRetry'))) : null,
+        printedError ? h('div', { className: 'dsr-warning', role: 'alert', style: { padding: '7px 12px' } }, t('printedJumpInvalid')) : null,
         positionWarning ? h('div', { className: 'dsr-warning', role: 'status', style: { padding: '7px 12px' } }, t('readingPositionFallback')) : null,
         status === 'loading'
           ? h('div', { className: 'dsr-original-loading' }, h(Spinner, null), h('span', null, t('originalLoading')))
@@ -6195,7 +6358,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         const token = uid()
         setSelection(null)
         setSearchPositionStatus('searchPositionLoading')
-        setSearchHit({ pageNumber, query: result.query, context: result.context, token, approximate: doc.extension !== 'pdf' && physical !== pageNumber })
+        setSearchHit({ pageNumber, query: result.query, context: result.context, contextStart: result.contextStart, pageOccurrence: result.pageOccurrence, options: result.options, token, approximate: doc.extension !== 'pdf' && physical !== pageNumber })
         setPositionBlock(result.blockId)
         setJumpRequest(previous => ({ pageNumber, blockId: result.blockId, token: (previous?.token ?? 0) + 1 }))
       }, [doc, pdfPageCount])

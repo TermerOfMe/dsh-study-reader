@@ -26,6 +26,45 @@ const slices = (text, result) => result.matches.map(({ start, end }) => {
   return text.slice(start, end)
 })
 
+test('explicit line-end hyphens normalize symmetrically and preserve ordinary hyphens', () => {
+  const text = 'inter-\r\n national inter‐\n national state-of-the-art'
+  assert.deepEqual(slices(text, find(text, 'international')), ['inter-\r\n national', 'inter‐\n national'])
+  assert.deepEqual(slices('international', find('international', 'inter-\nnational')), ['international'])
+  assert.equal(find(text, 'stateoftheart').matches.length, 0)
+})
+
+test('match case still applies NFKC without folding case', () => {
+  const text = 'Target target Ｔａｒｇｅｔ'
+  assert.deepEqual(slices(text, find(text, 'Target', '', { caseSensitive: true })), ['Target', 'Ｔａｒｇｅｔ'])
+  assert.deepEqual(slices(text, find(text, 'target', '', { caseSensitive: true })), ['target'])
+})
+
+test('whole words use source word boundaries despite normalized whitespace removal', () => {
+  const text = 'cat scatter cat2 _cat cat-like cat. cat dog'
+  assert.deepEqual(slices(text, find(text, 'cat', '', { wholeWord: true })), ['cat', 'cat', 'cat', 'cat'])
+  assert.equal(find('oﬃce', 'ffi', '', { wholeWord: true }).matches.length, 0)
+  assert.equal(find('ﬃ', 'f', '', { wholeWord: true }).matches.length, 0)
+  assert.equal(find('𝒜cat', 'cat', '', { wholeWord: true }).matches.length, 0)
+  assert.equal(find('cat\u00adhedral', 'cat', '', { wholeWord: true }).matches.length, 0)
+  assert.equal(find('cat-\nhedral', 'cat', '', { wholeWord: true }).matches.length, 0)
+  assert.equal(find('cat-\nhedral', 'hedral', '', { wholeWord: true }).matches.length, 0)
+  assert.equal(find('cat-\nhedral', 'cathedral', '', { wholeWord: true }).matches.length, 1)
+})
+
+test('explicit context offset selects each repeated occurrence in the same paragraph', () => {
+  const text = 'needle red needle blue needle'
+  for (const [ordinal, match] of find(text, 'needle').matches.entries()) {
+    assert.equal(find(text, 'needle', text, {}, { contextStart: match.start, pageOccurrence: ordinal }).active, ordinal)
+  }
+})
+
+test('identical paragraph contexts break score ties by physical-page occurrence', () => {
+  const text = 'needle / needle / needle'
+  assert.equal(find(text, 'needle', 'needle', {}, { contextStart: 0, pageOccurrence: 2 }).active, 2)
+  assert.equal(find('ﬃ', 'f').matches.length, 1, 'one source glyph produces only one result')
+})
+
+
 test('precomposed and combining accents map to complete source clusters', () => {
   const text = 'cafe\u0301 / café'
   const result = find(text, 'CAFÉ')

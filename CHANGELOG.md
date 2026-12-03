@@ -11,6 +11,19 @@ the project adheres to [Semantic Versioning](https://semver.org/).
 - Multi-document tabs.
 - Split `client.js` into source modules behind a small bundler step.
 
+## [1.18.0] - 2026-11-20
+
+### Added
+- 工具栏新增“校准书页”：指定 PDF 物理页与书上页码的一组对应关系，按固定偏移显示/跳转；PDF 与书页输入框并存，G 优先书页；支持清除校准、无书页前言及截取片段的范围校验。
+- 校准按文档路径原子保存到 Host 独立目录，重启、浏览器端口变化后仍可恢复；失败显示原因/重试，不修改原文件或原有引用、批注和阅读坐标。
+- 搜索新增大小写与整词选项，同一段每次命中独立列出并定位；新增对应回归。
+
+### Fixed
+- 搜索列表与页内标黄统一 Unicode 兼容归一化、空白、软连字符和换行断词处理，修复连字、全角与重复命中匹配不一致。
+
+### Documentation
+- 记录用户已完成 1.17.11 真实交互验收且体验完善；与本轮新功能自动验证范围分别说明。
+
 ## [1.17.11] - 2026-11-19
 
 ### Fixed
