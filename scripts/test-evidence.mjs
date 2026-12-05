@@ -8,6 +8,30 @@ const pdf = () => ({ kind: 'pdf', title: 'Evidence',
   blocks: [{ id: 0, page: 0, text: 'Definition stated here.' }, { id: 1, page: 1, text: 'A later result.' }],
   toc: [], stats: { chars: 40 } })
 
+test('PDF block rectangles are forwarded for highlighted previews', () => {
+  const doc = pdf()
+  doc.id = 'doc-1'
+  doc.canPreview = true
+  doc.blocks[1].rects = [[0.1, 0.2, 0.3, 0.04], [0.1, 0.25, 0.28, 0.04]]
+  const value = resolveEvidence(doc, '[B1]', { pageCount: 8 })
+  assert.deepEqual(value.blocks[0].rects, doc.blocks[1].rects)
+  assert.equal(value.blocks[0].text, 'A later result.')
+  assert.equal(value.blocks[0].pdfPage, 4)
+  assert.equal(value.documentId, 'doc-1')
+  assert.equal(value.canPreview, true)
+  doc.blocks[0].rects = [[0.1, 0.1, 0.2, 0.04]]
+  const spanned = resolveEvidence(doc, '[B0–B1]', { pageCount: 8 })
+  assert.deepEqual(spanned.blocks.map(block => block.pdfPage), [1, 4])
+  const page = resolveEvidence(doc, '[第 3 页]', { pageCount: 8 })
+  assert.equal(page.blocks.length, 0)
+  assert.equal(page.canPreview, true)
+  const plain = resolveEvidence(pdf(), '[B1]', { pageCount: 8 })
+  assert.equal(plain.blocks[0].rects, undefined)
+  assert.equal(plain.canPreview, false)
+  const word = { kind: 'docx', canPreview: false, id: 'w', pages: [{ label: '第 1 节', pdfPage: 3 }], blocks: [{ id: 0, page: 0, text: 'x' }] }
+  assert.equal(resolveEvidence(word, '[B0]', { pageCount: 9 }).canPreview, false)
+})
+
 test('block references resolve the actual physical page after empty pages were dropped', () => {
   const doc = pdf(), original = structuredClone(doc)
   const value = resolveEvidence(doc, '[B1]', { pageCount: 8 })

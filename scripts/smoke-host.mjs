@@ -339,6 +339,11 @@ try {
   expect(invalidAnnotation.status===400,'out-of-document annotation page rejected')
   const evidence=await getJson('/evidence?id='+doc.id+'&ref='+encodeURIComponent('[B0]'))
   expect(evidence.status===200 && evidence.body.evidence.pdfPage===1 && evidence.body.evidence.quote.includes('Hello'),'block evidence resolves real source')
+  const highlighted=evidence.body.evidence.blocks[0]?.rects
+  expect(Array.isArray(highlighted) && highlighted.length>0,'evidence exposes page-relative rectangles for highlighting')
+  expect(evidence.body.evidence.blocks[0]?.pdfPage===1,'highlight rectangles carry their physical page')
+  expect(highlighted.every(rect=>Array.isArray(rect)&&rect.length===4&&rect.every(Number.isFinite)&&rect[0]>=0&&rect[1]>=0&&rect[0]+rect[2]<=1.0001&&rect[1]+rect[3]<=1.0001),'highlight rectangles stay inside the page')
+  expect(evidence.body.evidence.documentId===doc.id && evidence.body.evidence.canPreview===true,'evidence names the document whose page image shows it')
   const pageEvidence=await getJson('/evidence?id='+doc.id+'&ref='+encodeURIComponent('[第 2 页]'))
   expect(pageEvidence.status===200 && pageEvidence.body.evidence.pdfPage===2,'physical page evidence resolves')
   const invalidEvidence=await getJson('/evidence?id='+doc.id+'&ref='+encodeURIComponent('[第 999 页]')+'&pages=999')
@@ -347,6 +352,7 @@ try {
   expect(combinedEvidence.status===200 && combinedEvidence.body.evidence.pdfPage===1 && combinedEvidence.body.evidence.quote.includes('Hello'),'combined page and block evidence resolves')
   const referenceEvidence=await getJson('/evidence?ref='+encodeURIComponent('[第 2 页 · B1]')+'&path='+encodeURIComponent('C:\\tmp\\paper.pdf'))
   expect(referenceEvidence.status===200 && referenceEvidence.body.evidence.blockId===1 && referenceEvidence.body.evidence.documentTitle,'evidence resolves inside an @-referenced document by path')
+  expect(typeof referenceEvidence.body.evidence.documentId==='string' && referenceEvidence.body.evidence.documentId!==doc.id && referenceEvidence.body.evidence.canPreview===true,'referenced evidence previews its own document')
 
   const asked = await post('/ask', {
     docId: doc.id,

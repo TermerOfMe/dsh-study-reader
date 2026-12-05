@@ -60,6 +60,23 @@ test('the same combined token resolves through the Host evidence resolver', () =
   assert.equal(referenced.blockId, 28)
 })
 
+test('the evidence dialog highlights the cited lines on the page instead of printing them', () => {
+  const start = source.indexOf('    function EvidenceDialog(')
+  const end = source.indexOf('    function AnnotationDialog(')
+  assert.ok(start > 0 && end > start, 'EvidenceDialog must be extractable')
+  const dialog = source.slice(start, end)
+  assert.match(dialog, /className: ?'dsr-evidence-hit'/)
+  assert.match(dialog, /w=2400/)
+  assert.match(dialog, /data\.canPreview === true/)
+  assert.match(dialog, /data\.documentId/)
+  assert.match(dialog, /hits\.map\(/)
+  assert.match(dialog, /block\?\.pdfPage !== shotPage/)
+  // The text excerpt survives only as the fallback when no page image exists.
+  assert.match(dialog, /data\.quote \? h\('blockquote'/)
+  assert.match(dialog, /imageError \? h\('p'/)
+  assert.match(source, /\.dsr-evidence-hit\{[^}]*mix-blend-mode:multiply/)
+})
+
 test('the evidence dialog routes R citations to their document path', () => {
   assert.match(source, /'\/evidence\?ref='\+encodeURIComponent\(reference\)\+'&path='\+encodeURIComponent\(referencePath\)/)
   assert.match(source, /citationReferences: requestReferences/)

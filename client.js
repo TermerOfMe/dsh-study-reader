@@ -358,7 +358,7 @@ globalThis.__ModuleLoader__.load({
         printedJumpInvalid: '此书页超出当前文档范围。',
         pdfSelectionHint: '直接拖选文字；按住 Ctrl（Mac 为 ⌘）拖动框选页面区域，按 Z 存入摘录或作为截图引用。',
         originalNewTab: '新标签页打开原文件',
-        annotations: '书签与批注', bookmark: '添加书签', highlight: '高亮', addNote: '批注', editNote: '编辑批注', saveNote: '保存', deleteNote: '删除', noteText: '笔记', noteTags: '标签（逗号分隔）', noteFilter: '搜索原文、笔记或标签', notesEmpty: '还没有书签或批注。选中文字或框选区域即可添加。', notesSaved: '已保存到本机', notesFailed: '批注操作失败', noteDeleteConfirm: '删除这条书签或批注？', annotationType: '类型', allNotes: '全部', noQuote: '页面书签', pageBookmark: '本页书签', onePageOnly: '请在同一页内选择要高亮的文字。', evidenceTitle: '引用依据', evidenceReferenceHint: '这条引用来自你用 @ 引用的其他文档；以下是对应原文，不代表当前文档的位置。', evidenceHint: '以下是引用位置的原文，需结合上下文核对回答；定位成功不代表结论已被自动验证。', evidenceNoText: '此位置没有可提取文字，请核对页面图片。', evidenceTruncated: '预览已截取，请打开原文阅读完整上下文。', evidenceNoMapping: '这条引用对应原文文字单元，暂无法准确映射到转换后的 PDF 页。', evidenceJump: '跳到原文', evidenceFailed: '无法定位这条引用', evidenceImageFailed: '页面图片加载失败，可跳到原文查看。', noteLoading: '正在读取批注…',
+        annotations: '书签与批注', bookmark: '添加书签', highlight: '高亮', addNote: '批注', editNote: '编辑批注', saveNote: '保存', deleteNote: '删除', noteText: '笔记', noteTags: '标签（逗号分隔）', noteFilter: '搜索原文、笔记或标签', notesEmpty: '还没有书签或批注。选中文字或框选区域即可添加。', notesSaved: '已保存到本机', notesFailed: '批注操作失败', noteDeleteConfirm: '删除这条书签或批注？', annotationType: '类型', allNotes: '全部', noQuote: '页面书签', pageBookmark: '本页书签', onePageOnly: '请在同一页内选择要高亮的文字。', evidenceTitle: '引用依据', evidenceReferenceHint: '这条引用来自你用 @ 引用的其他文档；下方内容属于该文档，不是当前文档。', evidenceHint: '引用原文已在下方页面中高亮；需结合上下文核对回答，定位成功不代表结论已被自动验证。', evidenceHighlight: '高亮处为引用原文', evidenceNoHighlight: '这一页没有可定位的文字，已显示整页。', evidenceFit: '适应宽度', evidenceNoText: '此位置没有可提取文字，请核对页面图片。', evidenceTruncated: '预览已截取，请打开原文阅读完整上下文。', evidenceNoMapping: '这条引用对应原文文字单元，暂无法准确映射到转换后的 PDF 页。', evidenceJump: '跳到原文', evidenceFailed: '无法定位这条引用', evidenceImageFailed: '页面图片加载失败，可跳到原文查看。', noteLoading: '正在读取批注…',
         zoomWidth: '适合页宽', zoomPage: '适合整页', zoomLabel: '缩放', zoomWheelIn: 'Ctrl+滚轮向上', zoomWheelOut: 'Ctrl+滚轮向下', navBack: '返回阅读位置（Alt+←）', navForward: '前进（Alt+→）',
         pdfPageOf: '第 {current} / {total} 页',
         pdfPageLabel: '第 {n} 页',
@@ -682,7 +682,7 @@ globalThis.__ModuleLoader__.load({
         printedJumpInvalid: 'This book page is outside the document.',
         pdfSelectionHint: 'Drag to select text; hold Ctrl (⌘ on Mac) and drag to quote or excerpt a page region.',
         originalNewTab: 'Open original in a new tab',
-        annotations: 'Bookmarks & notes', bookmark: 'Add bookmark', highlight: 'Highlight', addNote: 'Add note', editNote: 'Edit annotation', saveNote: 'Save', deleteNote: 'Delete', noteText: 'Note', noteTags: 'Tags (comma separated)', noteFilter: 'Search quote, note or tags', notesEmpty: 'No bookmarks or annotations yet. Select text or a region to add one.', notesSaved: 'Saved on this computer', notesFailed: 'Annotation operation failed', noteDeleteConfirm: 'Delete this bookmark or annotation?', annotationType: 'Type', allNotes: 'All', noQuote: 'Page bookmark', pageBookmark: 'Bookmark this page', onePageOnly: 'Select text within one page to highlight.', evidenceTitle: 'Source evidence', evidenceReferenceHint: 'This citation comes from a document you cited with @; the excerpt below belongs to that document, not to this one.', evidenceHint: 'Check the cited source and its context. Locating a source does not automatically verify the answer.', evidenceNoText: 'No extractable text here. Check the page image.', evidenceTruncated: 'Preview is shortened. Open the source for full context.', evidenceNoMapping: 'This source text unit has no exact page mapping in the converted PDF.', evidenceJump: 'Go to source', evidenceFailed: 'Cannot locate this reference', evidenceImageFailed: 'Page image unavailable. Open the source page to check.', noteLoading: 'Loading annotations…',
+        annotations: 'Bookmarks & notes', bookmark: 'Add bookmark', highlight: 'Highlight', addNote: 'Add note', editNote: 'Edit annotation', saveNote: 'Save', deleteNote: 'Delete', noteText: 'Note', noteTags: 'Tags (comma separated)', noteFilter: 'Search quote, note or tags', notesEmpty: 'No bookmarks or annotations yet. Select text or a region to add one.', notesSaved: 'Saved on this computer', notesFailed: 'Annotation operation failed', noteDeleteConfirm: 'Delete this bookmark or annotation?', annotationType: 'Type', allNotes: 'All', noQuote: 'Page bookmark', pageBookmark: 'Bookmark this page', onePageOnly: 'Select text within one page to highlight.', evidenceTitle: 'Source evidence', evidenceReferenceHint: 'This citation comes from a document you cited with @; what follows belongs to that document, not to this one.', evidenceHint: 'The cited source is highlighted on the page below. Check its context; locating a source does not automatically verify the answer.', evidenceHighlight: 'Highlighted text is the cited source', evidenceNoHighlight: 'This page has no locatable text; the whole page is shown.', evidenceFit: 'Fit width', evidenceNoText: 'No extractable text here. Check the page image.', evidenceTruncated: 'Preview is shortened. Open the source for full context.', evidenceNoMapping: 'This source text unit has no exact page mapping in the converted PDF.', evidenceJump: 'Go to source', evidenceFailed: 'Cannot locate this reference', evidenceImageFailed: 'Page image unavailable. Open the source page to check.', noteLoading: 'Loading annotations…',
         zoomWidth: 'Fit width', zoomPage: 'Fit page', zoomLabel: 'Zoom', zoomWheelIn: 'Ctrl+Wheel up', zoomWheelOut: 'Ctrl+Wheel down', navBack: 'Reading back (Alt+Left)', navForward: 'Reading forward (Alt+Right)',
         pdfPageOf: 'Page {current} / {total}',
         pdfPageLabel: 'Page {n}',
@@ -1167,7 +1167,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-pdf-page-placeholder{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:20px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-secondary);font-size:10.5px;line-height:1.5;text-align:center;pointer-events:none}
 .dsr-pdf-page-placeholder .dsr-spinner{border-color:var(--dsw-alias-border-l2);border-top-color:var(--dsw-alias-label-primary)}
 .dsr-pdf-page{position:relative;flex:none;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-secondary);box-shadow:0 8px 28px color-mix(in srgb,var(--dsw-alias-label-primary) 16%,transparent);overflow:hidden}
-.dsr-mark-layer{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}.dsr-mark{position:absolute;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 22%,transparent);border-bottom:1px solid color-mix(in srgb,var(--dsw-alias-brand-primary) 60%,transparent)}.dsr-mark-note{position:absolute;pointer-events:auto;min-width:18px;height:19px;padding:0 3px;border:1px solid var(--dsw-alias-border-l2);border-radius:4px;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-brand-primary);font-size:11px;cursor:pointer}.dsr-study-dialog{width:min(720px,100%);max-height:88vh;display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 20px 60px color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent);overflow:hidden}.dsr-study-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid var(--dsw-alias-border-l1)}.dsr-study-dialog-body{padding:16px;overflow:auto;min-height:0;font-size:12px;line-height:1.65}.dsr-study-dialog-body label{display:block;margin:10px 0 4px}.dsr-study-dialog-body textarea,.dsr-study-dialog-body input{width:100%;box-sizing:border-box;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l1);border-radius:6px;padding:8px;font:inherit}.dsr-study-dialog-body textarea{min-height:130px;resize:vertical}.dsr-note-row{border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:10px;margin:9px 0}.dsr-note-row blockquote,.dsr-evidence-quote{white-space:pre-wrap;margin:8px 0;padding:9px 11px;border-left:2px solid var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2);max-height:240px;overflow:auto}.dsr-note-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:10px}.dsr-evidence-image{display:block;max-width:100%;height:auto;margin:12px auto;border:1px solid var(--dsw-alias-border-l1)}.dsr-note-meta{color:var(--dsw-alias-label-secondary);font-size:11px}.dsr-note-filter{display:flex;gap:8px}.dsr-note-filter input{flex:1;min-width:0}
+.dsr-mark-layer{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}.dsr-mark{position:absolute;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 22%,transparent);border-bottom:1px solid color-mix(in srgb,var(--dsw-alias-brand-primary) 60%,transparent)}.dsr-mark-note{position:absolute;pointer-events:auto;min-width:18px;height:19px;padding:0 3px;border:1px solid var(--dsw-alias-border-l2);border-radius:4px;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-brand-primary);font-size:11px;cursor:pointer}.dsr-study-dialog{width:min(720px,100%);max-height:88vh;display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 20px 60px color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent);overflow:hidden}.dsr-study-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid var(--dsw-alias-border-l1)}.dsr-study-dialog-body{padding:16px;overflow:auto;min-height:0;font-size:12px;line-height:1.65}.dsr-study-dialog-body label{display:block;margin:10px 0 4px}.dsr-study-dialog-body textarea,.dsr-study-dialog-body input{width:100%;box-sizing:border-box;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l1);border-radius:6px;padding:8px;font:inherit}.dsr-study-dialog-body textarea{min-height:130px;resize:vertical}.dsr-note-row{border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:10px;margin:9px 0}.dsr-note-row blockquote,.dsr-evidence-quote{white-space:pre-wrap;margin:8px 0;padding:9px 11px;border-left:2px solid var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2);max-height:240px;overflow:auto}.dsr-note-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:10px}.dsr-evidence-dialog{width:min(980px,100%);max-height:92vh}.dsr-evidence-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 6px}.dsr-evidence-hint{color:var(--dsw-alias-label-secondary);font-size:11px}.dsr-evidence-viewport{position:relative;max-height:64vh;overflow:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base)}.dsr-evidence-shot{position:relative;margin:0 auto}.dsr-evidence-page{display:block;width:100%;height:auto;user-select:none}.dsr-evidence-hit{position:absolute;pointer-events:none;border-radius:2px;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 26%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--dsw-alias-brand-primary) 55%,transparent);mix-blend-mode:multiply}.dsr-evidence-actions{display:flex;justify-content:flex-end;margin-top:10px}.dsr-note-meta{color:var(--dsw-alias-label-secondary);font-size:11px}.dsr-note-filter{display:flex;gap:8px}.dsr-note-filter input{flex:1;min-width:0}
 .dsr-pdf-canvas{display:block;position:absolute;inset:0;width:100%;height:100%;filter:var(--dsr-pdf-filter,none)}
 .dsr-pdf-textLayer{position:absolute;inset:0;overflow:clip;opacity:1;line-height:1;text-align:initial;letter-spacing:normal;word-spacing:normal;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;caret-color:CanvasText;z-index:2;--total-scale-factor:1;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor) * var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size))}
 .dsr-pdf-textLayer span,.dsr-pdf-textLayer br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%;user-select:text}
@@ -6501,12 +6501,14 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     function EvidenceDialog({ doc, reference, referencePath = '', pageCount, t, onClose, onJump }) {
       const ref = useRef(null)
+      const viewportRef = useRef(null)
       const [data,setData] = useState(null), [error,setError] = useState(''), [imageError,setImageError] = useState(false)
+      const [zoom,setZoom] = useState(1)
       const external = typeof referencePath === 'string' && referencePath !== ''
       useModalFocus(true,onClose,ref)
       useEffect(() => {
         let alive=true
-        setData(null);setError('');setImageError(false)
+        setData(null);setError('');setImageError(false);setZoom(1)
         const query = external
           ? '/evidence?ref='+encodeURIComponent(reference)+'&path='+encodeURIComponent(referencePath)
           : '/evidence?id='+encodeURIComponent(doc.id)+'&ref='+encodeURIComponent(reference)+'&pages='+pageCount
@@ -6515,19 +6517,69 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           .catch(err => {if(alive)setError(err.message)})
         return ()=>{alive=false}
       },[doc.id,reference,referencePath,external,pageCount,t])
+      // Prefer the source page itself: the cited lines are highlighted on it, so
+      // the dialog does not repeat the excerpt as text.
+      const shotPage = data !== null && !imageError && Number.isInteger(data.pdfPage) && data.canPreview === true ? data.pdfPage : null
+      const shotId = shotPage === null ? '' : (typeof data.documentId === 'string' && data.documentId !== '' ? data.documentId : doc.id)
+      const hits = []
+      if (shotPage !== null) {
+        for (const block of Array.isArray(data.blocks) ? data.blocks : []) {
+          // A range can span pages; only rectangles from the previewed page fit.
+          if (block?.pdfPage !== shotPage) continue
+          for (const rect of Array.isArray(block?.rects) ? block.rects : []) {
+            if (!Array.isArray(rect) || rect.length < 4) continue
+            const [x,y,width,height] = rect.map(Number)
+            if (![x,y,width,height].every(Number.isFinite)) continue
+            if (width <= 0 || height <= 0 || x < 0 || y < 0 || x + width > 1.0001 || y + height > 1.0001) continue
+            hits.push([x,y,width,height])
+          }
+        }
+      }
+      const step = delta => setZoom(current => {
+        const levels = [1,1.25,1.5,2,2.5,3]
+        const nearest = levels.reduce((best,level) => Math.abs(level-current) < Math.abs(best-current) ? level : best, levels[0])
+        return levels[Math.max(0, Math.min(levels.length-1, levels.indexOf(nearest)+delta))]
+      })
+      // Keep the cited lines in view when the page is taller than the preview.
+      const revealCitation = () => {
+        const viewport = viewportRef.current
+        if (!viewport || zoom !== 1 || hits.length === 0) return
+        const pageHeight = viewport.scrollHeight
+        const target = hits[0][1]*pageHeight + hits[0][3]*pageHeight/2 - viewport.clientHeight/2
+        viewport.scrollTop = Math.max(0, Math.min(viewport.scrollHeight - viewport.clientHeight, target))
+      }
       return h('div',{className:'dsr-modal-layer',onMouseDown:event=>{if(event.target===event.currentTarget)onClose()}},
-        h('div',{className:'dsr-study-dialog',ref,role:'dialog','aria-modal':true,'aria-label':t('evidenceTitle'),tabIndex:-1},
+        h('div',{className:'dsr-study-dialog dsr-evidence-dialog',ref,role:'dialog','aria-modal':true,'aria-label':t('evidenceTitle'),tabIndex:-1},
           h('div',{className:'dsr-study-dialog-head'},h('strong',null,t('evidenceTitle')+' · '+reference),h('button',{type:'button',className:'dsr-icon-btn',onClick:onClose,'aria-label':t('close')},h(Icon,{name:'close',size:14}))),
           h('div',{className:'dsr-study-dialog-body'},
             h('p',{className:'dsr-note-meta'}, external ? t('evidenceReferenceHint') : t('evidenceHint')),
             error ? h('div',{className:'dsr-error-box'},error) : !data ? h(Spinner) : h(React.Fragment,null,
               data.documentTitle ? h('p',{className:'dsr-note-meta'}, t('referenceLabel')+' · '+data.documentTitle) : null,
               data.label ? h('p',{className:'dsr-note-meta'}, data.label) : null,
-              data.quote ? h('blockquote',{className:'dsr-evidence-quote'},data.quote) : h('p',null,t('evidenceNoText')),
-              data.truncated ? h('p',{className:'dsr-note-meta'},t('evidenceTruncated')) : null,
-              !external && !Number.isInteger(data.pdfPage) ? h('p',{className:'dsr-note-meta'},t('evidenceNoMapping')) : null,
-              !external && Number.isInteger(data.pdfPage) ? h(React.Fragment,null,
-                imageError ? h('p',{className:'dsr-error-box'},t('evidenceImageFailed')) : h('img',{className:'dsr-evidence-image',src:APP_BASE+'/page?id='+encodeURIComponent(doc.id)+'&n='+data.pdfPage+'&w=900',alt:data.label || reference,onError:()=>setImageError(true)}),
+              shotPage !== null ? h(React.Fragment,null,
+                h('div',{className:'dsr-evidence-bar'},
+                  h('span',{className:'dsr-evidence-hint'}, hits.length > 0 ? t('evidenceHighlight') : t('evidenceNoHighlight')),
+                  h('div',{className:'dsr-zoom',role:'group','aria-label':t('zoomLabel')},
+                    h('button',{type:'button',className:'dsr-icon-btn','aria-label':t('zoomLabel')+' −',title:t('zoomLabel')+' −',disabled:zoom<=1,onClick:()=>step(-1)},'−'),
+                    h('select',{className:'dsr-select',value:zoom===1?'fit':String(Math.round(zoom*100)),'aria-label':t('zoomLabel'),onChange:event=>setZoom(event.target.value==='fit'?1:Number(event.target.value)/100)},
+                      h('option',{value:'fit'},t('evidenceFit')),
+                      [125,150,200,250,300].map(value=>h('option',{key:value,value:String(value)},value+'%'))),
+                    h('button',{type:'button',className:'dsr-icon-btn','aria-label':t('zoomLabel')+' +',title:t('zoomLabel')+' +',disabled:zoom>=3,onClick:()=>step(1)},'+')
+                  )
+                ),
+                h('div',{className:'dsr-evidence-viewport',ref:viewportRef},
+                  h('div',{className:'dsr-evidence-shot',style:{width:(zoom*100)+'%'}},
+                    h('img',{className:'dsr-evidence-page',src:APP_BASE+'/page?id='+encodeURIComponent(shotId)+'&n='+shotPage+'&w=2400',alt:data.label || reference,draggable:false,onLoad:revealCitation,onError:()=>setImageError(true)}),
+                    hits.map((rect,index)=>h('span',{key:index,className:'dsr-evidence-hit','aria-hidden':true,style:{left:rect[0]*100+'%',top:rect[1]*100+'%',width:rect[2]*100+'%',height:rect[3]*100+'%'}}))
+                  )
+                )
+              ) : h(React.Fragment,null,
+                imageError ? h('p',{className:'dsr-note-meta'},t('evidenceImageFailed')) : null,
+                data.quote ? h('blockquote',{className:'dsr-evidence-quote'},data.quote) : h('p',null,t('evidenceNoText')),
+                data.truncated ? h('p',{className:'dsr-note-meta'},t('evidenceTruncated')) : null,
+                !external && !Number.isInteger(data.pdfPage) ? h('p',{className:'dsr-note-meta'},t('evidenceNoMapping')) : null
+              ),
+              !external && Number.isInteger(data.pdfPage) ? h('div',{className:'dsr-evidence-actions'},
                 h('button',{type:'button',className:'dsr-btn dsr-btn-primary',onClick:()=>{onJump(data.pdfPage,data.blockId);onClose()}},t('evidenceJump'))
               ) : null
             )
