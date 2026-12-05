@@ -122,7 +122,7 @@ globalThis.__ModuleLoader__.load({
         clipsClear: '清空摘录',
         clipsCount: '{n} 条',
         selectionClip: '摘录',
-        resizeSide: '拖动调整聊天栏宽度',
+        resizeSide: '拖动调整聊天栏宽度，双击恢复默认',
         diagnostics: '诊断',
         diagVersion: '插件版本',
         diagEngine: '页面渲染',
@@ -446,7 +446,7 @@ globalThis.__ModuleLoader__.load({
         clipsClear: 'Clear excerpts',
         clipsCount: '{n} saved',
         selectionClip: 'Excerpt',
-        resizeSide: 'Drag to resize the chat panel',
+        resizeSide: 'Drag to resize the chat panel, double-click to reset',
         diagnostics: 'Diagnostics',
         diagVersion: 'Plugin version',
         diagEngine: 'Page rendering',
@@ -4650,6 +4650,17 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       return t('source') === 'Source' ? entry[2] : entry[1]
     }
 
+    const SIDE_DEFAULT_WIDTH = 382
+    const SIDE_RESET_GAP = 360
+
+    // A press on the side divider either starts a drag or means "double-click":
+    // a second press soon after an undragged grab restores the default width.
+    function sideGrabAction(previous, now, button) {
+      if (button !== 0) return 'ignore'
+      const gap = now - previous.at
+      return previous.moved === false && gap >= 0 && gap < SIDE_RESET_GAP ? 'reset' : 'drag'
+    }
+
     function SidePanel({
       doc, t, mode, setMode, panelTab, setPanelTab, messages, busy, onSend, onStop,
       quotes, onRemoveQuote, onPreviewImage, onClearChat, onAhead, onReadPage, translations, targetLanguage, setTargetLanguage,
@@ -4661,10 +4672,19 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const historyAreaRef = useRef(null)
       const historyTriggerRef = useRef(null)
       const [sideWidth, setSideWidth] = useState(() => {
-        const stored = readStore('sideWidth', 382)
-        return Number.isFinite(stored) ? Math.min(760, Math.max(300, stored)) : 382
+        const stored = readStore('sideWidth', SIDE_DEFAULT_WIDTH)
+        return Number.isFinite(stored) ? Math.min(760, Math.max(300, stored)) : SIDE_DEFAULT_WIDTH
       })
       const sideWidthLimit = () => Math.max(300, Math.min(760, Math.round(window.innerWidth * 0.66)))
+      // The stylesheet default is 382px, but the inline width always wins, so a
+      // reset reproduces the initial mount: 382px clamped to the window limit.
+      const sideDefaultWidth = () => Math.min(sideWidthLimit(), SIDE_DEFAULT_WIDTH)
+      const lastGrab = useRef({ at: 0, moved: false })
+      const resetSide = () => {
+        const next = sideDefaultWidth()
+        setSideWidth(next)
+        writeStore('sideWidth', next)
+      }
       const beginSideResize = event => {
         if (event.button !== 0) return
         event.preventDefault()
@@ -4673,6 +4693,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         let latest = startWidth
         const move = current => {
           latest = Math.min(sideWidthLimit(), Math.max(300, startWidth - (current.clientX - startX)))
+          if (Math.abs(current.clientX - startX) > 3) lastGrab.current.moved = true
           setSideWidth(latest)
         }
         const finish = () => {
@@ -4684,6 +4705,16 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         window.addEventListener('pointermove', move)
         window.addEventListener('pointerup', finish)
         window.addEventListener('pointercancel', finish)
+      }
+      const grabSide = event => {
+        if (sideGrabAction(lastGrab.current, Date.now(), event.button) === 'reset') {
+          event.preventDefault()
+          lastGrab.current = { at: 0, moved: false }
+          resetSide()
+          return
+        }
+        lastGrab.current = { at: event.button === 0 ? Date.now() : 0, moved: false }
+        beginSideResize(event)
       }
       const nudgeSide = delta => {
         setSideWidth(current => {
@@ -4729,7 +4760,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           'aria-label': t('resizeSide'),
           title: t('resizeSide'),
           tabIndex: 0,
-          onPointerDown: beginSideResize,
+          onPointerDown: grabSide,
           onKeyDown: event => {
             if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
             event.preventDefault()

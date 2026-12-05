@@ -11,6 +11,14 @@ the project adheres to [Semantic Versioning](https://semver.org/).
 - Multi-document tabs.
 - Split `client.js` into source modules behind a small bundler step.
 
+## [1.24.0] - 2026-12-05
+
+### Added
+- 双击预览与聊天栏之间的分界线即可把聊天栏宽度恢复为默认值（382px，窗口过窄时按可用宽度收紧），恢复后的宽度照旧写入浏览器 localStorage；分界线的悬停提示注明这一操作。
+
+### Documentation
+- README、验收记录补充双击恢复聊天栏默认宽度的说明。
+
 ## [1.23.0] - 2026-12-05
 
 ### Changed
