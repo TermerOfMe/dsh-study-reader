@@ -130,6 +130,26 @@ test('ranges reject missing, ambiguous, reversed, unsafe and unavailable sources
   assert.equal(resolveEvidence(doc, '[B0–B1]'), null)
 })
 
+test('combined page and block labels from tool output resolve without losing the block range', () => {
+  const doc = pdf()
+  const value = resolveEvidence(doc, '[第 4 页 · B1]', { pageCount: 8 })
+  assert.equal(value.quote, 'A later result.')
+  assert.equal(value.pdfPage, 4)
+  assert.equal(value.blockId, 1)
+  assert.equal(value.label, '第 4 页 · B1')
+  for (const ref of ['[B1 · 第 4 页]', '[第 4 页·B1]', '[R1·B1]', '[R1·第 4 页 · B1]', '[第 4 页｜B1]', '[R1｜B1]']) {
+    const resolved = resolveEvidence(doc, ref, { pageCount: 8 })
+    assert.equal(resolved?.blockId, 1, ref)
+    assert.equal(resolved?.quote, 'A later result.', ref)
+  }
+  assert.equal(resolveEvidence(doc, '[R1·第 4 页]', { pageCount: 8 }).pdfPage, 4)
+  // The validated block range wins over a contradictory page hint.
+  assert.equal(resolveEvidence(doc, '[第 1 页 · B1]', { pageCount: 8 }).pdfPage, 4)
+  for (const ref of ['[第 2 页 · 第 4 页]', '[B0 · B1]', '[R1]', '[R1·]', '[第 2 页 · foo]', '[R1·第 2 页 · 第 4 页]']) {
+    assert.equal(resolveEvidence(doc, ref, { pageCount: 8 }), null, ref)
+  }
+})
+
 test('answer prompts distinguish inference and source location while preserving learning policy and AHEAD', () => {
   const doc = pdf()
   for (const mode of ['learn', 'reread']) {

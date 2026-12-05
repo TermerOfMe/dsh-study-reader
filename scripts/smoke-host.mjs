@@ -79,13 +79,23 @@ const llm = {
   async listProviders() { return [{ id: 'fake', name: 'Fake' }, { id: 'selected', name: 'Selected' }] },
   async resolveModelInfo(provider, model) {
     modalityCalls.push({ provider, model })
-    return { inputModalities: ['image'] }
+    return { inputModalities: ['image'], context: { contextWindow: 131072 } }
   },
   async listModels(provider) {
     return [{ provider, id: provider === 'selected' ? 'selected-model' : 'fake-model', name: 'Test model' }]
   },
   stream(options) {
     routedCalls.push({ provider: options.provider, model: options.model })
+    if (options.messages?.[0]?.content?.[0]?.text?.includes('REFERENCE_TOOL_TEST')) {
+      const results = options.messages.filter(message => message.role === 'tool')
+      if (results.length < 1) {
+        return asyncChunks([
+          { type: 'block-end', index: 0, block: { type: 'tool-call', id: 'reference-search', name: 'document_search', arguments: JSON.stringify({ document: 'R1', query: 'Hello', offset: 0, reason: 'Check the referenced document' }) } },
+          { type: 'usage', usage: { inputTokens: 12, outputTokens: 4 } },
+          { type: 'finish', reason: { kind: 'tool-calls' } },
+        ])
+      }
+    }
     if (options.messages?.[0]?.content?.[0]?.text?.includes('ADAPTIVE_TEST')) {
       const results = options.messages.filter(message => message.role === 'tool')
       if (results.length < 2) {
@@ -142,6 +152,14 @@ const ctx = {
     if (name === 'fs') return fs
     if (name === 'llm') return llm
     if (name === 'agentDefaultModel') return { currentSelection: () => ({ provider: 'fake', model: 'fake-model' }) }
+    if (name === 'deepseekAccount') {
+      return {
+        async getState() { return { status: 'credential-stored', links: { usageUrl: 'https://platform.deepseek.com/usage', topUpUrl: 'https://platform.deepseek.com/top_up' } } },
+        async getBalance(metadata) {
+          return { status: 'ready', value: [{ currency: 'CNY', balance: '12.5' }], bonusWallets: [{ currency: 'CNY', balance: '1' }], metadata }
+        },
+      }
+    }
     if (name === 'attachments') {
       return {
         imageLimits: { maxImagesPerMessage: 4 },
@@ -182,7 +200,7 @@ const expect = (condition, message) => {
 }
 
 const annotationDirectory = await mkdtemp(join(tmpdir(), 'dsh-study-http-'))
-const hostConfig = { maxDocumentBytes: 0, visionMaxPages: 2, annotationDirectory, readingPositionDirectory: join(annotationDirectory, 'positions'), conversationDirectory: join(annotationDirectory, 'conversations') }
+const hostConfig = { maxDocumentBytes: 0, visionMaxPages: 2, annotationDirectory, readingPositionDirectory: join(annotationDirectory, 'positions'), conversationDirectory: join(annotationDirectory, 'conversations'), libraryDirectory: join(annotationDirectory, 'library') }
 let host = installStudyHost(ctx, hostConfig)
 const server = createServer((req, res) => {
   if (registered === undefined) {
@@ -244,9 +262,23 @@ try {
   expect(opened.status === 200, `open failed: ${opened.text}`)
   const doc = JSON.parse(opened.text).doc
   expect(typeof doc.id === 'string' && doc.id !== '', 'open should return a document id')
+  const library = await getJson('/library?query=samp')
+  expect(library.status === 200 && library.body.entries.some(entry => entry.name === 'sample.pdf' && entry.missing === false), 'library should list the opened document')
+  const picker = await getJson('/mention?text=sample')
+  expect(picker.status === 200 && picker.body.mode === 'recent' && picker.body.entries.some(entry => entry.name === 'sample.pdf'), 'mention should search recently opened documents')
+  const pickerPath = await getJson('/mention?text=' + encodeURIComponent('C:\\tmp\\'))
+  expect(pickerPath.status === 200 && pickerPath.body.mode === 'path', 'mention should switch to path mode for an address')
 
   const models = await getJson('/models')
   expect(models.status === 200 && models.body.models.some(item => item.provider === 'selected' && item.model === 'selected-model'), 'configured models endpoint returns provider and model names')
+  const usage = await getJson('/usage?provider=selected&model=selected-model')
+  expect(usage.status === 200 && usage.body.model.provider === 'selected' && usage.body.model.model === 'selected-model', 'usage resolves the selected model')
+  expect(usage.body.limits.contextWindow === 131072 && usage.body.limits.inputBudget === 113664 && usage.body.limits.answerBudget === 16384, 'usage computes context, input and answer budgets from the model window')
+  expect(usage.body.limits.readingTotalTokens === 786432 && usage.body.limits.maxInputTokens === 196608, 'usage reports the configured token budgets')
+  expect(usage.body.limits.readingMaxPages === 8 && usage.body.limits.readingMaxUnitsPerCall === 3 && usage.body.limits.readingMaxCallsPerRound === 3 && usage.body.limits.readingMaxRounds === 6, 'usage reports the reading limits')
+  expect(usage.body.limits.maxReferenceDocs === 4 && usage.body.limits.questionChars === 4000 && usage.body.limits.adaptiveContextChars === 8000, 'usage reports reference, question and adaptive context limits')
+  expect(usage.body.account.available === true && usage.body.account.wallets[0].balance === '12.5' && usage.body.account.bonusWallets[0].balance === '1', 'usage returns the signed-in account wallet balances')
+  expect(usage.body.account.links.usageUrl === 'https://platform.deepseek.com/usage', 'usage returns account links')
   const emptyConversations = await getJson('/conversations?id=' + doc.id)
   expect(emptyConversations.status === 200 && emptyConversations.body.conversations.length === 0 && emptyConversations.body.activeId === null, 'new document has no conversations')
   const thread = { id: 'thread-1', title: 'Test', messages: [{ id: 'm1', role: 'user', text: 'Hello', unknown: { page: 2 } }], draft: 'draft', quote: null, modelSelection: { provider: 'selected', model: 'selected-model' }, mode: 'learn', createdAt: Date.now(), updatedAt: Date.now() }
@@ -311,6 +343,10 @@ try {
   expect(pageEvidence.status===200 && pageEvidence.body.evidence.pdfPage===2,'physical page evidence resolves')
   const invalidEvidence=await getJson('/evidence?id='+doc.id+'&ref='+encodeURIComponent('[第 999 页]')+'&pages=999')
   expect(invalidEvidence.status===404,'client page count cannot authorize invalid evidence')
+  const combinedEvidence=await getJson('/evidence?id='+doc.id+'&ref='+encodeURIComponent('[第 1 页 · B0]')+'&pages=2')
+  expect(combinedEvidence.status===200 && combinedEvidence.body.evidence.pdfPage===1 && combinedEvidence.body.evidence.quote.includes('Hello'),'combined page and block evidence resolves')
+  const referenceEvidence=await getJson('/evidence?ref='+encodeURIComponent('[第 2 页 · B1]')+'&path='+encodeURIComponent('C:\\tmp\\paper.pdf'))
+  expect(referenceEvidence.status===200 && referenceEvidence.body.evidence.blockId===1 && referenceEvidence.body.evidence.documentTitle,'evidence resolves inside an @-referenced document by path')
 
   const asked = await post('/ask', {
     docId: doc.id,
@@ -347,6 +383,53 @@ try {
       expect(Number(thumbnail.headers.get('x-page-width')) <= 420, 'context thumbnail should honor the w parameter')
       await thumbnail.arrayBuffer()
     }
+  }
+
+  const multiQuoted = await post('/ask', {
+    docId: doc.id,
+    question: 'MULTI_QUOTE_TEST compare these two passages',
+    mode: 'learn',
+    blockId: 0,
+    selections: [
+      { text: 'Hello world from page one.', pdfPage: 1, source: 'text' },
+      { text: 'Second page text.', pdfPage: 2, source: 'text' },
+    ],
+  })
+  expect(multiQuoted.status === 200, `multi-quote ask failed: ${multiQuoted.text}`)
+  const multiFrames = multiQuoted.text.trim().split('\n').map(line => JSON.parse(line))
+  const multiMeta = multiFrames.find(frame => frame.type === 'meta')
+  expect(multiFrames.some(frame => frame.type === 'done'), 'multi-quote ask should finish')
+  if (multiMeta !== undefined) {
+    const multiDetail = await getJson(`/context?id=${encodeURIComponent(doc.id)}&entry=${encodeURIComponent(multiMeta.contextId)}`)
+    const multiEntry = multiDetail.body?.entry
+    expect(multiEntry.prompt.includes('用户引用了多处原文（共 2 处）'), 'multi-quote prompt numbers both passages')
+    expect(multiEntry.prompt.includes('### 引用 2 · 第 2 页'), 'multi-quote prompt keeps each physical page')
+    expect(multiEntry.notes.selectionCount === 2 && multiEntry.notes.selections[1].pdfPage === 2, 'multi-quote metadata is recorded')
+  }
+
+  const referenced = await post('/ask', {
+    docId: doc.id,
+    question: 'REFERENCE_TOOL_TEST compare Hello with the other book',
+    mode: 'learn',
+    currentPage: 1,
+    blockId: 0,
+    references: [{ path: 'C:\\tmp\\reference.pdf' }, { path: 'C:\\tmp\\denied-reference.pdf' }],
+  })
+  expect(referenced.status === 200, `reference ask failed: ${referenced.text}`)
+  const referenceFrames = referenced.text.trim().split('\n').map(line => JSON.parse(line))
+  const referenceMeta = referenceFrames.find(frame => frame.type === 'meta')
+  const referenceReading = referenceFrames.filter(frame => frame.type === 'reading')
+  expect(referenceReading.some(frame => frame.entry?.document === 'R1'), 'reference tool calls are labelled with the document id')
+  expect(referenceReading.some(frame => String(frame.entry?.summary ?? '').includes('R1')), 'reference reading summaries mention R1')
+  expect(referenceFrames.some(frame => frame.type === 'done'), 'reference ask should finish')
+  if (referenceMeta !== undefined) {
+    const detail = await getJson(`/context?id=${doc.id}&entry=${referenceMeta.contextId}`)
+    const entry = detail.body?.entry
+    expect(entry.prompt.includes('用户 @ 引用的其他文档'), 'reference section is injected into the prompt')
+    expect(entry.prompt.includes('## R1'), 'reference card carries an id')
+    expect(entry.system.includes('@ 引用文档规则'), 'reference rules are appended to the system prompt')
+    expect(entry.notes.references.length === 2 && entry.notes.references[0].id === 'R1', 'reference metadata is recorded')
+    expect(typeof entry.notes.references[1].error === 'string' && entry.notes.references[1].error !== '', 'the unreadable reference reports its error')
   }
 
   const adaptive = await post('/ask', { docId: doc.id, question: 'ADAPTIVE_TEST', mode: 'learn', currentPage: 1, blockId: fullDoc.blocks.length - 1 })
@@ -419,6 +502,7 @@ try {
       expect(details.body.entry.status === (outcome === 'aborted'?'aborted':'error'), endpoint+' audit should not say done after '+outcome)
       if (outcome === 'max-tokens' && endpoint === '/ask') expect(details.body.entry.calls.at(-1).finishReason==='max-tokens', 'request audit retains exact finish reason')
       if (outcome === 'max-tokens') expect(terminal.usage?.outputTokens === 4096, endpoint+' terminal retains output-token usage')
+      if (outcome === 'aborted' && endpoint === '/ask') expect(terminal.usage?.outputTokens === 4096, endpoint+' aborted terminal retains usage so it is counted')
       expect(requests===1, endpoint+' should not silently retry partial '+outcome)
     }
   }

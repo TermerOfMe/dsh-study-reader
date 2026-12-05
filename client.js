@@ -95,7 +95,7 @@ globalThis.__ModuleLoader__.load({
         readPages: '参考页',
         pageShort: '第 {n} 页',
         search: '查找',
-        searchInputKeys: '输入关键词后按 Enter 浏览结果；Esc 返回阅读',
+        searchInputKeys: '输入关键词后按 Enter 浏览结果；Ctrl+F 重新聚焦；Esc 返回阅读',
         searchPositionLoading: '正在定位页内文字…',
         searchPositionApproximate: '已标出此页匹配文字；Office 转换页码为近似映射，请核对是否为所选原文。',
         searchPositionUnavailable: '已到对应页，但页面文字层无法匹配该关键词，不能精确定位或标黄。',
@@ -111,6 +111,18 @@ globalThis.__ModuleLoader__.load({
         searchResults: '找到 {n} 处',
         searchMore: '仅显示前 200 处',
         searchNoText: '这篇文档没有可搜索的文字层',
+        clips: '摘录',
+        clipsTitle: '框选摘录',
+        clipsHint: '按住 Ctrl/⌘ 框选区域后按 Z 保存到这里',
+        clipsEmpty: '还没有摘录。按住 Ctrl/⌘ 在页面上拖出一个区域，再按 Z 保存。',
+        clipsSaved: '已保存到摘录',
+        clipsNeedsRegion: '请先按住 Ctrl/⌘ 在页面上框选区域，再按 Z 保存',
+        clipsJump: '回到框选位置',
+        clipsRemove: '删除这条摘录',
+        clipsClear: '清空摘录',
+        clipsCount: '{n} 条',
+        selectionClip: '摘录',
+        resizeSide: '拖动调整聊天栏宽度',
         diagnostics: '诊断',
         diagVersion: '插件版本',
         diagEngine: '页面渲染',
@@ -156,9 +168,29 @@ globalThis.__ModuleLoader__.load({
         askWithQuote: '就选中的内容提问…',
         send: '发送',
         stop: '停止',
-        composerHint: 'Enter 发送 · Shift + Enter 换行',
+        composerHint: 'Enter 发送 · Shift + Enter 换行 · @ 引用文档',
         quoteLabel: '引用',
+        quotesLabel: '引用 {n} 处',
+        quoteAdded: '已加入引用',
+        quoteMax: '一次最多引用 {n} 处，请先发送或移除一条',
+        quoteDuplicate: '这段内容已经在引用里了',
+        quoteImageHint: '悬停查看缩略图，点击查看完整截图',
+        quoteFull: '查看完整截图',
+        quoteRegionOnly: '区域截图',
         removeQuote: '移除引用',
+        mentionTitle: '引用其他文档',
+        mentionRecent: '最近阅读',
+        mentionPath: '路径补全',
+        mentionEmpty: '没有匹配的文档或文件夹',
+        mentionHint: '↑↓ 选择 · Enter 引用 · Esc 关闭',
+        mentionFolder: '文件夹',
+        mentionMissing: '文件不存在或已移动',
+        mentionMax: '最多同时引用 {n} 份文档',
+        mentionCurrent: '这就是当前文档，不需要引用',
+        mentionFailed: '无法获取最近阅读的文档',
+        mentionUnsupported: '暂不支持这种文件类型',
+        referenceLabel: '引用文档',
+        removeReference: '移除引用文档',
         emptyChatTitle: '从读懂这一段开始',
         emptyChatDesc: '你可以直接提问，也可以先框选一句话，再选择“追问”或“解释”。',
         emptyChatLearning: '学习模式会尽量只用你已经读到的内容；如果后面马上有更系统的解释，它会先提醒你继续读。',
@@ -233,6 +265,39 @@ globalThis.__ModuleLoader__.load({
         usageInput: '输入',
         usageOutput: '输出',
         usageReasoning: '推理',
+        usageTitle: 'Token 用量与额度',
+        usageOpen: '查看本对话的 Token 用量与额度',
+        usageConversation: '本次对话',
+        usageShort: '本对话 {n} tokens',
+        usageAnswers: '回答次数',
+        usageTotal: '累计消耗',
+        usageRequests: '{n} 次回答',
+        usageLatest: '最近一次',
+        usageCache: '缓存',
+        usageCacheValue: '读取 {read} · 写入 {write}',
+        usageQuota: '额度与硬上限',
+        usageAccount: '账户余额',
+        usageRecharge: '充值',
+        usageBonus: '赠送',
+        usageSignedOut: '未登录 DeepSeek 账号',
+        usageUnavailable: '余额暂时不可用',
+        usageUsageLink: '查看用量',
+        usageTopUp: '充值',
+        usageModel: '模型',
+        usageContextWindow: '模型上下文窗口',
+        usageInputBudget: '单次提问输入上限',
+        usageAnswerBudget: '单次回答输出上限',
+        usageQuestionBudget: '单次提问总预算',
+        usageReading: '阅读限制',
+        usageReadingValue: '最多 {rounds} 轮补读 · 每轮 {calls} 次工具 · 全题最多 {pages} 个阅读单元 · 单次读取 {units} 个',
+        usageReference: '引用与图片',
+        usageReferenceValue: '@ 最多 {refs} 篇 · 资料卡 {chars} 字 · 图片最多 {images} 张',
+        usageNote: '额度是插件对单次提问的硬上限，不会跨提问累计扣减；账户余额来自 DeepSeek 账号。',
+        usageNoRecord: '本对话尚无用量记录',
+        usageLoading: '正在读取额度…',
+        usageRefresh: '刷新额度',
+        usageFailed: '额度读取失败',
+        usageTokens: '{n} tokens',
         errorPrefix: '出错了',
         retry: '重试',
         translateTitle: '上下文翻译',
@@ -291,9 +356,9 @@ globalThis.__ModuleLoader__.load({
         numberingUnavailable: '书页设置未能读取，请重试后再校准。',
         numberingReset: '清除校准', numberingSaved: '书页设置已保存', numberingRetry: '重试读取书页设置',
         printedJumpInvalid: '此书页超出当前文档范围。',
-        pdfSelectionHint: '直接拖选文字；按住 Ctrl（Mac 为 ⌘）拖动可框选页面区域，作为截图引用。',
+        pdfSelectionHint: '直接拖选文字；按住 Ctrl（Mac 为 ⌘）拖动框选页面区域，按 Z 存入摘录或作为截图引用。',
         originalNewTab: '新标签页打开原文件',
-        annotations: '书签与批注', bookmark: '添加书签', highlight: '高亮', addNote: '批注', editNote: '编辑批注', saveNote: '保存', deleteNote: '删除', noteText: '笔记', noteTags: '标签（逗号分隔）', noteFilter: '搜索原文、笔记或标签', notesEmpty: '还没有书签或批注。选中文字或框选区域即可添加。', notesSaved: '已保存到本机', notesFailed: '批注操作失败', noteDeleteConfirm: '删除这条书签或批注？', annotationType: '类型', allNotes: '全部', noQuote: '页面书签', pageBookmark: '本页书签', onePageOnly: '请在同一页内选择要高亮的文字。', evidenceTitle: '引用依据', evidenceHint: '以下是引用位置的原文，需结合上下文核对回答；定位成功不代表结论已被自动验证。', evidenceNoText: '此位置没有可提取文字，请核对页面图片。', evidenceTruncated: '预览已截取，请打开原文阅读完整上下文。', evidenceNoMapping: '这条引用对应原文文字单元，暂无法准确映射到转换后的 PDF 页。', evidenceJump: '跳到原文', evidenceFailed: '无法定位这条引用', evidenceImageFailed: '页面图片加载失败，可跳到原文查看。', noteLoading: '正在读取批注…',
+        annotations: '书签与批注', bookmark: '添加书签', highlight: '高亮', addNote: '批注', editNote: '编辑批注', saveNote: '保存', deleteNote: '删除', noteText: '笔记', noteTags: '标签（逗号分隔）', noteFilter: '搜索原文、笔记或标签', notesEmpty: '还没有书签或批注。选中文字或框选区域即可添加。', notesSaved: '已保存到本机', notesFailed: '批注操作失败', noteDeleteConfirm: '删除这条书签或批注？', annotationType: '类型', allNotes: '全部', noQuote: '页面书签', pageBookmark: '本页书签', onePageOnly: '请在同一页内选择要高亮的文字。', evidenceTitle: '引用依据', evidenceReferenceHint: '这条引用来自你用 @ 引用的其他文档；以下是对应原文，不代表当前文档的位置。', evidenceHint: '以下是引用位置的原文，需结合上下文核对回答；定位成功不代表结论已被自动验证。', evidenceNoText: '此位置没有可提取文字，请核对页面图片。', evidenceTruncated: '预览已截取，请打开原文阅读完整上下文。', evidenceNoMapping: '这条引用对应原文文字单元，暂无法准确映射到转换后的 PDF 页。', evidenceJump: '跳到原文', evidenceFailed: '无法定位这条引用', evidenceImageFailed: '页面图片加载失败，可跳到原文查看。', noteLoading: '正在读取批注…',
         zoomWidth: '适合页宽', zoomPage: '适合整页', zoomLabel: '缩放', zoomWheelIn: 'Ctrl+滚轮向上', zoomWheelOut: 'Ctrl+滚轮向下', navBack: '返回阅读位置（Alt+←）', navForward: '前进（Alt+→）',
         pdfPageOf: '第 {current} / {total} 页',
         pdfPageLabel: '第 {n} 页',
@@ -354,7 +419,7 @@ globalThis.__ModuleLoader__.load({
         readPages: 'Pages read',
         pageShort: 'p. {n}',
         search: 'Find',
-        searchInputKeys: 'Type a query, then Enter to browse results; Esc returns to reading',
+        searchInputKeys: 'Type a query, then Enter to browse results; Ctrl+F refocuses; Esc returns to reading',
         searchPositionLoading: 'Locating matching text on the page…',
         searchPositionApproximate: 'Matching text marked; Office page mapping is approximate. Check that this is the intended passage.',
         searchPositionUnavailable: 'Page opened, but its text layer cannot match this query for precise positioning or highlighting.',
@@ -370,6 +435,18 @@ globalThis.__ModuleLoader__.load({
         searchResults: '{n} matches',
         searchMore: 'Showing the first 200 matches',
         searchNoText: 'This document has no searchable text layer',
+        clips: 'Excerpts',
+        clipsTitle: 'Region excerpts',
+        clipsHint: 'Hold Ctrl/⌘, drag a page region, then press Z to save it here',
+        clipsEmpty: 'No excerpts yet. Hold Ctrl/⌘ and drag a page region, then press Z to save it.',
+        clipsSaved: 'Saved to excerpts',
+        clipsNeedsRegion: 'Hold Ctrl/⌘ and drag a page region first',
+        clipsJump: 'Return to the selection',
+        clipsRemove: 'Remove this excerpt',
+        clipsClear: 'Clear excerpts',
+        clipsCount: '{n} saved',
+        selectionClip: 'Excerpt',
+        resizeSide: 'Drag to resize the chat panel',
         diagnostics: 'Diagnostics',
         diagVersion: 'Plugin version',
         diagEngine: 'Page rendering',
@@ -415,9 +492,29 @@ globalThis.__ModuleLoader__.load({
         askWithQuote: 'Ask about the selected passage…',
         send: 'Send',
         stop: 'Stop',
-        composerHint: 'Enter to send · Shift + Enter for a new line',
+        composerHint: 'Enter to send · Shift + Enter for a new line · @ to cite a document',
         quoteLabel: 'Quote',
+        quotesLabel: '{n} quotes',
+        quoteAdded: 'Added to quotes',
+        quoteMax: 'You can quote at most {n} passages at once; send or remove one first',
+        quoteDuplicate: 'This passage is already quoted',
+        quoteImageHint: 'Hover for a preview; click to view the full image',
+        quoteFull: 'View full image',
+        quoteRegionOnly: 'Region image',
         removeQuote: 'Remove quote',
+        mentionTitle: 'Cite another document',
+        mentionRecent: 'Recently read',
+        mentionPath: 'Path',
+        mentionEmpty: 'No matching document or folder',
+        mentionHint: '↑↓ to choose · Enter to cite · Esc to close',
+        mentionFolder: 'Folder',
+        mentionMissing: 'File is missing or moved',
+        mentionMax: 'You can cite at most {n} documents',
+        mentionCurrent: 'That is the current document; it is already in the context',
+        mentionFailed: 'Could not load recently read documents',
+        mentionUnsupported: 'This file type is not supported',
+        referenceLabel: 'Cited documents',
+        removeReference: 'Remove cited document',
         emptyChatTitle: 'Start with the passage in front of you',
         emptyChatDesc: 'Ask freely, or select a passage and choose Ask or Explain.',
         emptyChatLearning: 'Learning mode stays with what you have already read, and warns you when the next pages explain it better.',
@@ -492,6 +589,39 @@ globalThis.__ModuleLoader__.load({
         usageInput: 'Input',
         usageOutput: 'Output',
         usageReasoning: 'Reasoning',
+        usageTitle: 'Token usage and limits',
+        usageOpen: 'View this conversation’s token usage and limits',
+        usageConversation: 'This conversation',
+        usageShort: 'This chat: {n} tokens',
+        usageAnswers: 'Answers',
+        usageTotal: 'Total used',
+        usageRequests: '{n} answers',
+        usageLatest: 'Latest answer',
+        usageCache: 'Cache',
+        usageCacheValue: 'read {read} · write {write}',
+        usageQuota: 'Limits',
+        usageAccount: 'Account balance',
+        usageRecharge: 'Recharge',
+        usageBonus: 'Bonus',
+        usageSignedOut: 'Not signed in to DeepSeek',
+        usageUnavailable: 'Balance unavailable',
+        usageUsageLink: 'Usage',
+        usageTopUp: 'Top up',
+        usageModel: 'Model',
+        usageContextWindow: 'Model context window',
+        usageInputBudget: 'Input limit per question',
+        usageAnswerBudget: 'Answer limit per question',
+        usageQuestionBudget: 'Total budget per question',
+        usageReading: 'Reading limits',
+        usageReadingValue: 'up to {rounds} reading rounds · {calls} tool calls per round · at most {pages} reading units per question · {units} units per read',
+        usageReference: 'References & images',
+        usageReferenceValue: 'up to {refs} @ documents · {chars} chars of cards · up to {images} images',
+        usageNote: 'These are hard plugin limits for one question and are not deducted across questions; the balance comes from your DeepSeek account.',
+        usageNoRecord: 'No usage recorded in this conversation yet',
+        usageLoading: 'Reading limits…',
+        usageRefresh: 'Refresh limits',
+        usageFailed: 'Could not read limits',
+        usageTokens: '{n} tokens',
         errorPrefix: 'Something went wrong',
         retry: 'Retry',
         translateTitle: 'Contextual translation',
@@ -550,9 +680,9 @@ globalThis.__ModuleLoader__.load({
         numberingUnavailable: 'Book page settings could not be loaded. Retry before calibrating.',
         numberingReset: 'Clear calibration', numberingSaved: 'Book page settings saved', numberingRetry: 'Retry book page settings',
         printedJumpInvalid: 'This book page is outside the document.',
-        pdfSelectionHint: 'Drag to select text; hold Ctrl (⌘ on Mac) and drag to quote a page region as an image.',
+        pdfSelectionHint: 'Drag to select text; hold Ctrl (⌘ on Mac) and drag to quote or excerpt a page region.',
         originalNewTab: 'Open original in a new tab',
-        annotations: 'Bookmarks & notes', bookmark: 'Add bookmark', highlight: 'Highlight', addNote: 'Add note', editNote: 'Edit annotation', saveNote: 'Save', deleteNote: 'Delete', noteText: 'Note', noteTags: 'Tags (comma separated)', noteFilter: 'Search quote, note or tags', notesEmpty: 'No bookmarks or annotations yet. Select text or a region to add one.', notesSaved: 'Saved on this computer', notesFailed: 'Annotation operation failed', noteDeleteConfirm: 'Delete this bookmark or annotation?', annotationType: 'Type', allNotes: 'All', noQuote: 'Page bookmark', pageBookmark: 'Bookmark this page', onePageOnly: 'Select text within one page to highlight.', evidenceTitle: 'Source evidence', evidenceHint: 'Check the cited source and its context. Locating a source does not automatically verify the answer.', evidenceNoText: 'No extractable text here. Check the page image.', evidenceTruncated: 'Preview is shortened. Open the source for full context.', evidenceNoMapping: 'This source text unit has no exact page mapping in the converted PDF.', evidenceJump: 'Go to source', evidenceFailed: 'Cannot locate this reference', evidenceImageFailed: 'Page image unavailable. Open the source page to check.', noteLoading: 'Loading annotations…',
+        annotations: 'Bookmarks & notes', bookmark: 'Add bookmark', highlight: 'Highlight', addNote: 'Add note', editNote: 'Edit annotation', saveNote: 'Save', deleteNote: 'Delete', noteText: 'Note', noteTags: 'Tags (comma separated)', noteFilter: 'Search quote, note or tags', notesEmpty: 'No bookmarks or annotations yet. Select text or a region to add one.', notesSaved: 'Saved on this computer', notesFailed: 'Annotation operation failed', noteDeleteConfirm: 'Delete this bookmark or annotation?', annotationType: 'Type', allNotes: 'All', noQuote: 'Page bookmark', pageBookmark: 'Bookmark this page', onePageOnly: 'Select text within one page to highlight.', evidenceTitle: 'Source evidence', evidenceReferenceHint: 'This citation comes from a document you cited with @; the excerpt below belongs to that document, not to this one.', evidenceHint: 'Check the cited source and its context. Locating a source does not automatically verify the answer.', evidenceNoText: 'No extractable text here. Check the page image.', evidenceTruncated: 'Preview is shortened. Open the source for full context.', evidenceNoMapping: 'This source text unit has no exact page mapping in the converted PDF.', evidenceJump: 'Go to source', evidenceFailed: 'Cannot locate this reference', evidenceImageFailed: 'Page image unavailable. Open the source page to check.', noteLoading: 'Loading annotations…',
         zoomWidth: 'Fit width', zoomPage: 'Fit page', zoomLabel: 'Zoom', zoomWheelIn: 'Ctrl+Wheel up', zoomWheelOut: 'Ctrl+Wheel down', navBack: 'Reading back (Alt+Left)', navForward: 'Reading forward (Alt+Right)',
         pdfPageOf: 'Page {current} / {total}',
         pdfPageLabel: 'Page {n}',
@@ -597,7 +727,8 @@ body[data-ds-dark-theme] .dsr-root{color-scheme:dark}
 .dsr-btn-primary:hover{filter:brightness(.93);border-color:transparent}
 .dsr-btn-quiet{background:transparent;border-color:transparent;color:var(--dsw-alias-label-secondary)}
 .dsr-btn-quiet:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent);color:var(--dsw-alias-label-primary)}
-.dsr-icon-btn{appearance:none;width:31px;height:31px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;transition:background .14s,color .14s}
+.dsr-icon-btn{position:relative;appearance:none;width:31px;height:31px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:8px;background:transparent;color:var(--dsw-alias-label-secondary);cursor:pointer;transition:background .14s,color .14s}
+.dsr-icon-count{position:absolute;top:-1px;right:-1px;min-width:13px;height:13px;padding:0 3px;border-radius:99px;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground,var(--dsw-alias-bg-base));font-size:8px;line-height:13px;text-align:center;pointer-events:none}
 .dsr-icon-btn:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent);color:var(--dsw-alias-label-primary)}
 .dsr-icon-btn.is-active{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 12%,transparent);color:var(--dsw-alias-brand-primary)}
 .dsr-icon-btn:disabled{opacity:.4;cursor:not-allowed}
@@ -722,6 +853,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-md table{border-collapse:collapse;width:100%;margin:0 0 10px;font-size:11.5px}
 .dsr-md td,.dsr-md th{border:1px solid var(--dsw-alias-border-l1);padding:5px 7px;text-align:left;vertical-align:top}
 .dsr-cite{appearance:none;border:0;font:inherit;cursor:pointer;display:inline-block;padding:0 4px;margin:0 1px;border-radius:4px;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 10%,transparent);color:var(--dsw-alias-brand-primary);font-size:10.5px;font-weight:550;white-space:nowrap}
+.dsr-cite.is-reference{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 6%,transparent);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--dsw-alias-brand-primary) 28%,transparent)}
+.dsr-cite.is-unavailable{appearance:none;border:0;font:inherit;display:inline-block;padding:0 4px;margin:0 1px;border-radius:4px;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary);font-size:10.5px;white-space:nowrap;cursor:default}
 .dsr-ahead{margin:10px 0 0;padding:10px;border:1px solid color-mix(in srgb,var(--dsw-alias-brand-primary) 26%,var(--dsw-alias-border-l1));border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 6%,var(--dsw-alias-bg-layer-1));font-size:11px;line-height:1.6;color:var(--dsw-alias-label-secondary)}
 .dsr-ahead-head{display:flex;align-items:center;gap:5px;font-weight:650;color:var(--dsw-alias-brand-primary);margin-bottom:3px;font-size:11px}
 .dsr-ahead p{margin:0 0 7px}
@@ -766,7 +899,26 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-empty-chat h3{font-size:12.5px;margin:0 0 5px;color:var(--dsw-alias-label-primary)}
 .dsr-empty-chat p{font-size:11px;line-height:1.65;margin:0 auto;max-width:260px}
 .dsr-empty-chat .dsr-mode-hint{margin-top:10px;padding:8px 10px;border-radius:7px;background:var(--dsw-alias-bg-layer-2);font-size:10.5px;text-align:left;border:1px solid var(--dsw-alias-border-l1)}
-.dsr-composer{flex:none;padding:10px 12px 12px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
+.dsr-usage-bar{flex:none;position:relative;display:flex;justify-content:flex-end;padding:2px 12px 0;background:var(--dsw-alias-bg-layer-1)}
+.dsr-usage-trigger{appearance:none;display:inline-flex;align-items:center;gap:5px;max-width:100%;padding:3px 7px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;font-size:9.5px;line-height:1.4;cursor:pointer}
+.dsr-usage-trigger:hover,.dsr-usage-trigger.is-open{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l1);color:var(--dsw-alias-label-primary)}
+.dsr-usage-trigger:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:1px}
+.dsr-usage-trigger-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsr-usage-trigger svg:last-child{opacity:.6;flex:none}
+.dsr-usage-count{flex:none;padding:0 5px;border-radius:99px;background:var(--dsw-alias-bg-layer-2);font-size:8.5px;line-height:14px;color:var(--dsw-alias-label-secondary)}
+.dsr-usage-pop{position:absolute;left:12px;right:12px;bottom:calc(100% + 4px);z-index:25;display:flex;flex-direction:column;box-sizing:border-box;padding:10px 11px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-overlay);box-shadow:0 14px 40px color-mix(in srgb,var(--dsw-alias-label-primary) 20%,transparent);max-height:min(440px,70vh);overflow:hidden;overscroll-behavior:contain}
+.dsr-usage-body{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+.dsr-usage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:650;color:var(--dsw-alias-label-primary)}
+.dsr-usage-head>span{display:inline-flex;align-items:center;gap:5px}
+.dsr-usage-section{margin:9px 0 4px;font-size:9px;letter-spacing:.06em;text-transform:uppercase;color:var(--dsw-alias-label-secondary)}
+.dsr-usage-grid{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 10px;font-size:10.5px;line-height:1.5}
+.dsr-usage-label{color:var(--dsw-alias-label-secondary);white-space:nowrap}
+.dsr-usage-value{color:var(--dsw-alias-label-primary);overflow-wrap:anywhere}
+.dsr-usage-note{margin:6px 0 0;font-size:9.5px;line-height:1.55;color:var(--dsw-alias-label-secondary)}
+.dsr-usage-error{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}
+.dsr-usage-links{display:flex;flex-wrap:wrap;gap:12px;margin-top:6px;font-size:9.5px}
+.dsr-usage-links a{display:inline-flex;align-items:center;gap:3px;color:var(--dsw-alias-brand-primary);text-decoration:none}
+.dsr-composer{flex:none;position:relative;padding:10px 12px 12px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1)}
 .dsr-composer-box{border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-base);padding:8px 9px 7px;transition:border-color .15s,box-shadow .15s}
 .dsr-composer-box:focus-within{border-color:var(--dsw-alias-brand-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-brand-primary) 12%,transparent)}
 .dsr-composer-box textarea{display:block;width:100%;min-height:36px;max-height:170px;resize:none;border:0;outline:0;background:transparent;font-size:12.5px;line-height:1.6;padding:1px 2px;color:var(--dsw-alias-label-primary)}
@@ -778,7 +930,57 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-send:disabled{opacity:.35;cursor:not-allowed}
 .dsr-composer .dsr-quote-chip{position:relative;margin-bottom:7px}
 .dsr-quote-remove{position:absolute;top:4px;right:4px;width:18px;height:18px;border:0;border-radius:4px;background:transparent;color:var(--dsw-alias-label-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dsr-mention{position:absolute;left:12px;right:12px;bottom:calc(100% + 6px);z-index:12;display:flex;flex-direction:column;max-height:min(300px,46vh);border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-overlay);box-shadow:0 14px 40px color-mix(in srgb,var(--dsw-alias-label-primary) 20%,transparent);overflow:hidden}
+.dsr-mention-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 10px;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:10px;color:var(--dsw-alias-label-secondary)}
+.dsr-mention-title{font-weight:600;color:var(--dsw-alias-label-primary);white-space:nowrap}
+.dsr-mention-path{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left;font-family:var(--dsh-font-family-code,ui-monospace,Consolas,monospace);font-size:9.5px}
+.dsr-mention-list{flex:1;min-height:0;overflow:auto;padding:4px}
+.dsr-mention-item{appearance:none;width:100%;display:flex;align-items:center;gap:8px;padding:6px 7px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--dsw-alias-label-primary);text-align:left;cursor:pointer}
+.dsr-mention-item[aria-selected="true"]{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 10%,transparent);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 26%,transparent)}
+.dsr-mention-item:disabled{opacity:.5;cursor:not-allowed}
+.dsr-mention-icon{flex:none;width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
+.dsr-mention-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.dsr-mention-name{font-size:11.5px;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsr-mention-sub{font-size:9.5px;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:rtl;text-align:left}
+.dsr-mention-mark{color:var(--dsw-alias-brand-primary);font-weight:600}
+.dsr-mention-foot{flex:none;padding:5px 10px;border-top:1px solid var(--dsw-alias-border-l1);font-size:9.5px;color:var(--dsw-alias-label-secondary);display:flex;justify-content:space-between;gap:8px}
+.dsr-mention-empty{padding:16px 10px;text-align:center;font-size:10.5px;color:var(--dsw-alias-label-secondary)}
+.dsr-ref-chips{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.dsr-ref-chip{display:inline-flex;align-items:center;gap:4px;max-width:100%;padding:2px 3px 2px 6px;border-radius:6px;border:1px solid color-mix(in srgb,var(--dsw-alias-brand-primary) 24%,transparent);background:color-mix(in srgb,var(--dsw-alias-brand-primary) 9%,transparent);font-size:10px;line-height:1.5;color:var(--dsw-alias-label-primary)}
+.dsr-ref-chip .dsr-ref-chip-name{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsr-ref-chip button{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:3px;cursor:pointer;padding:0}
+.dsr-ref-chip button:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 10%,transparent);color:var(--dsw-alias-label-primary)}
+.dsr-ref-chip.is-static{padding-right:6px}
+.dsr-msg-refs{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
 .dsr-quote-remove:hover{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary)}
+.dsr-quotes{display:flex;flex-direction:column;gap:5px;margin:0 0 7px;max-height:248px;overflow-y:auto;overscroll-behavior:contain}
+.dsr-quote-card{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0;padding:6px 21px 6px 8px;border:1px solid var(--dsw-alias-border-l1);border-left:2px solid var(--dsw-alias-brand-primary);border-radius:6px;background:var(--dsw-alias-bg-layer-2)}
+.dsr-quote-card.is-region{flex-direction:row;align-items:center;gap:8px;padding:5px 21px 5px 5px}
+.dsr-quote-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;justify-content:center}
+.dsr-quote-meta{display:flex;align-items:center;gap:4px;min-width:0;font-size:9.5px;line-height:1.4;color:var(--dsw-alias-label-secondary)}
+.dsr-quote-meta strong{font-size:10px;font-weight:600;color:var(--dsw-alias-label-primary);white-space:nowrap}
+.dsr-quote-meta span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsr-quote-text{white-space:pre-wrap;overflow-wrap:anywhere;max-height:104px;overflow-y:auto;font-size:11px;line-height:1.55;color:var(--dsw-alias-label-secondary)}
+.dsr-quote-thumb{flex:none;width:98px;max-width:32%;align-self:center;padding:0;border:1px solid var(--dsw-alias-border-l1);border-radius:5px;background:var(--dsw-alias-bg-base);overflow:hidden;display:block;cursor:zoom-in;transition:border-color .12s,box-shadow .12s}
+.dsr-quote-thumb:hover,.dsr-quote-thumb:focus-visible{outline:none;border-color:var(--dsw-alias-brand-primary);box-shadow:0 0 0 2px color-mix(in srgb,var(--dsw-alias-brand-primary) 16%,transparent)}
+.dsr-quote-thumb canvas{display:block;width:100%;height:auto}
+.dsr-quote-x{position:absolute;top:3px;right:3px;width:16px;height:16px;padding:0;border:0;border-radius:3px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-2) 82%,transparent);color:var(--dsw-alias-label-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dsr-quote-x:hover{background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary)}
+.dsr-region-shot{display:block;width:100%;min-height:32px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent)}
+.dsr-region-shot.is-failed{display:flex;align-items:center;justify-content:center;height:52px;color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2)}
+.dsr-quote-hover{position:fixed;z-index:1500;padding:6px;border:1px solid var(--dsw-alias-border-l2);border-radius:9px;background:var(--dsw-alias-bg-overlay);box-shadow:0 18px 50px color-mix(in srgb,var(--dsw-alias-label-primary) 26%,transparent);pointer-events:none;animation:dsr-fade .12s ease both}
+.dsr-quote-hover canvas{display:block;width:100%;height:auto;max-height:68vh}
+.dsr-quote-hover-label{padding:4px 2px 0;text-align:center;font-size:9.5px;line-height:1.4;color:var(--dsw-alias-label-secondary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsr-image-layer{position:fixed;inset:0;z-index:1500;display:flex;align-items:center;justify-content:center;padding:24px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 42%,transparent);backdrop-filter:blur(4px);animation:dsr-fade .15s ease both}
+.dsr-image-dialog{width:min(1120px,96vw);max-height:94vh;display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-overlay);box-shadow:0 26px 70px color-mix(in srgb,var(--dsw-alias-label-primary) 34%,transparent);overflow:hidden;animation:dsr-modal-in .16s ease both}
+.dsr-image-head{flex:none;display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:11.5px}
+.dsr-image-head strong{font-weight:650;white-space:nowrap}
+.dsr-image-head span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-secondary);font-size:10px}
+.dsr-image-head .dsr-icon-btn{margin-left:auto;flex:none}
+.dsr-image-body{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:10px 14px;overflow:auto;background:var(--dsw-alias-bg-base)}
+.dsr-image-body canvas{display:block;width:auto;height:auto;max-width:100%;max-height:72vh;margin:auto;background:var(--dsw-alias-bg-base)}
+.dsr-image-body .dsr-region-shot{width:auto;max-width:100%;min-height:0;background:transparent}
+.dsr-image-foot{flex:none;padding:6px 12px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);text-align:center;font-size:9.5px;color:var(--dsw-alias-label-secondary)}
 .dsr-translate-head{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 14px;border-bottom:1px solid var(--dsw-alias-border-l1)}
 .dsr-translate-head label{font-size:10.5px;color:var(--dsw-alias-label-secondary)}
 .dsr-select{appearance:auto;height:28px;padding:0 7px;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-base);font-size:11px;color:var(--dsw-alias-label-primary);cursor:pointer;max-width:180px}
@@ -870,14 +1072,14 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-restore{appearance:none;background:transparent;border:0;color:var(--dsw-alias-label-secondary);font-size:10.5px;text-decoration:underline;text-underline-offset:2px;cursor:pointer;padding:0}
 .dsr-restore:hover{color:var(--dsw-alias-label-primary)}
 .dsr-toc-layer{position:fixed;inset:0;z-index:1100}
-.dsr-toc{position:absolute;top:60px;right:22px;width:min(330px,calc(100vw - 40px));max-height:min(520px,70vh);display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-overlay);box-shadow:0 16px 45px color-mix(in srgb,var(--dsw-alias-label-primary) 22%,transparent);overflow:hidden;animation:dsr-pop2 .13s ease both}
+.dsr-toc{position:absolute;top:60px;right:22px;width:min(330px,calc(100vw - 40px));box-sizing:border-box;display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-overlay);box-shadow:0 16px 45px color-mix(in srgb,var(--dsw-alias-label-primary) 22%,transparent);overflow:hidden;animation:dsr-pop2 .13s ease both}
 @keyframes dsr-pop2{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .dsr-toc-head{flex:none;display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:11px;font-weight:650}
 .dsr-toc-heading{display:flex;align-items:baseline;gap:7px;min-width:0}
 .dsr-toc-sub{font-size:9.5px;font-weight:400;opacity:.55;white-space:nowrap}
 .dsr-toc-brief{flex:none;height:24px;padding:0 9px;font-size:10px;border-radius:6px;border:1px solid var(--dsw-alias-border-l2);background:transparent;color:var(--dsw-alias-label-primary);cursor:pointer;margin-left:auto;margin-right:6px}
 .dsr-toc-brief:hover{background:var(--dsw-alias-bg-layer-2)}
-.dsr-toc-list{overflow-y:auto;padding:6px 5px 8px}
+.dsr-toc-list{flex:1;min-height:0;overflow-y:auto;padding:6px 5px 8px}
 .dsr-toc-row{display:flex;align-items:center;gap:2px;margin-top:4px}
 .dsr-toc-caret{flex:none;width:18px;height:18px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--dsw-alias-label-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer;align-self:center}
 .dsr-toc-caret svg{transition:transform .12s ease}
@@ -898,19 +1100,46 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-diag-row:last-child{border-bottom:0}
 .dsr-diag-label{flex:none;width:96px;color:var(--dsw-alias-label-secondary)}
 .dsr-diag-value{flex:1;min-width:0;word-break:break-all;color:var(--dsw-alias-label-primary)}
+.dsr-card-grip{flex:none;width:13px;height:13px;margin-left:2px;opacity:.42;cursor:move;touch-action:none;background-image:radial-gradient(currentColor 1px,transparent 1.3px);background-size:4px 4px}
+.dsr-card-resize{position:absolute;z-index:6;touch-action:none}
+.dsr-card-resize.is-e{top:0;right:0;bottom:12px;width:6px;cursor:ew-resize}
+.dsr-card-resize.is-s{left:0;right:12px;bottom:0;height:6px;cursor:ns-resize}
+.dsr-card-resize.is-se{right:0;bottom:0;width:14px;height:14px;cursor:nwse-resize;border-right:2px solid color-mix(in srgb,var(--dsw-alias-label-primary) 22%,transparent);border-bottom:2px solid color-mix(in srgb,var(--dsw-alias-label-primary) 22%,transparent);border-bottom-right-radius:3px}
+.dsr-card-resize:hover{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 16%,transparent)}
 .dsr-search-layer{position:fixed;inset:0;z-index:1100}
-.dsr-search{position:absolute;top:60px;right:22px;width:min(420px,calc(100vw - 40px));max-height:min(560px,72vh);display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-overlay);box-shadow:0 16px 45px color-mix(in srgb,var(--dsw-alias-label-primary) 22%,transparent);overflow:hidden;animation:dsr-pop2 .13s ease both}
+.dsr-search{position:absolute;top:60px;right:22px;width:min(420px,calc(100vw - 40px));box-sizing:border-box;display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-overlay);box-shadow:0 16px 45px color-mix(in srgb,var(--dsw-alias-label-primary) 22%,transparent);overflow:hidden;animation:dsr-pop2 .13s ease both}
 .dsr-search-head{flex:none;display:flex;align-items:center;gap:7px;padding:9px 10px;border-bottom:1px solid var(--dsw-alias-border-l1)}
 .dsr-search-input{flex:1;min-width:0;height:28px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:6px;background:var(--dsw-alias-bg-layer-1);color:var(--dsw-alias-label-primary);font-size:12px}
 .dsr-search-meta{flex:none;padding:6px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:10px;color:var(--dsw-alias-label-secondary)}
-.dsr-search-list{overflow-y:auto;padding:4px 5px 6px}
+.dsr-search-list{flex:1;min-height:0;overflow-y:auto;padding:4px 5px 6px}
 .dsr-search-result{width:100%;display:flex;align-items:baseline;gap:8px;border:0;background:transparent;border-radius:5px;padding:6px 8px;text-align:left;font-size:11px;line-height:1.5;color:var(--dsw-alias-label-primary);cursor:pointer}
 .dsr-search-result:hover,.dsr-search-result.is-active{background:var(--dsw-alias-bg-layer-2)}
 .dsr-search-snippet{flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .dsr-search-snippet mark{background:rgba(255,220,0,.48);color:inherit;border-radius:2px;padding:0 1px}
-.dsr-search.is-browsing{max-height:min(240px,35vh)}
 .dsr-search-marks{position:absolute;inset:0;pointer-events:none;z-index:4;overflow:hidden}.dsr-search-mark{position:absolute;background:rgba(255,220,0,.42);border-radius:2px;pointer-events:none}.dsr-search-mark.is-active{background:rgba(255,220,0,.62);outline:1px solid #d9a600}
 .dsr-search-page{flex:none;font-size:9px;opacity:.65;margin-left:auto;white-space:nowrap}
+.dsr-clip-card{position:fixed;z-index:1000;box-sizing:border-box;display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l2);border-radius:11px;background:var(--dsw-alias-bg-overlay);box-shadow:0 18px 50px color-mix(in srgb,var(--dsw-alias-label-primary) 24%,transparent);overflow:hidden;animation:dsr-pop2 .13s ease both}
+.dsr-clip-head{flex:none;display:flex;align-items:center;gap:7px;padding:9px 10px;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:11.5px;font-weight:650;cursor:move;user-select:none}
+.dsr-clip-head strong{font-weight:650;white-space:nowrap}
+.dsr-clip-count{flex:none;padding:0 5px;border-radius:99px;background:var(--dsw-alias-bg-layer-2);font-size:8.5px;line-height:14px;color:var(--dsw-alias-label-secondary);font-weight:450}
+.dsr-clip-head .dsr-icon-btn{width:24px;height:24px}
+.dsr-clip-head .dsr-icon-btn:first-of-type{margin-left:auto}
+.dsr-clip-list{flex:1;min-height:0;overflow-y:auto;padding:8px;overscroll-behavior:contain}
+.dsr-clip-empty{padding:22px 12px;text-align:center;font-size:10.5px;line-height:1.65;color:var(--dsw-alias-label-secondary)}
+.dsr-clip-row{display:flex;flex-direction:column;gap:6px;padding:7px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;margin-bottom:7px;background:var(--dsw-alias-bg-layer-1)}
+.dsr-clip-thumb{width:100%;padding:0;border:0;border-radius:5px;background:var(--dsw-alias-bg-base);cursor:pointer;overflow:hidden;display:block}
+.dsr-clip-thumb:hover{box-shadow:0 0 0 1px var(--dsw-alias-brand-primary)}
+.dsr-clip-crop{display:block;position:relative;width:100%;overflow:hidden;background:var(--dsw-alias-bg-layer-2)}
+.dsr-clip-canvas{display:block;width:auto;height:auto;max-width:100%;max-height:220px;margin:0 auto;min-height:32px}
+.dsr-clip-canvas.is-loading{background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent)}
+.dsr-clip-failed{display:flex;align-items:center;justify-content:center;height:72px;color:var(--dsw-alias-label-secondary)}
+.dsr-clip-meta{width:100%;min-width:0;display:flex;flex-direction:row;gap:8px;align-items:center;justify-content:space-between}
+.dsr-clip-page{appearance:none;border:0;background:transparent;padding:0;font-size:10.5px;font-weight:600;color:var(--dsw-alias-label-primary);cursor:pointer;text-align:left}
+.dsr-clip-time{font-size:9px;color:var(--dsw-alias-label-secondary)}
+.dsr-clip-meta .dsr-mini-btn{flex:none}
+.dsr-side-resizer{position:absolute;left:-4px;top:0;bottom:0;width:8px;z-index:12;cursor:col-resize;touch-action:none;outline:none}
+.dsr-side-resizer::after{content:'';position:absolute;left:3px;top:0;bottom:0;width:2px;background:transparent;transition:background .12s}
+.dsr-side-resizer:hover::after,.dsr-side-resizer:focus-visible::after{background:var(--dsw-alias-brand-primary)}
 .dsr-original{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;background:var(--dsw-alias-bg-layer-2)}
 .dsr-original-bar{flex:none;display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);font-size:10.5px;color:var(--dsw-alias-label-secondary);min-height:42px;overflow-x:auto;scrollbar-width:none}
 .dsr-original-bar::-webkit-scrollbar{display:none}
@@ -1001,6 +1230,11 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
   .dsr-doc-path{display:none}
   .dsr-original-hint{display:none}
   .dsr-pdf-mode .dsr-seg-btn{padding:0 6px}
+  .dsr-image-layer{padding:0;align-items:stretch}
+  .dsr-image-dialog{width:100%;max-height:100%;border-radius:0;border:0}
+  .dsr-image-body{padding:6px}
+  .dsr-quote-thumb{width:82px}
+  .dsr-quote-hover{display:none}
 }
 @media (prefers-reduced-motion:reduce){
   .dsr-root *,.dsr-root *::before,.dsr-root *::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}
@@ -1037,8 +1271,16 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
     // Pure keyboard policy. Text inputs keep literal WASD; navigation scopes
     // normalize them before dispatch so every supported arrow has an alias.
     function keyboardCommand(event, scope) {
-      if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey) return null
+      if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return null
       const literal = String(event.key).toLowerCase()
+      if (event.ctrlKey || event.metaKey) {
+        // Ctrl/⌘+F belongs to the in-reader finder. Everything else keeps the
+        // system/browser combination untouched.
+        if (event.altKey || event.shiftKey) return null
+        return literal === 'f' && (scope === 'page' || scope === 'reader' || scope === 'search')
+          ? (scope === 'search' ? 'search-input' : 'search')
+          : null
+      }
       const key = ({ w: 'arrowup', a: 'arrowleft', s: 'arrowdown', d: 'arrowright' })[literal] ?? literal
       if (event.altKey) {
         if (scope !== 'reader' || event.shiftKey) return null
@@ -1055,7 +1297,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       if (literal === '-' && !event.shiftKey) return scope === 'reader' ? 'zoom-out' : null
       if (event.shiftKey) return null
       if (scope === 'reader') return ({ arrowleft: 'previous-page', arrowright: 'next-page', arrowup: 'scroll-up', arrowdown: 'scroll-down', g: 'page-number' })[key] ?? null
-      return ({ f: 'search', o: 'toc', q: 'ask', x: 'new-chat', c: 'explain', t: 'translate', e: 'highlight', r: 'note' })[literal] ?? null
+      return ({ f: 'search', o: 'toc', q: 'ask', x: 'new-chat', c: 'explain', t: 'translate', e: 'highlight', r: 'note', z: 'clip' })[literal] ?? null
     }
 
     function bindReaderWheel(root, dispatch) {
@@ -1643,6 +1885,115 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       try { localStorage.removeItem(STORE_PREFIX + key) } catch { /* ignore */ }
     }
 
+    const CARD_MARGIN = 8
+    const CARD_MIN_WIDTH = 240
+    const CARD_MIN_HEIGHT = 140
+
+    /** Keep a floating card inside the viewport and above its minimum size. */
+    function clampCardRect(value, minWidth = CARD_MIN_WIDTH, minHeight = CARD_MIN_HEIGHT) {
+      const viewportWidth = typeof window === 'undefined' ? 1280 : window.innerWidth
+      const viewportHeight = typeof window === 'undefined' ? 800 : window.innerHeight
+      const width = Math.min(Math.max(Number(value?.width) || 360, minWidth), Math.max(minWidth, viewportWidth - CARD_MARGIN * 2))
+      const height = Math.min(Math.max(Number(value?.height) || 360, minHeight), Math.max(minHeight, viewportHeight - CARD_MARGIN * 2))
+      return {
+        x: Math.min(Math.max(Number(value?.x) || CARD_MARGIN, CARD_MARGIN), Math.max(CARD_MARGIN, viewportWidth - width - CARD_MARGIN)),
+        y: Math.min(Math.max(Number(value?.y) || CARD_MARGIN, CARD_MARGIN), Math.max(CARD_MARGIN, viewportHeight - height - CARD_MARGIN)),
+        width,
+        height,
+      }
+    }
+
+    function defaultCardRect(width, height) {
+      const viewportWidth = typeof window === 'undefined' ? 1280 : window.innerWidth
+      return clampCardRect({ x: viewportWidth - width - 22, y: 62, width, height })
+    }
+
+    /**
+     * Fixed-position card with a draggable header and edge/corner resizing.
+     * Each card remembers its geometry in localStorage; the caller owns its
+     * markup and visual class. Cards without a stored geometry can place
+     * themselves lazily once opened (useful for anchors measured after mount).
+     */
+    function useFloatingCard(key, { open = true, initial, minWidth = CARD_MIN_WIDTH, minHeight = CARD_MIN_HEIGHT } = {}) {
+      const [rect, setRect] = useState(() => {
+        const stored = readStore(`card.${key}`, null)
+        const valid = stored !== null && typeof stored === 'object' &&
+          ['x', 'y', 'width', 'height'].every(field => Number.isFinite(stored[field]))
+        if (valid) return clampCardRect(stored, minWidth, minHeight)
+        if (typeof initial !== 'function') return initial === undefined ? null : clampCardRect(initial, minWidth, minHeight)
+        return null
+      })
+      const rectRef = useRef(rect)
+      rectRef.current = rect
+      useEffect(() => {
+        if (!open || rectRef.current !== null) return
+        const next = typeof initial === 'function' ? initial() : initial
+        if (next) setRect(clampCardRect(next, minWidth, minHeight))
+      }, [open])
+      useEffect(() => {
+        const onResize = () => {
+          if (rectRef.current === null) return
+          const next = clampCardRect(rectRef.current, minWidth, minHeight)
+          const previous = rectRef.current
+          if (next.x === previous.x && next.y === previous.y && next.width === previous.width && next.height === previous.height) return
+          setRect(next)
+          writeStore(`card.${key}`, next)
+        }
+        window.addEventListener('resize', onResize)
+        return () => window.removeEventListener('resize', onResize)
+      }, [key, minWidth, minHeight])
+      const begin = mode => event => {
+        if (event.button !== 0 || rectRef.current === null) return
+        if (mode === 'move' && event.target instanceof Element && event.target.closest('button,input,select,textarea,a,[data-no-drag]')) return
+        event.preventDefault()
+        const startX = event.clientX
+        const startY = event.clientY
+        const start = { ...rectRef.current }
+        const move = current => {
+          const next = { ...start }
+          if (mode === 'move') {
+            next.x = start.x + current.clientX - startX
+            next.y = start.y + current.clientY - startY
+          } else {
+            if (mode.includes('e')) next.width = start.width + current.clientX - startX
+            if (mode.includes('s')) next.height = start.height + current.clientY - startY
+          }
+          const clamped = clampCardRect(next, minWidth, minHeight)
+          rectRef.current = clamped
+          setRect(clamped)
+        }
+        const finish = () => {
+          window.removeEventListener('pointermove', move)
+          window.removeEventListener('pointerup', finish)
+          window.removeEventListener('pointercancel', finish)
+          if (rectRef.current !== null) writeStore(`card.${key}`, rectRef.current)
+        }
+        window.addEventListener('pointermove', move)
+        window.addEventListener('pointerup', finish)
+        window.addEventListener('pointercancel', finish)
+      }
+      return {
+        rect,
+        style: rect === null ? { visibility: 'hidden' } : {
+          position: 'fixed', left: rect.x, top: rect.y, width: rect.width, height: rect.height,
+          right: 'auto', bottom: 'auto',
+        },
+        moveProps: { onPointerDown: begin('move') },
+        resizeProps: mode => ({ onPointerDown: begin(mode), 'data-no-drag': true }),
+      }
+    }
+
+    function CardGrip() {
+      return h('span', { className: 'dsr-card-grip', 'aria-hidden': true })
+    }
+
+    function CardResizeHandles({ card }) {
+      return h(React.Fragment, null,
+        h('span', { className: 'dsr-card-resize is-e', ...card.resizeProps('e'), 'aria-hidden': true }),
+        h('span', { className: 'dsr-card-resize is-s', ...card.resizeProps('s'), 'aria-hidden': true }),
+        h('span', { className: 'dsr-card-resize is-se', ...card.resizeProps('se'), 'aria-hidden': true }))
+    }
+
     // Positions use source paths, not Host ids (which also include file versions).
     // Keep Windows aliases together while preserving case on POSIX filesystems.
     function readingPath(path) {
@@ -1850,6 +2201,92 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       return at === -1 ? '' : name.slice(at + 1).toLowerCase()
     }
 
+    const SUPPORTED_DOC_EXTENSIONS = new Set(['pdf', 'docx', 'pptx', 'doc', 'ppt'])
+    const MAX_REFERENCE_DOCS = 4
+
+    function supportedDocument(path) {
+      return SUPPORTED_DOC_EXTENSIONS.has(extensionOf(path))
+    }
+
+    /** A freshly typed "@" (or full-width ＠) opens the picker at a word boundary. */
+    function mentionAfterTyping(value, caret, previous) {
+      const marker = value[caret - 1]
+      if (marker !== '@' && marker !== '＠') return null
+      if (value.slice(0, caret - 1) + value.slice(caret) !== previous) return null
+      const before = value[caret - 2]
+      if (before !== undefined && /[A-Za-z0-9_@＠]/.test(before)) return null
+      return { start: caret - 1, query: '' }
+    }
+
+    /** Keep the picker in step with what was typed after "@" until it no longer applies. */
+    function mentionForCaret(value, caret, current) {
+      if (current === null || caret <= current.start) return null
+      const marker = value[current.start]
+      if (marker !== '@' && marker !== '＠') return null
+      const query = value.slice(current.start + 1, caret)
+      if (query.length > 300 || /[\n\r]/.test(query)) return null
+      const pathLike = /[\\/]/.test(query) || /^[a-zA-Z]:/.test(query) || query.startsWith('~')
+      if (!pathLike && /\s/.test(query)) return null
+      return { ...current, query }
+    }
+
+    /** This browser's own reading history; the Host library is authoritative when available. */
+    function localRecentDocuments(recent, positions) {
+      const rows = []
+      const push = (path, name, extension, updatedAt) => {
+        if (typeof path !== 'string' || path === '' || !supportedDocument(path)) return
+        rows.push({ path, name: name || pathName(path), title: name || pathName(path), extension: extension || extensionOf(path), updatedAt: Number(updatedAt) || 0 })
+      }
+      for (const entry of Array.isArray(recent) ? recent : []) {
+        if (entry !== null && typeof entry === 'object') push(entry.path, entry.name, entry.extension, entry.time)
+      }
+      for (const entry of Array.isArray(positions) ? positions : []) {
+        if (entry !== null && typeof entry === 'object') push(entry.path, '', '', entry.updatedAt)
+      }
+      return rows
+    }
+
+    function mergeRecentDocuments(hostEntries, localEntries, query) {
+      const map = new Map()
+      const add = entry => {
+        if (entry === null || typeof entry !== 'object' || typeof entry.path !== 'string') return
+        const key = readingPath(entry.path)
+        if (key === '') return
+        const raw = typeof entry.updatedAt === 'number' ? entry.updatedAt : Date.parse(entry.updatedAt)
+        const row = { path: entry.path, name: entry.name || pathName(entry.path), title: entry.title || entry.name || pathName(entry.path),
+          extension: entry.extension || extensionOf(entry.path), updatedAt: Number.isFinite(raw) ? raw : 0, missing: entry.missing === true }
+        const known = map.get(key)
+        if (known === undefined) map.set(key, row)
+        else {
+          known.updatedAt = Math.max(known.updatedAt, row.updatedAt)
+          known.title = known.title || row.title
+          known.missing = known.missing && row.missing
+        }
+      }
+      for (const entry of Array.isArray(hostEntries) ? hostEntries : []) add(entry)
+      for (const entry of Array.isArray(localEntries) ? localEntries : []) add(entry)
+      const needle = String(query ?? '').trim().toLowerCase()
+      return [...map.values()]
+        .filter(row => needle === '' || `${row.name}\n${row.title}\n${row.path}`.toLowerCase().includes(needle))
+        .sort((a, b) => b.updatedAt - a.updatedAt || a.name.localeCompare(b.name))
+        .slice(0, 40)
+    }
+
+    function highlightMention(name, query) {
+      const value = String(name ?? '')
+      const needle = String(query ?? '').trim()
+      if (needle === '') return value
+      const at = value.toLowerCase().indexOf(needle.toLowerCase())
+      if (at < 0) return value
+      return [value.slice(0, at), h('span', { key: 'mention-mark', className: 'dsr-mention-mark' }, value.slice(at, at + needle.length)), value.slice(at + needle.length)]
+    }
+
+    function mentionEntryLabel(entry, t) {
+      if (entry.missing === true) return t('mentionMissing')
+      if (entry.kind === 'folder') return t('mentionFolder')
+      return entry.extension ? `${String(entry.extension).toUpperCase()} · ${entry.path}` : entry.path
+    }
+
     async function apiGet(path, options = {}) {
       const response = await fetch(`${APP_BASE}${path}`, {
         method: 'GET',
@@ -1889,6 +2326,40 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
     function settledMessages(messages) {
       return (Array.isArray(messages) ? messages : []).filter(message => message && ['user', 'assistant'].includes(message.role))
         .map(message => message.pending ? { ...message, pending: false, aborted: true } : message)
+    }
+    /** Aggregate stored per-answer usage; a tool round's usage is already folded into its answer. */
+    function usageTotals(messages) {
+      const totals = { answers: 0, inputTokens: 0, outputTokens: 0, reasoningTokens: 0,
+        cacheReadTokens: 0, cacheWriteTokens: 0, totalTokens: 0, latest: null }
+      for (const message of Array.isArray(messages) ? messages : []) {
+        if (message === null || typeof message !== 'object' || message.role !== 'assistant'
+          || message.usage === null || typeof message.usage !== 'object') continue
+        const usage = message.usage
+        const count = key => Number.isFinite(Number(usage[key])) ? Math.max(0, Number(usage[key])) : 0
+        const input = count('inputTokens'), output = count('outputTokens'), reasoning = count('reasoningTokens')
+        const total = Number.isFinite(Number(usage.totalTokens)) ? Math.max(0, Number(usage.totalTokens)) : input + output
+        totals.answers += 1
+        totals.inputTokens += input
+        totals.outputTokens += output
+        totals.reasoningTokens += reasoning
+        totals.cacheReadTokens += count('cacheReadTokens')
+        totals.cacheWriteTokens += count('cacheWriteTokens')
+        totals.totalTokens += total
+        totals.latest = { input, output, reasoning, total }
+      }
+      return totals
+    }
+    function formatTokens(value) {
+      const number = Number(value)
+      if (!Number.isFinite(number) || number <= 0) return '0'
+      if (number < 1000) return localNumber(Math.round(number))
+      if (number < 1_000_000) return `${(number / 1000).toFixed(number < 10_000 ? 1 : 0)}k`
+      return `${(number / 1_000_000).toFixed(2)}M`
+    }
+    function formatWallet(wallet) {
+      const value = Number(wallet?.balance)
+      const amount = Number.isFinite(value) ? localNumber(Number(value.toFixed(value >= 0.01 ? 2 : 4))) : '0'
+      return `${wallet?.currency === 'USD' ? '$' : '¥'}${amount}`
     }
     function conversationTitle(messages, fallback) {
       return messages.find(message => message.role === 'user')?.text?.replace(/\s+/g, ' ').trim().slice(0, 60) || fallback
@@ -1934,9 +2405,52 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       for (const id of cached?.deletedIds || []) items.delete(id)
       return { conversations: [...items.values()], recovered, deletedIds: cached?.deletedIds || [] }
     }
+    const MAX_QUOTES = 4
     function quoteFromMessage(message) {
-      return message.quote || message.crop ? { text: message.quote || '', blockId: message.blockId,
-        page: message.page, pdfPage: message.pdfPage, crop: message.crop } : null
+      if (Array.isArray(message.quotes) && message.quotes.length > 0) return { quotes: message.quotes }
+      const text = typeof message.quote === 'string' ? message.quote : ''
+      if (text === '' && !message.crop) return null
+      return { quotes: [{
+        id: uid(), text, blockId: message.blockId ?? null, page: message.page ?? null,
+        pdfPage: message.pdfPage ?? null, crop: message.crop ?? null,
+        source: text === '' ? 'region' : 'text',
+      }] }
+    }
+    function quotesFromStore(value) {
+      if (value === null || value === undefined) return []
+      const list = Array.isArray(value) ? value : Array.isArray(value.quotes) ? value.quotes : [value]
+      return list
+        .filter(item => item !== null && typeof item === 'object' && !Array.isArray(item))
+        .map(item => ({ ...item, id: typeof item.id === 'string' && item.id !== '' ? item.id : uid() }))
+    }
+    function quoteStoreValue(quotes) {
+      return Array.isArray(quotes) && quotes.length > 0 ? { quotes } : null
+    }
+    function quoteFromSelection(selected) {
+      const text = typeof selected.text === 'string' ? selected.text : ''
+      const crop = selected.crop !== null && typeof selected.crop === 'object' ? selected.crop : null
+      return {
+        id: uid(), text, blockId: selected.blockId ?? null,
+        page: selected.page ?? null, pdfPage: selected.pdfPage ?? null, crop,
+        source: selected.source === 'region' || (text === '' && crop !== null) ? 'region' : 'text',
+      }
+    }
+    function sameQuote(a, b) {
+      if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false
+      if ((a.pdfPage ?? null) !== (b.pdfPage ?? null)) return false
+      const left = String(a.text ?? '').trim()
+      const right = String(b.text ?? '').trim()
+      if (left !== '' && right !== '') return left === right
+      const one = a.crop, two = b.crop
+      if (one === null || one === undefined || two === null || two === undefined) return false
+      return ['x', 'y', 'width', 'height'].every(key => Number.isFinite(Number(one[key])) && Math.abs(Number(one[key]) - Number(two[key])) < 1e-4)
+    }
+    function quoteText(quotes) {
+      return (Array.isArray(quotes) ? quotes : [])
+        .map(item => String(item.text ?? '').trim())
+        .filter(Boolean)
+        .join('\n\n')
+        .slice(0, 8000)
     }
 
     function contextQuery(docId, contextId) {
@@ -2307,6 +2821,11 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           return [h('path', { key: 'a', d: 'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7M14 10v7' })]
         case 'code':
           return [h('path', { key: 'a', d: 'm8 8-4 4 4 4M16 8l4 4-4 4M13.5 4.5l-3 15' })]
+        case 'gauge':
+          return [
+            h('path', { key: 'a', d: 'M4 17a8 8 0 1 1 16 0' }),
+            h('path', { key: 'b', d: 'm12 17 4-5' }),
+          ]
         default:
           return [h('circle', { key: 'a', cx: '12', cy: '12', r: '8' })]
       }
@@ -2364,10 +2883,29 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
     // ── markdown ─────────────────────────────────────────────────────────────
 
     const CitationContext = React.createContext(null)
+    const CitationReferencesContext = React.createContext(null)
+    function citationReferenceId(token) {
+      const match = /^\[R(\d+)[·.]/.exec(token)
+      return match === null ? '' : 'R' + match[1]
+    }
     function Citation({ token }) {
       const open = React.useContext(CitationContext)
-      return open ? h('button', { type: 'button', className: 'dsr-cite', onClick: () => open(token), title: token }, token.slice(1,-1))
-        : h('span', { className: 'dsr-cite' }, token.slice(1,-1))
+      const references = React.useContext(CitationReferencesContext)
+      const referenceId = citationReferenceId(token)
+      const referencePath = referenceId === '' ? '' : (references?.[referenceId] ?? '')
+      const label = token.slice(1, -1)
+      if (!open) return h('span', { className: 'dsr-cite' }, label)
+      // An old answer may name a referenced document that is not part of this
+      // conversation any more; keep it readable instead of opening the wrong file.
+      if (referenceId !== '' && referencePath === '') {
+        return h('span', { className: 'dsr-cite is-unavailable', title: label }, label)
+      }
+      return h('button', {
+        type: 'button',
+        className: cls('dsr-cite', referenceId !== '' && 'is-reference'),
+        onClick: () => open(token, referencePath === '' ? null : { path: referencePath }),
+        title: referencePath === '' ? label : `${label}\n${referencePath}`,
+      }, label)
     }
     // Protect TeX before Markdown parses brackets, underscores, pipes or line breaks.
     // Code is copied verbatim. Unclosed streaming delimiters remain readable text.
@@ -2459,7 +2997,9 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       )
     }
 
-    const INLINE_RE = /(\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|\[(?:第\s*\d+\s*[页张]|B\d+(?:[ \t]*[-–—−~～][ \t]*B?\d+)?)\])/g
+    // Combined page+block labels ("第 2 页 · B28–B31") are exactly what the
+    // reading tools return and what models copy, so they must be citations too.
+    const INLINE_RE = /(\*\*[^*\n]+\*\*|`[^`\n]+`|\*[^*\n]+\*|\[[^\]\n]+\]\(https?:\/\/[^\s)]+\)|\[(?:R\d+[·.｜|][ \t]*)?(?:第[ \t]*\d+[ \t]*[页张](?:(?:[ \t]*[·.｜|][ \t]*|[ \t]+)B\d+(?:[ \t]*[-–—−~～][ \t]*B?\d+)?)?|B\d+(?:[ \t]*[-–—−~～][ \t]*B?\d+)?(?:(?:[ \t]*[·.｜|][ \t]*|[ \t]+)第[ \t]*\d+[ \t]*[页张])?)\])/g
 
     function inlineNodes(text, keyPrefix, math = null) {
       const nodes = []
@@ -3043,6 +3583,11 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         push(t('contextHistory'), Number(notes.historyChars) > 0 ? tr(t, 'chars', { n: localNumber(notes.historyChars) }) : '—')
         if (data.kind === 'ask' && data.mode !== 'overview') push(t('contextTrimmed'), notes.trimmed ? t('contextYes') : t('contextNo'))
         if (data.kind === 'ask' && data.mode !== 'overview') push(t('contextBrief'), notes.briefInjected ? t('contextOverviewInjected') : t('contextOverviewNo'))
+        if (Array.isArray(notes.references) && notes.references.length > 0) {
+          push(t('referenceLabel'), notes.references
+            .map(reference => `${reference.id}《${reference.title || ''}》${reference.error ? ' ⚠' : ''}`)
+            .join(listSeparator))
+        }
         if (Array.isArray(notes.plannedPages) && notes.plannedPages.length > 0) {
           push(t('contextPlanned'), notes.plannedPages.map(page => tr(t, 'pageShort', { n: page })).join(listSeparator))
         }
@@ -3163,6 +3708,197 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       )
     }
 
+    function UsagePanel({ t, messages, modelSelection }) {
+      const [open, setOpen] = useState(false)
+      const [data, setData] = useState(null)
+      const [error, setError] = useState('')
+      const [loading, setLoading] = useState(false)
+      const [attempt, setAttempt] = useState(0)
+      const areaRef = useRef(null)
+      const triggerRef = useRef(null)
+      const card = useFloatingCard('usage', {
+        open,
+        minWidth: 280,
+        minHeight: 180,
+        initial: () => {
+          const anchor = triggerRef.current?.getBoundingClientRect()
+          const width = Math.min(380, window.innerWidth - 24)
+          const height = Math.min(440, Math.max(240, window.innerHeight - 120))
+          const top = anchor?.top ?? window.innerHeight - 60
+          const right = anchor?.right ?? window.innerWidth
+          return { x: right - width - 12, y: top - height - 6, width, height }
+        },
+      })
+      const totals = useMemo(() => usageTotals(messages), [messages])
+      const provider = modelSelection?.provider ?? ''
+      const model = modelSelection?.model ?? ''
+
+      useEffect(() => {
+        if (!open) return undefined
+        const outside = event => { if (!areaRef.current?.contains(event.target)) setOpen(false) }
+        const escape = event => {
+          if (event.key !== 'Escape') return
+          event.stopPropagation()
+          setOpen(false)
+          triggerRef.current?.focus({ preventScroll: true })
+        }
+        document.addEventListener('pointerdown', outside, true)
+        window.addEventListener('keydown', escape, true)
+        return () => {
+          document.removeEventListener('pointerdown', outside, true)
+          window.removeEventListener('keydown', escape, true)
+        }
+      }, [open])
+
+      useEffect(() => {
+        if (!open) return undefined
+        let alive = true
+        const query = new URLSearchParams()
+        if (provider !== '') query.set('provider', provider)
+        if (model !== '') query.set('model', model)
+        setLoading(true)
+        setError('')
+        void apiGet(`/usage?${query.toString()}`, { signal: AbortSignal.timeout(12000) })
+          .then(body => { if (alive) setData(body) })
+          .catch(problem => { if (alive) setError(problem instanceof Error ? problem.message : String(problem)) })
+          .finally(() => { if (alive) setLoading(false) })
+        return () => { alive = false }
+      }, [open, provider, model, attempt])
+
+      const trigger = totals.answers > 0
+        ? tr(t, 'usageShort', { n: formatTokens(totals.totalTokens) })
+        : t('usageNoRecord')
+      const account = data?.account
+      const limits = data?.limits ?? {}
+      const accountText = account === null || account === undefined
+        ? ''
+        : account.available
+          ? [
+            `${t('usageRecharge')} ${(account.wallets ?? []).map(formatWallet).join(' · ') || '—'}`,
+            (account.bonusWallets ?? []).some(wallet => Number(wallet.balance) > 0)
+              ? `${t('usageBonus')} ${(account.bonusWallets ?? []).filter(wallet => Number(wallet.balance) > 0).map(formatWallet).join(' · ')}`
+              : '',
+          ].filter(Boolean).join(' · ')
+          : account.reason === 'signed-out' ? t('usageSignedOut') : t('usageUnavailable')
+      const quotaRows = []
+      if (data !== null && data.model != null) {
+        quotaRows.push([t('usageModel'), `${data.model.name || data.model.model}${data.model.provider ? ` · ${data.model.provider}` : ''}`])
+      }
+      if (Number(limits.contextWindow) > 0) quotaRows.push([t('usageContextWindow'), `${localNumber(limits.contextWindow)} tokens`])
+      if (Number(limits.inputBudget) > 0) quotaRows.push([t('usageInputBudget'), `${localNumber(limits.inputBudget)} tokens`])
+      if (Number(limits.answerBudget) > 0) quotaRows.push([t('usageAnswerBudget'), `${localNumber(limits.answerBudget)} tokens`])
+      if (Number(limits.readingTotalTokens) > 0) quotaRows.push([t('usageQuestionBudget'), `${localNumber(limits.readingTotalTokens)} tokens`])
+      if (Number(limits.readingMaxRounds) > 0) {
+        quotaRows.push([t('usageReading'), tr(t, 'usageReadingValue', {
+          rounds: limits.readingMaxRounds, calls: limits.readingMaxCallsPerRound,
+          pages: limits.readingMaxPages, units: limits.readingMaxUnitsPerCall,
+        })])
+      }
+      if (Number(limits.maxReferenceDocs) > 0) {
+        quotaRows.push([t('usageReference'), tr(t, 'usageReferenceValue', {
+          refs: limits.maxReferenceDocs, chars: localNumber(limits.referenceContextChars),
+          images: limits.maxVisionPages,
+        })])
+      }
+
+      return h('div', { className: 'dsr-usage-bar', ref: areaRef },
+        h('button', {
+          ref: triggerRef,
+          type: 'button',
+          className: cls('dsr-usage-trigger', open && 'is-open'),
+          'aria-expanded': open,
+          'aria-haspopup': 'dialog',
+          title: t('usageOpen'),
+          onClick: () => setOpen(value => !value),
+        },
+          h(Icon, { name: 'gauge', size: 11 }),
+          h('span', { className: 'dsr-usage-trigger-text' }, trigger),
+          totals.answers > 0 ? h('span', { className: 'dsr-usage-count' }, tr(t, 'usageRequests', { n: totals.answers })) : null,
+          h(Icon, { name: 'chevron', size: 9 })
+        ),
+        open
+          ? h('div', { className: 'dsr-usage-pop', role: 'dialog', 'aria-label': t('usageTitle'), style: { ...card.style, right: 'auto', bottom: 'auto', maxHeight: 'none' } },
+            h('div', { className: 'dsr-usage-head', ...card.moveProps },
+              h('span', null, h(Icon, { name: 'gauge', size: 12 }), t('usageTitle')),
+              h('button', {
+                type: 'button',
+                className: 'dsr-mini-btn',
+                title: t('usageRefresh'),
+                'aria-label': t('usageRefresh'),
+                disabled: loading,
+                onClick: () => setAttempt(value => value + 1),
+              }, h(Icon, { name: 'refresh', size: 11 })),
+              h(CardGrip, null)
+            ),
+            h('div', { className: 'dsr-usage-body' },
+            h('div', { className: 'dsr-usage-section' }, t('usageConversation')),
+            totals.answers === 0
+              ? h('div', { className: 'dsr-usage-note' }, t('usageNoRecord'))
+              : h(React.Fragment, null,
+                h('div', { className: 'dsr-usage-grid' },
+                  h('span', { className: 'dsr-usage-label' }, t('usageTotal')),
+                  h('span', { className: 'dsr-usage-value' }, tr(t, 'usageTokens', { n: localNumber(totals.totalTokens) })),
+                  h('span', { className: 'dsr-usage-label' }, t('usageInput')),
+                  h('span', { className: 'dsr-usage-value' }, tr(t, 'usageTokens', { n: localNumber(totals.inputTokens) })),
+                  h('span', { className: 'dsr-usage-label' }, t('usageOutput')),
+                  h('span', { className: 'dsr-usage-value' }, tr(t, 'usageTokens', { n: localNumber(totals.outputTokens) })),
+                  totals.reasoningTokens > 0
+                    ? h(React.Fragment, null,
+                      h('span', { className: 'dsr-usage-label' }, t('usageReasoning')),
+                      h('span', { className: 'dsr-usage-value' }, tr(t, 'usageTokens', { n: localNumber(totals.reasoningTokens) })))
+                    : null,
+                  totals.cacheReadTokens + totals.cacheWriteTokens > 0
+                    ? h(React.Fragment, null,
+                      h('span', { className: 'dsr-usage-label' }, t('usageCache')),
+                      h('span', { className: 'dsr-usage-value' }, tr(t, 'usageCacheValue', {
+                        read: localNumber(totals.cacheReadTokens), write: localNumber(totals.cacheWriteTokens),
+                      })))
+                    : null,
+                  h('span', { className: 'dsr-usage-label' }, t('usageAnswers')),
+                  h('span', { className: 'dsr-usage-value' }, String(totals.answers)),
+                  totals.latest
+                    ? h(React.Fragment, null,
+                      h('span', { className: 'dsr-usage-label' }, t('usageLatest')),
+                      h('span', { className: 'dsr-usage-value' }, tr(t, 'usageTokens', { n: localNumber(totals.latest.total) })))
+                    : null
+                )
+              ),
+            h('div', { className: 'dsr-usage-section' }, t('usageQuota')),
+            loading && data === null ? h('div', { className: 'dsr-usage-note' }, t('usageLoading')) : null,
+            error !== ''
+              ? h('div', { className: 'dsr-usage-note dsr-usage-error' },
+                h('span', null, `${t('usageFailed')}: ${error}`),
+                h('button', { type: 'button', className: 'dsr-mini-btn', onClick: () => setAttempt(value => value + 1) }, t('retry')))
+              : null,
+            data !== null
+              ? h(React.Fragment, null,
+                h('div', { className: 'dsr-usage-grid' },
+                  h('span', { className: 'dsr-usage-label' }, t('usageAccount')),
+                  h('span', { className: 'dsr-usage-value' }, accountText || '—'),
+                  quotaRows.map(([label, value]) => h(React.Fragment, { key: label },
+                    h('span', { className: 'dsr-usage-label' }, label),
+                    h('span', { className: 'dsr-usage-value' }, value)
+                  ))
+                ),
+                account?.links?.usageUrl || account?.links?.topUpUrl
+                  ? h('div', { className: 'dsr-usage-links' },
+                    account.links?.usageUrl
+                      ? h('a', { href: account.links.usageUrl, target: '_blank', rel: 'noreferrer' }, t('usageUsageLink'), h(Icon, { name: 'external', size: 10 }))
+                      : null,
+                    account.links?.topUpUrl
+                      ? h('a', { href: account.links.topUpUrl, target: '_blank', rel: 'noreferrer' }, t('usageTopUp'), h(Icon, { name: 'external', size: 10 }))
+                      : null)
+                  : null
+              )
+              : null,
+            h('p', { className: 'dsr-usage-note' }, t('usageNote')),
+            ),
+            h(CardResizeHandles, { card })
+          )
+          : null
+      )
+    }
+
     function ReadingLog({ entries, t, onReadPage }) {
       if (!Array.isArray(entries) || entries.length === 0) return null
       return h('details', { className: 'dsr-fold' },
@@ -3174,7 +3910,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           const actionKey = { document_outline: 'readingOutline', document_search: 'readingSearch', document_read: 'readingRead' }[entry.action]
           return h('div', { key: entry.id ?? index, style: { marginBottom: 10 } },
             h('div', { className: 'dsr-ctx-section-title' },
-              `${index + 1}. ${actionKey ? t(actionKey) : entry.action || t('readingAction')}`,
+              `${index + 1}. ${actionKey ? t(actionKey) : entry.action || t('readingAction')}${entry.document ? ' · ' + entry.document : ''}`,
               entry.status ? ` · ${t(CONTEXT_STATUS[entry.status] ?? 'contextStatusStreaming')}` : '',
               Number(entry.durationMs) > 0 ? ` · ${(entry.durationMs / 1000).toFixed(1)} s` : ''),
             entry.reason ? h('div', { style: { whiteSpace: 'pre-wrap' } }, `${t('readingReason')}: ${entry.reason}`) : null,
@@ -3191,7 +3927,172 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       )
     }
 
-    const MessageBubble = React.memo(function MessageBubble({ message, t, docId, onAhead, onReadPage, onToast, onEdit, onFork, busy }) {
+    function RegionShot({ docId, pdfPage, crop, pixelWidth = 480, className }) {
+      const canvasRef = useRef(null)
+      const [state, setState] = useState('loading')
+      useEffect(() => {
+        const page = Number(pdfPage)
+        if (typeof docId !== 'string' || docId === '' || !Number.isInteger(page) || page < 1 || crop === null || typeof crop !== 'object') {
+          setState('failed')
+          return undefined
+        }
+        let cancelled = false
+        setState('loading')
+        const image = new Image()
+        image.onload = () => {
+          if (cancelled) return
+          const canvas = canvasRef.current
+          const context = canvas?.getContext?.('2d')
+          if (!canvas || !context || image.naturalWidth === 0 || image.naturalHeight === 0) { setState('failed'); return }
+          const x = Math.min(Math.max(Number(crop.x) || 0, 0), 1)
+          const y = Math.min(Math.max(Number(crop.y) || 0, 0), 1)
+          const width = Math.min(Math.max(Number(crop.width) || 0, 0.001), 1 - x)
+          const height = Math.min(Math.max(Number(crop.height) || 0, 0.001), 1 - y)
+          const sourceWidth = Math.max(1, width * image.naturalWidth)
+          const sourceHeight = Math.max(1, height * image.naturalHeight)
+          const outputWidth = Math.max(1, Math.round(pixelWidth))
+          const outputHeight = Math.max(1, Math.round(outputWidth * sourceHeight / sourceWidth))
+          canvas.width = outputWidth
+          canvas.height = outputHeight
+          context.imageSmoothingQuality = 'high'
+          context.drawImage(image, x * image.naturalWidth, y * image.naturalHeight, sourceWidth, sourceHeight, 0, 0, outputWidth, outputHeight)
+          setState('ready')
+        }
+        image.onerror = () => { if (!cancelled) setState('failed') }
+        const requestWidth = Math.max(900, Math.min(1800, Math.round(pixelWidth * 1.6)))
+        image.src = `${APP_BASE}/page?id=${encodeURIComponent(docId)}&n=${encodeURIComponent(page)}&w=${requestWidth}`
+        return () => {
+          cancelled = true
+          image.onload = null
+          image.onerror = null
+        }
+      }, [docId, pdfPage, crop, pixelWidth])
+      if (state === 'failed') return h('span', { className: cls('dsr-region-shot', 'is-failed', className) }, h(Icon, { name: 'alert', size: 12 }))
+      return h('span', { className: cls('dsr-region-shot', state !== 'ready' && 'is-loading', className) },
+        h('canvas', { ref: canvasRef, 'aria-hidden': true }))
+    }
+
+    function QuoteImage({ docId, quote, t, onOpen }) {
+      const anchorRef = useRef(null)
+      const [hover, setHover] = useState(null)
+      const show = () => {
+        const rect = anchorRef.current?.getBoundingClientRect()
+        if (!rect) return
+        const width = Math.max(240, Math.min(420, window.innerWidth - 32))
+        const height = Math.min(640, Math.round(window.innerHeight * 0.7))
+        const left = rect.left > width + 24
+          ? rect.left - width - 10
+          : rect.right + width + 10 <= window.innerWidth
+            ? rect.right + 10
+            : Math.max(8, Math.min(rect.left, window.innerWidth - width - 8))
+        setHover({
+          left,
+          top: Math.max(8, Math.min(rect.top, window.innerHeight - height - 8)),
+          width,
+        })
+      }
+      const hide = () => setHover(null)
+      useEffect(() => {
+        if (hover === null) return undefined
+        const dismiss = () => setHover(null)
+        window.addEventListener('scroll', dismiss, true)
+        window.addEventListener('resize', dismiss)
+        return () => {
+          window.removeEventListener('scroll', dismiss, true)
+          window.removeEventListener('resize', dismiss)
+        }
+      }, [hover !== null])
+      return h(React.Fragment, null,
+        h('button', {
+          ref: anchorRef,
+          type: 'button',
+          className: 'dsr-quote-thumb',
+          title: t('quoteImageHint'),
+          'aria-label': t('quoteFull'),
+          onMouseEnter: show,
+          onMouseLeave: hide,
+          onFocus: show,
+          onBlur: hide,
+          onClick: () => onOpen?.({ docId, pdfPage: quote.pdfPage, crop: quote.crop }),
+        }, h(RegionShot, { docId, pdfPage: quote.pdfPage, crop: quote.crop, pixelWidth: 480 })),
+        hover === null
+          ? null
+          : h('div', {
+            className: 'dsr-quote-hover',
+            style: { left: hover.left, top: hover.top, width: hover.width },
+          },
+            h(RegionShot, { docId, pdfPage: quote.pdfPage, crop: quote.crop, pixelWidth: 900 }),
+            h('div', { className: 'dsr-quote-hover-label' }, `${tr(t, 'pdfPageLabel', { n: quote.pdfPage })} · ${t('quoteFull')}`))
+      )
+    }
+
+    function QuoteCard({ quote, docId, t, onRemove, onOpen }) {
+      const text = String(quote.text ?? '').trim()
+      const region = quote.source === 'region' || (text === '' && quote.crop !== null && quote.crop !== undefined)
+      const page = Number.isInteger(Number(quote.pdfPage)) ? tr(t, 'pdfPageLabel', { n: Number(quote.pdfPage) }) : ''
+      const remove = onRemove === undefined
+        ? null
+        : h('button', {
+          type: 'button',
+          className: 'dsr-quote-x',
+          title: t('removeQuote'),
+          'aria-label': t('removeQuote'),
+          onClick: event => { event.stopPropagation(); onRemove(quote) },
+        }, h(Icon, { name: 'close', size: 10 }))
+      if (region && quote.crop !== null && quote.crop !== undefined && typeof docId === 'string' && docId !== '') {
+        return h('div', { className: 'dsr-quote-card is-region' },
+          h(QuoteImage, { docId, quote, t, onOpen }),
+          h('div', { className: 'dsr-quote-copy' },
+            h('div', { className: 'dsr-quote-meta' },
+              h(Icon, { name: 'crop', size: 10 }),
+              h('strong', null, t('quoteRegionOnly')),
+              page === '' ? null : h('span', null, page)),
+            h('div', { className: 'dsr-quote-meta' }, h('span', null, t('quoteImageHint')))),
+          remove
+        )
+      }
+      return h('div', { className: 'dsr-quote-card' },
+        h('div', { className: 'dsr-quote-meta' },
+          h(Icon, { name: 'file', size: 10 }),
+          h('strong', null, t('quoteLabel')),
+          page === '' ? null : h('span', null, page)),
+        h('div', { className: 'dsr-quote-text' }, text === '' ? t('quoteRegion') : text),
+        remove
+      )
+    }
+
+    function ImageLightbox({ preview, t, onClose }) {
+      const closeRef = useRef(null)
+      useEffect(() => {
+        if (preview === null) return undefined
+        const previous = document.activeElement
+        closeRef.current?.focus?.({ preventScroll: true })
+        const onKeyDown = event => {
+          if (event.key !== 'Escape') return
+          event.preventDefault()
+          event.stopPropagation()
+          onClose()
+        }
+        window.addEventListener('keydown', onKeyDown, true)
+        return () => {
+          window.removeEventListener('keydown', onKeyDown, true)
+          if (previous !== null && previous !== undefined && previous.isConnected && typeof previous.focus === 'function') previous.focus({ preventScroll: true })
+        }
+      }, [preview, onClose])
+      if (preview === null) return null
+      return h('div', { className: 'dsr-image-layer', role: 'presentation', onMouseDown: event => { if (event.target === event.currentTarget) onClose() } },
+        h('div', { className: 'dsr-image-dialog', role: 'dialog', 'aria-modal': 'true', 'aria-label': t('quoteFull'), onMouseDown: event => event.stopPropagation() },
+          h('div', { className: 'dsr-image-head' },
+            h(Icon, { name: 'crop', size: 13 }),
+            h('strong', null, tr(t, 'pdfPageLabel', { n: preview.pdfPage })),
+            h('span', null, t('quoteFull')),
+            h('button', { ref: closeRef, type: 'button', className: 'dsr-icon-btn', title: t('close'), 'aria-label': t('close'), onClick: onClose }, h(Icon, { name: 'close', size: 13 }))),
+          h('div', { className: 'dsr-image-body' },
+            h(RegionShot, { docId: preview.docId, pdfPage: preview.pdfPage, crop: preview.crop, pixelWidth: 1400 })),
+          h('div', { className: 'dsr-image-foot' }, t('quoteImageHint'))))
+    }
+
+    const MessageBubble = React.memo(function MessageBubble({ message, t, docId, onAhead, onReadPage, onToast, onEdit, onFork, busy, onPreviewImage }) {
       const [editing, setEditing] = useState(false)
       const [editedText, setEditedText] = useState('')
       const [copied, setCopied] = useState(false)
@@ -3212,17 +4113,53 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         setEditing(false)
       }
       const isUser = message.role === 'user'
+      const referencePaths = useMemo(() => {
+        const map = {}
+        const list = Array.isArray(message.references) ? message.references
+          : Array.isArray(message.citationReferences) ? message.citationReferences : []
+        list.forEach((reference, index) => {
+          if (reference && typeof reference.path === 'string' && reference.path !== '') map[reference.id || `R${index + 1}`] = reference.path
+        })
+        return map
+      }, [message.references, message.citationReferences])
       const modeLabel = message.mode === 'reread' ? t('modeReread') : t('modeLearn')
+      const quotes = useMemo(() => {
+        if (Array.isArray(message.quotes) && message.quotes.length > 0) return message.quotes
+        if ((typeof message.quote === 'string' && message.quote !== '') || message.crop) {
+          const region = message.quote === '' || message.quote === t('quoteRegion')
+          return [{
+            id: 'legacy', text: typeof message.quote === 'string' ? message.quote : '',
+            blockId: message.blockId ?? null, page: message.page ?? null, pdfPage: message.pdfPage ?? null,
+            crop: message.crop ?? null, source: region ? 'region' : 'text',
+          }]
+        }
+        return []
+      }, [message.quotes, message.quote, message.crop, message.blockId, message.page, message.pdfPage, t])
       return h('div', { className: cls('dsr-msg', isUser ? 'dsr-msg-user' : 'dsr-msg-assistant') },
         h('div', { className: 'dsr-msg-meta' },
           h('span', null, isUser ? t('you') : t('appName')),
           !isUser && message.mode ? h('span', { className: 'dsr-msg-mode' }, modeLabel) : null
         ),
         h('div', { className: 'dsr-msg-bubble' },
-          message.quote ? h('div', { className: 'dsr-quote-chip' },
-            h('span', { className: 'dsr-quote-label' }, t('quoteLabel')),
-            message.quote
-          ) : null,
+          Array.isArray(message.references) && message.references.length > 0
+            ? h('div', { className: 'dsr-msg-refs' }, message.references.map(ref => h('span', {
+              key: ref.path || ref.name,
+              className: 'dsr-ref-chip is-static',
+              title: ref.path || ref.name,
+            },
+              h(Icon, { name: 'file', size: 10 }),
+              h('span', { className: 'dsr-ref-chip-name' }, `@${ref.title || ref.name || pathName(ref.path)}`)
+            )))
+            : null,
+          quotes.length > 0
+            ? h('div', { className: 'dsr-quotes' }, quotes.map((quote, index) => h(QuoteCard, {
+              key: quote.id ?? `quote-${index}`,
+              quote,
+              docId,
+              t,
+              onOpen: onPreviewImage,
+            })))
+            : null,
           isUser
             ? editing ? h('div', { className: 'dsr-edit-panel' },
               h('div', { className: 'dsr-edit-title' }, h(Icon, { name: 'edit', size: 14 }), t('editPanelTitle')),
@@ -3240,7 +4177,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
                 t,
                 onToast,
               }),
-              message.text !== '' ? h(Markdown, { text: message.text }) : null,
+              message.text !== '' ? h(CitationReferencesContext.Provider, { value: referencePaths }, h(Markdown, { text: message.text })) : null,
               !isUser && Array.isArray(message.pages) && message.pages.length > 0
                 ? h('div', { className: 'dsr-msg-pages' },
                   `${t('readPages')}：${message.pages.map(page => tr(t, 'pageShort', { n: page })).join('、')}`)
@@ -3308,8 +4245,52 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       }
     }
 
-    function ChatBody({ t, mode, setMode, messages, busy, onSend, onStop, quote, onClearQuote, onClear, empty, onAhead, onReadPage, scrollRef, docId, onToast, draft, setDraft, onEdit, onFork, modelPicker }) {
+    function MentionPicker({ t, mode, path, query, entries, index, loading, error, onPick, onSelectIndex }) {
+      const listRef = useRef(null)
+      useEffect(() => {
+        const list = listRef.current
+        if (list === null) return
+        list.querySelector('[data-active="true"]')?.scrollIntoView?.({ block: 'nearest' })
+      }, [index, entries])
+      const heading = mode === 'path' ? t('mentionPath') : t('mentionRecent')
+      return h('div', { className: 'dsr-mention', role: 'dialog', 'aria-label': t('mentionTitle') },
+        h('div', { className: 'dsr-mention-head' },
+          h('span', { className: 'dsr-mention-title' }, heading),
+          path !== '' ? h('span', { className: 'dsr-mention-path', title: path }, path) : null
+        ),
+        entries.length === 0
+          ? h('div', { className: 'dsr-mention-empty' }, loading ? t('loading') : error ? t('mentionFailed') : t('mentionEmpty'))
+          : h('div', { className: 'dsr-mention-list', ref: listRef, role: 'listbox', 'aria-label': t('mentionTitle') },
+            entries.map((entry, ordinal) => h('button', {
+              key: `${entry.kind ?? 'file'}\u0000${entry.path}`,
+              type: 'button',
+              role: 'option',
+              'aria-selected': ordinal === index,
+              'data-active': ordinal === index ? 'true' : 'false',
+              disabled: entry.missing === true,
+              className: 'dsr-mention-item',
+              title: entry.path,
+              onMouseDown: event => event.preventDefault(),
+              onMouseEnter: () => onSelectIndex(ordinal),
+              onClick: () => onPick(entry),
+            },
+              h('span', { className: 'dsr-mention-icon' }, h(Icon, { name: entry.kind === 'folder' ? 'folder' : 'file', size: 12 })),
+              h('span', { className: 'dsr-mention-main' },
+                h('span', { className: 'dsr-mention-name' }, highlightMention(entry.name, query)),
+                h('span', { className: 'dsr-mention-sub' }, mentionEntryLabel(entry, t))
+              )
+            ))
+          ),
+        h('div', { className: 'dsr-mention-foot' },
+          h('span', null, t('mentionHint')),
+          entries.length > 0 ? h('span', null, `${Math.min(index + 1, entries.length)}/${entries.length}`) : null
+        )
+      )
+    }
+
+    function ChatBody({ t, mode, setMode, messages, busy, onSend, onStop, quotes, onRemoveQuote, onPreviewImage, onClear, empty, onAhead, onReadPage, scrollRef, docId, onToast, draft, setDraft, onEdit, onFork, modelPicker, modelSelection, references, onAddReference, onRemoveReference, baseDir, currentPath, maxReferences, recent }) {
       const inputRef = useRef(null)
+      const composerRef = useRef(null)
       const scrollFollowingRef = useRef(null)
       if (scrollFollowingRef.current === null) scrollFollowingRef.current = createAnswerScroll()
       const lastMessage = messages.length > 0 ? messages[messages.length - 1] : undefined
@@ -3317,12 +4298,12 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const lastId = lastMessage?.id ?? ''
 
       useEffect(() => {
-        if (quote !== null) {
+        if (quotes.length > 0) {
           const timer = setTimeout(() => inputRef.current?.focus(), 40)
           return () => clearTimeout(timer)
         }
         return undefined
-      }, [quote])
+      }, [quotes.length])
 
       useEffect(() => {
         scrollFollowingRef.current.follow(scrollRef.current)
@@ -3331,15 +4312,159 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         // every throttled reasoning frame.
       }, [messages.length, lastId, lastTextLength, busy, scrollRef])
 
+      const [mention, setMention] = useState(null)
+      const [mentionData, setMentionData] = useState(null)
+      const [mentionIndex, setMentionIndex] = useState(0)
+      const [mentionBusy, setMentionBusy] = useState(false)
+      const [mentionError, setMentionError] = useState(false)
+      const mentionRequestRef = useRef(0)
+      const pendingCaretRef = useRef(null)
+      const mentionQuery = mention === null ? '' : mention.query
+      const mentionEntries = mentionData === null ? [] : mentionData.entries
+
+      // One request per typed query; a newer keystroke invalidates an older reply.
+      useEffect(() => {
+        const token = mentionRequestRef.current + 1
+        mentionRequestRef.current = token
+        if (mention === null) {
+          setMentionData(null)
+          setMentionError(false)
+          setMentionBusy(false)
+          return undefined
+        }
+        setMentionBusy(true)
+        const timer = window.setTimeout(() => {
+          void apiGet(`/mention?text=${encodeURIComponent(mentionQuery)}&base=${encodeURIComponent(baseDir || '')}`, {
+            signal: AbortSignal.timeout(8000),
+          }).then(body => {
+            if (mentionRequestRef.current !== token) return
+            const entries = body.mode === 'path'
+              ? (Array.isArray(body.entries) ? body.entries : [])
+              : mergeRecentDocuments(body.entries, localRecentDocuments(recent, readStore('readingPositions', [])), mentionQuery)
+            setMentionData({ mode: body.mode === 'path' ? 'path' : 'recent', path: typeof body.path === 'string' ? body.path : '', entries })
+            setMentionIndex(0)
+            setMentionError(false)
+          }).catch(() => {
+            if (mentionRequestRef.current !== token) return
+            setMentionData({ mode: 'recent', path: '', entries: [] })
+            setMentionError(true)
+          }).finally(() => {
+            if (mentionRequestRef.current === token) setMentionBusy(false)
+          })
+        }, 120)
+        return () => window.clearTimeout(timer)
+      }, [mention === null, mentionQuery, baseDir, recent])
+
+      // A click outside the composer dismisses the picker; clicks on its own
+      // scrollbar must keep it open, so this replaces a blur handler.
+      useEffect(() => {
+        if (mention === null) return undefined
+        const outside = event => {
+          if (composerRef.current !== null && composerRef.current.contains(event.target)) return
+          setMention(null)
+          setMentionData(null)
+        }
+        document.addEventListener('pointerdown', outside, true)
+        return () => document.removeEventListener('pointerdown', outside, true)
+      }, [mention])
+
+      useEffect(() => {
+        if (pendingCaretRef.current === null) return
+        const element = inputRef.current
+        const caret = pendingCaretRef.current
+        pendingCaretRef.current = null
+        if (element === null) return
+        element.focus()
+        element.setSelectionRange(caret, caret)
+      }, [draft])
+
+      const addMention = entry => {
+        if (mention === null) return
+        const path = entry?.path
+        if (typeof path !== 'string' || path === '') return
+        if (entry.missing === true) return
+        const start = mention.start
+        const end = start + 1 + mention.query.length
+        if (entry.kind === 'folder') {
+          // Clicking a folder fills its path and keeps the picker open there.
+          const separator = path.includes('\\') ? '\\' : '/'
+          const token = `@${path}${path.endsWith(separator) ? '' : separator}`
+          const next = `${draft.slice(0, start)}${token}${draft.slice(end)}`
+          pendingCaretRef.current = start + token.length
+          setDraft(next)
+          setMention({ start, query: token.slice(1) })
+          return
+        }
+        if (!supportedDocument(path)) { onToast?.(t('mentionUnsupported')); setMention(null); return }
+        if (currentPath !== undefined && currentPath !== '' && readingPath(currentPath) === readingPath(path)) {
+          onToast?.(t('mentionCurrent'))
+          setMention(null)
+          return
+        }
+        const referenceLimit = Math.max(1, Math.min(8, Number(maxReferences) || MAX_REFERENCE_DOCS))
+        if (Array.isArray(references) && references.length >= referenceLimit
+          && !references.some(item => readingPath(item.path) === readingPath(path))) {
+          onToast?.(tr(t, 'mentionMax', { n: referenceLimit }))
+          setMention(null)
+          return
+        }
+        const token = `@${entry.title || entry.name || pathName(path)} `
+        const next = `${draft.slice(0, start)}${token}${draft.slice(end)}`
+        pendingCaretRef.current = start + token.length
+        setDraft(next)
+        setMention(null)
+        setMentionData(null)
+        onAddReference?.({ path, name: entry.name || pathName(path), title: entry.title || entry.name || pathName(path), extension: extensionOf(path), addedAt: Date.now() })
+      }
+
       const submit = () => {
         const text = draft.trim()
         if (text === '' || busy) return
-        onSend(text, quote)
+        setMention(null)
+        setMentionData(null)
+        onSend(text, quotes)
         setDraft('')
         if (inputRef.current !== null) inputRef.current.style.height = 'auto'
       }
 
+      const onDraftChange = event => {
+        const value = event.target.value
+        const caret = event.target.selectionStart
+        const opened = mentionAfterTyping(value, caret, draft)
+        if (opened !== null) { setMention(opened); setMentionIndex(0) }
+        else if (mention !== null) setMention(mentionForCaret(value, caret, mention))
+        setDraft(value)
+      }
+
+      const syncMentionToCaret = event => {
+        if (mention === null) return
+        setMention(mentionForCaret(event.currentTarget.value, event.currentTarget.selectionStart, mention))
+      }
+
       const onKeyDown = event => {
+        if (mention !== null && event.nativeEvent.isComposing !== true) {
+          if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            if (mentionEntries.length > 0) {
+              event.preventDefault()
+              setMentionIndex(current => event.key === 'ArrowDown'
+                ? (current + 1) % mentionEntries.length
+                : (current - 1 + mentionEntries.length) % mentionEntries.length)
+              return
+            }
+          }
+          if (event.key === 'Enter' && mentionEntries.length > 0) {
+            event.preventDefault()
+            addMention(mentionEntries[Math.min(mentionIndex, mentionEntries.length - 1)])
+            return
+          }
+          if (event.key === 'Escape') {
+            event.preventDefault()
+            event.stopPropagation()
+            setMention(null)
+            setMentionData(null)
+            return
+          }
+        }
         if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
           event.preventDefault()
           submit()
@@ -3352,6 +4477,21 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         element.style.height = 'auto'
         element.style.height = `${Math.min(170, element.scrollHeight)}px`
       }, [draft])
+
+      const picker = mention === null
+        ? null
+        : h(MentionPicker, {
+          t,
+          mode: mentionData === null ? 'recent' : mentionData.mode,
+          path: mentionData === null ? '' : mentionData.path,
+          query: mention.query,
+          entries: mentionEntries,
+          index: Math.min(mentionIndex, Math.max(0, mentionEntries.length - 1)),
+          loading: mentionBusy,
+          error: mentionError,
+          onPick: addMention,
+          onSelectIndex: setMentionIndex,
+        })
 
       return h(React.Fragment, null,
         h('div', { className: 'dsr-mode-box' },
@@ -3370,22 +4510,43 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
               h('div', { className: 'dsr-mode-hint' }, mode === 'reread' ? t('emptyChatReread') : t('emptyChatLearning'))
             )
             : h('div', { className: 'dsr-chat-list' },
-              messages.map(message => h(MessageBubble, { key: message.id, message, t, docId, onAhead, onReadPage, onToast, onEdit, onFork, busy }))
+              messages.map(message => h(MessageBubble, { key: message.id, message, t, docId, onAhead, onReadPage, onToast, onEdit, onFork, busy, onPreviewImage }))
             )
         ),
-        h('div', { className: 'dsr-composer', tabIndex: -1 },
+        h(UsagePanel, { t, messages, modelSelection }),
+        h('div', { className: 'dsr-composer', tabIndex: -1, ref: composerRef },
+          picker,
           h('div', { className: 'dsr-composer-box' },
-            quote !== null ? h('div', { className: 'dsr-quote-chip' },
-              h('span', { className: 'dsr-quote-label' }, t('quoteLabel')),
-              quote.text || t('quoteRegion'),
-              h('button', { type: 'button', className: 'dsr-quote-remove', onClick: onClearQuote, title: t('removeQuote'), 'aria-label': t('removeQuote') }, h(Icon, { name: 'close', size: 11 }))
+            Array.isArray(references) && references.length > 0
+              ? h('div', { className: 'dsr-ref-chips' }, references.map(ref => h('span', { key: ref.path, className: 'dsr-ref-chip', title: ref.path },
+                h(Icon, { name: 'file', size: 10 }),
+                h('span', { className: 'dsr-ref-chip-name' }, `@${ref.title || ref.name}`),
+                h('button', {
+                  type: 'button',
+                  onClick: () => onRemoveReference?.(ref.path),
+                  title: t('removeReference'),
+                  'aria-label': t('removeReference'),
+                }, h(Icon, { name: 'close', size: 9 }))
+              )))
+              : null,
+            quotes.length > 0 ? h('div', { className: 'dsr-quotes', 'aria-label': tr(t, 'quotesLabel', { n: quotes.length }) },
+              quotes.map((quote, index) => h(QuoteCard, {
+                key: quote.id ?? `quote-${index}`,
+                quote,
+                docId,
+                t,
+                onOpen: onPreviewImage,
+                onRemove: onRemoveQuote,
+              }))
             ) : null,
             h('textarea', {
               ref: inputRef,
               value: draft,
-              onChange: event => setDraft(event.target.value),
+              onChange: onDraftChange,
+              onSelect: syncMentionToCaret,
+              onClick: syncMentionToCaret,
               onKeyDown,
-              placeholder: quote !== null ? t('askWithQuote') : t('askPlaceholder'),
+              placeholder: quotes.length > 0 ? t('askWithQuote') : t('askPlaceholder'),
               rows: 1,
               'aria-label': t('askPlaceholder'),
               disabled: busy,
@@ -3491,13 +4652,51 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     function SidePanel({
       doc, t, mode, setMode, panelTab, setPanelTab, messages, busy, onSend, onStop,
-      quote, onClearQuote, onClearChat, onAhead, onReadPage, translations, targetLanguage, setTargetLanguage,
+      quotes, onRemoveQuote, onPreviewImage, onClearChat, onAhead, onReadPage, translations, targetLanguage, setTargetLanguage,
       onClearTranslations, onTranslateAgain, onToast, onClose, modelAvailable, positionLabel, chatOpen, draft, setDraft,
       conversations, activeConversationId, onSwitchConversation, onDeleteConversation, models, modelSelection, onModelChange, onRefreshModels, modelError, saveError, onRetrySave, onEdit, onFork, titleStatus, titleError, onRetryTitles,
+      references, onAddReference, onRemoveReference, baseDir, recent, maxReferences,
     }) {
       const [historyOpen, setHistoryOpen] = useState(false)
       const historyAreaRef = useRef(null)
       const historyTriggerRef = useRef(null)
+      const [sideWidth, setSideWidth] = useState(() => {
+        const stored = readStore('sideWidth', 382)
+        return Number.isFinite(stored) ? Math.min(760, Math.max(300, stored)) : 382
+      })
+      const sideWidthLimit = () => Math.max(300, Math.min(760, Math.round(window.innerWidth * 0.66)))
+      const beginSideResize = event => {
+        if (event.button !== 0) return
+        event.preventDefault()
+        const startX = event.clientX
+        const startWidth = sideWidth
+        let latest = startWidth
+        const move = current => {
+          latest = Math.min(sideWidthLimit(), Math.max(300, startWidth - (current.clientX - startX)))
+          setSideWidth(latest)
+        }
+        const finish = () => {
+          window.removeEventListener('pointermove', move)
+          window.removeEventListener('pointerup', finish)
+          window.removeEventListener('pointercancel', finish)
+          writeStore('sideWidth', latest)
+        }
+        window.addEventListener('pointermove', move)
+        window.addEventListener('pointerup', finish)
+        window.addEventListener('pointercancel', finish)
+      }
+      const nudgeSide = delta => {
+        setSideWidth(current => {
+          const next = Math.min(sideWidthLimit(), Math.max(300, current + delta))
+          writeStore('sideWidth', next)
+          return next
+        })
+      }
+      useEffect(() => {
+        const onResize = () => setSideWidth(current => Math.min(current, sideWidthLimit()))
+        window.addEventListener('resize', onResize)
+        return () => window.removeEventListener('resize', onResize)
+      }, [])
       useEffect(() => { setHistoryOpen(false) }, [doc?.id, panelTab])
       useEffect(() => {
         if (!historyOpen) return undefined
@@ -3522,7 +4721,21 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const modelPicker = h(ModelPicker, { t, models, modelSelection, onModelChange, onRefreshModels, busy })
       const chatScroll = useRef(null)
       const transScroll = useRef(null)
-      return h('aside', { className: 'dsr-side', 'aria-label': t('chatTitle') },
+      return h('aside', { className: 'dsr-side', style: { width: sideWidth, maxWidth: 'calc(100vw - 24px)' }, 'aria-label': t('chatTitle') },
+        h('div', {
+          className: 'dsr-side-resizer',
+          role: 'separator',
+          'aria-orientation': 'vertical',
+          'aria-label': t('resizeSide'),
+          title: t('resizeSide'),
+          tabIndex: 0,
+          onPointerDown: beginSideResize,
+          onKeyDown: event => {
+            if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+            event.preventDefault()
+            nudgeSide(event.key === 'ArrowLeft' ? 24 : -24)
+          },
+        }),
         h('div', { className: 'dsr-side-head' },
           h('div', { className: 'dsr-side-title' },
             panelTab === 'chat' ? t('chatTitle') : t('translateTitle'),
@@ -3563,9 +4776,11 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
               ? h('div', { className: 'dsr-inline-error', style: { margin: '10px 14px 0' } }, h(Icon, { name: 'alert', size: 12 }), h('span', null, t('modelMissing')))
               : null,
             h(ChatBody, {
-              t, mode, setMode, messages, busy, onSend, onStop, quote, onClearQuote,
+              t, mode, setMode, messages, busy, onSend, onStop, quotes, onRemoveQuote, onPreviewImage,
               onClear: onClearChat, onAhead, onReadPage, scrollRef: chatScroll,
               docId: doc?.id ?? '', onToast, draft, setDraft, onEdit, onFork, modelPicker,
+              modelSelection,
+              references, onAddReference, onRemoveReference, baseDir, currentPath: doc?.path ?? '', maxReferences, recent,
             })
           )
           : h(TranslationBody, {
@@ -3582,7 +4797,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     // ── top bar / hero ───────────────────────────────────────────────────────
 
-    function TopBar({ doc, t, chatOpen, setChatOpen, onOpen, onToc, onBack, progress, activePage, pages, onSearch, onDiagnostics }) {
+    function TopBar({ doc, t, chatOpen, setChatOpen, onOpen, onToc, onBack, progress, activePage, pages, onSearch, onClips, clipsOpen, clipsCount, onDiagnostics }) {
       const searchable = doc !== null && ((doc.blocks?.length ?? 0) > 0 || (doc.toc?.length ?? 0) > 0)
       const tocAvailable = (doc?.toc?.length ?? 0) > 0
       const tocPending = doc !== null && doc.canPreview && !tocAvailable && doc.extraction === 'pending'
@@ -3613,8 +4828,20 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           doc !== null
             ? h('button', {
               type: 'button',
+              className: cls('dsr-icon-btn', clipsOpen && 'is-active'),
+              title: t('clipsHint'),
+              'aria-label': t('clips'),
+              'aria-expanded': clipsOpen,
+              onClick: onClips,
+            },
+              h(Icon, { name: 'crop', size: 15 }),
+              clipsCount > 0 ? h('span', { className: 'dsr-icon-count' }, clipsCount > 99 ? '99+' : clipsCount) : null)
+            : null,
+          doc !== null
+            ? h('button', {
+              type: 'button',
               className: 'dsr-icon-btn',
-              title: searchable ? t('search') + ' (F)' : t('searchNoText'),
+              title: searchable ? t('search') + ' (F / Ctrl+F)' : t('searchNoText'),
               'aria-label': t('search'),
               disabled: !searchable,
               onClick: onSearch,
@@ -3655,6 +4882,66 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       )
     }
 
+    function ClipThumb({ docId, clip, t }) {
+      const canvasRef = useRef(null)
+      const [failed, setFailed] = useState(false)
+      const [loaded, setLoaded] = useState(false)
+      useEffect(() => {
+        setFailed(false)
+        setLoaded(false)
+        const image = new Image()
+        let cancelled = false
+        image.onload = () => {
+          if (cancelled) return
+          const canvas = canvasRef.current
+          const context = canvas?.getContext?.('2d')
+          if (!canvas || !context || image.naturalWidth === 0 || image.naturalHeight === 0) { setFailed(true); return }
+          const crop = clip.crop
+          const sourceWidth = Math.max(1, crop.width * image.naturalWidth)
+          const sourceHeight = Math.max(1, crop.height * image.naturalHeight)
+          const width = 480
+          const height = Math.max(1, Math.round(width * sourceHeight / sourceWidth))
+          canvas.width = width
+          canvas.height = height
+          context.drawImage(image, crop.x * image.naturalWidth, crop.y * image.naturalHeight, sourceWidth, sourceHeight, 0, 0, width, height)
+          setLoaded(true)
+        }
+        image.onerror = () => { if (!cancelled) setFailed(true) }
+        image.src = `${APP_BASE}/page?id=${encodeURIComponent(docId)}&n=${clip.pdfPage}&w=900`
+        return () => { cancelled = true; image.onload = null; image.onerror = null }
+      }, [docId, clip])
+      if (failed) return h('span', { className: 'dsr-clip-crop dsr-clip-failed' }, h(Icon, { name: 'alert', size: 12 }))
+      return h('span', { className: 'dsr-clip-crop' },
+        h('canvas', { ref: canvasRef, className: cls('dsr-clip-canvas', !loaded && 'is-loading'), 'aria-hidden': true }))
+    }
+
+    function ClipPanel({ doc, t, clips, onClose, onJump, onRemove, onClear }) {
+      const card = useFloatingCard('clips', { initial: () => defaultCardRect(340, 420), minWidth: 280, minHeight: 180 })
+      return h('div', { className: 'dsr-clip-card', style: card.style, role: 'region', 'aria-label': t('clipsTitle') },
+        h('div', { className: 'dsr-clip-head', ...card.moveProps },
+          h(Icon, { name: 'crop', size: 13 }),
+          h('strong', null, t('clipsTitle')),
+          clips.length > 0 ? h('span', { className: 'dsr-clip-count' }, tr(t, 'clipsCount', { n: clips.length })) : null,
+          h('button', { type: 'button', className: 'dsr-icon-btn', disabled: clips.length === 0, title: t('clipsClear'), 'aria-label': t('clipsClear'), onClick: onClear }, h(Icon, { name: 'trash', size: 12 })),
+          h('button', { type: 'button', className: 'dsr-icon-btn', title: t('close'), 'aria-label': t('close'), onClick: onClose }, h(Icon, { name: 'close', size: 13 })),
+          h(CardGrip, null)
+        ),
+        h('div', { className: 'dsr-clip-list' },
+          clips.length === 0
+            ? h('div', { className: 'dsr-clip-empty' }, t('clipsEmpty'))
+            : clips.map(clip => h('div', { key: clip.id, className: 'dsr-clip-row' },
+              h('button', { type: 'button', className: 'dsr-clip-thumb', title: t('clipsJump'), 'aria-label': t('clipsJump'), onClick: () => onJump(clip) },
+                h(ClipThumb, { docId: doc.id, clip, t })),
+              h('div', { className: 'dsr-clip-meta' },
+                h('button', { type: 'button', className: 'dsr-clip-page', title: t('clipsJump'), onClick: () => onJump(clip) }, tr(t, 'pdfPageLabel', { n: clip.pdfPage })),
+                h('button', { type: 'button', className: 'dsr-mini-btn', title: t('clipsRemove'), 'aria-label': t('clipsRemove'), onClick: () => onRemove(clip.id) }, h(Icon, { name: 'trash', size: 10 }), t('clipsRemove'))
+              )
+            ))
+        ),
+        h(CardResizeHandles, { card })
+      )
+    }
+
     function OriginalUnavailable({ doc, t, onOpen }) {
       return h('div', { className: 'dsr-reader-col' },
         h('div', { className: 'dsr-scroll' },
@@ -3682,6 +4969,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const panelRef = useRef(null)
       const inputRef = useRef(null)
       const resultRef = useRef(null)
+      const card = useFloatingCard('search', { initial: () => defaultCardRect(420, 520), minWidth: 300, minHeight: 220 })
       useModalFocus(true, onClose, panelRef, inputRef)
       const results = useMemo(() => searchBlocks(doc, query, options), [doc, query, options])
       const changeOption = key => {
@@ -3713,20 +5001,24 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const meta = !searchable ? t('searchNoText') : query.trim() === '' ? t('searchEmpty') : !results.length ? t('searchNoResult')
         : tr(t, 'searchResults', { n: results.length }) + (results.length >= SEARCH_RESULT_LIMIT ? ' · ' + t('searchMore') : '')
       return h('div', { className: 'dsr-search-layer', onMouseDown: event => { if (event.target === event.currentTarget) onClose() } },
-        h('div', { ref: panelRef, className: cls('dsr-search', browsing && 'is-browsing'), role: 'dialog', 'aria-modal': 'true', 'aria-label': t('search'), onKeyDown },
-          h('div', { className: 'dsr-search-head' },
+        h('div', { ref: panelRef, className: cls('dsr-search', browsing && 'is-browsing'), role: 'dialog', 'aria-modal': 'true', 'aria-label': t('search'), onKeyDown, style: { ...card.style, maxHeight: 'none' } },
+          h('div', { className: 'dsr-search-head', ...card.moveProps },
             h(Icon, { name: 'search', size: 14 }),
             h('input', {
               ref: inputRef, className: 'dsr-search-input', value: query,
               onFocus: () => setBrowsing(false),
               onChange: event => { setQuery(event.target.value); setActive(0); setBrowsing(false); onQuery() },
               onKeyDown: event => {
+                if ((event.ctrlKey || event.metaKey) && !event.altKey && !event.shiftKey && String(event.key).toLowerCase() === 'f') {
+                  event.preventDefault(); event.stopPropagation(); inputRef.current?.select(); return
+                }
                 if (event.key !== 'Enter' || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return
                 event.preventDefault(); event.stopPropagation(); choose(active)
               },
               placeholder: t('searchPlaceholder'), 'aria-label': t('searchPlaceholder'), spellCheck: false, autoComplete: 'off',
             }),
-            h('button', { type: 'button', className: 'dsr-icon-btn', onClick: onClose, title: t('close'), 'aria-label': t('close') }, h(Icon, { name: 'close', size: 13 }))
+            h('button', { type: 'button', className: 'dsr-icon-btn', onClick: onClose, title: t('close'), 'aria-label': t('close') }, h(Icon, { name: 'close', size: 13 })),
+            h(CardGrip, null)
           ),
           h('div', { className: 'dsr-search-meta', style: { display: 'flex', gap: '12px', flexWrap: 'wrap' } },
             [['caseSensitive', 'searchCaseSensitive'], ['wholeWord', 'searchWholeWord']].map(([key, label]) =>
@@ -3747,7 +5039,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
                 ? 'PDF ' + doc.pages[result.page].pdfPage
                 : doc.extension === 'pdf' ? 'PDF ' + (result.page + 1) : [result.label, t('searchTextUnit')].filter(Boolean).join(' · '))
             )))
-        )
+        ),
+        h(CardResizeHandles, { card })
       )
     }
 
@@ -3871,7 +5164,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     // ── selection toolbar ────────────────────────────────────────────────────
 
-    function SelectionBar({ selection, t, targetLanguage, setTargetLanguage, onTranslate, onAsk, onExplain, onHighlight, onNote }) {
+    function SelectionBar({ selection, t, targetLanguage, setTargetLanguage, onTranslate, onAsk, onExplain, onHighlight, onNote, onClip }) {
       const [lang, setLang] = useState(targetLanguage)
       useEffect(() => { setLang(targetLanguage) }, [targetLanguage])
       const top = selection.rect.top > 82 ? selection.rect.top - 44 : selection.rect.bottom + 10
@@ -3893,6 +5186,10 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             setTargetLanguage(event.target.value)
           },
         }, TARGET_LANGUAGES.map(([value, zhLabel, enLabel]) => h('option', { key: value, value }, t('source') === 'Source' ? enLabel : zhLabel))),
+        selection.source === 'region'
+          ? h('button', { type: 'button', className: 'dsr-selection-btn', title: t('selectionClip') + ' (Z)', onMouseDown: keepSelection, onClick: onClip },
+            h(Icon, { name: 'crop', size: 13 }), t('selectionClip'))
+          : null,
         h('button', { type: 'button', className: 'dsr-selection-btn', title: t('highlight') + ' (E)', onMouseDown: keepSelection, onClick: onHighlight }, t('highlight')),
         h('button', { type: 'button', className: 'dsr-selection-btn', title: t('addNote') + ' (R)', onMouseDown: keepSelection, onClick: onNote }, t('addNote')),
         h('span', { className: 'dsr-selection-sep', 'aria-hidden': true }),
@@ -5202,28 +6499,34 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       }))
     }
 
-    function EvidenceDialog({ doc, reference, pageCount, t, onClose, onJump }) {
+    function EvidenceDialog({ doc, reference, referencePath = '', pageCount, t, onClose, onJump }) {
       const ref = useRef(null)
       const [data,setData] = useState(null), [error,setError] = useState(''), [imageError,setImageError] = useState(false)
+      const external = typeof referencePath === 'string' && referencePath !== ''
       useModalFocus(true,onClose,ref)
       useEffect(() => {
         let alive=true
         setData(null);setError('');setImageError(false)
-        apiGet('/evidence?id='+encodeURIComponent(doc.id)+'&ref='+encodeURIComponent(reference)+'&pages='+pageCount)
+        const query = external
+          ? '/evidence?ref='+encodeURIComponent(reference)+'&path='+encodeURIComponent(referencePath)
+          : '/evidence?id='+encodeURIComponent(doc.id)+'&ref='+encodeURIComponent(reference)+'&pages='+pageCount
+        apiGet(query)
           .then(body => { if(alive) { if(body.ok !== true) throw new Error(body.error?.message || t('evidenceFailed')); setData(body.evidence) } })
           .catch(err => {if(alive)setError(err.message)})
         return ()=>{alive=false}
-      },[doc.id,reference,pageCount,t])
+      },[doc.id,reference,referencePath,external,pageCount,t])
       return h('div',{className:'dsr-modal-layer',onMouseDown:event=>{if(event.target===event.currentTarget)onClose()}},
         h('div',{className:'dsr-study-dialog',ref,role:'dialog','aria-modal':true,'aria-label':t('evidenceTitle'),tabIndex:-1},
           h('div',{className:'dsr-study-dialog-head'},h('strong',null,t('evidenceTitle')+' · '+reference),h('button',{type:'button',className:'dsr-icon-btn',onClick:onClose,'aria-label':t('close')},h(Icon,{name:'close',size:14}))),
           h('div',{className:'dsr-study-dialog-body'},
-            h('p',{className:'dsr-note-meta'},t('evidenceHint')),
+            h('p',{className:'dsr-note-meta'}, external ? t('evidenceReferenceHint') : t('evidenceHint')),
             error ? h('div',{className:'dsr-error-box'},error) : !data ? h(Spinner) : h(React.Fragment,null,
+              data.documentTitle ? h('p',{className:'dsr-note-meta'}, t('referenceLabel')+' · '+data.documentTitle) : null,
+              data.label ? h('p',{className:'dsr-note-meta'}, data.label) : null,
               data.quote ? h('blockquote',{className:'dsr-evidence-quote'},data.quote) : h('p',null,t('evidenceNoText')),
               data.truncated ? h('p',{className:'dsr-note-meta'},t('evidenceTruncated')) : null,
-              !Number.isInteger(data.pdfPage) ? h('p',{className:'dsr-note-meta'},t('evidenceNoMapping')) : null,
-              Number.isInteger(data.pdfPage) ? h(React.Fragment,null,
+              !external && !Number.isInteger(data.pdfPage) ? h('p',{className:'dsr-note-meta'},t('evidenceNoMapping')) : null,
+              !external && Number.isInteger(data.pdfPage) ? h(React.Fragment,null,
                 imageError ? h('p',{className:'dsr-error-box'},t('evidenceImageFailed')) : h('img',{className:'dsr-evidence-image',src:APP_BASE+'/page?id='+encodeURIComponent(doc.id)+'&n='+data.pdfPage+'&w=900',alt:data.label || reference,onError:()=>setImageError(true)}),
                 h('button',{type:'button',className:'dsr-btn dsr-btn-primary',onClick:()=>{onJump(data.pdfPage,data.blockId);onClose()}},t('evidenceJump'))
               ) : null
@@ -5328,6 +6631,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const [panelTab, setPanelTab] = useState('chat')
       const [questionFocus, setQuestionFocus] = useState(0)
       const [questionDraft, setQuestionDraft] = useState('')
+      const [references, setReferences] = useState([])
       const rootRef = useRef(null)
       const readerControlsRef = useRef(null)
       const heldActivationRef = useRef(null)
@@ -5349,7 +6653,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const [titleStatus, setTitleStatus] = useState('')
       const [titleError, setTitleError] = useState('')
       const [busy, setBusy] = useState(false)
-      const [pendingQuote, setPendingQuote] = useState(null)
+      const [pendingQuotes, setPendingQuotes] = useState([])
+      const [imagePreview, setImagePreview] = useState(null)
       const [translations, setTranslations] = useState([])
       const [translationBusy, setTranslationBusy] = useState(false)
       const [selection, setSelection] = useState(null)
@@ -5359,10 +6664,13 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const [positionBlock, setPositionBlock] = useState(0)
       const [progress, setProgress] = useState(0)
       const [tocOpen, setTocOpen] = useState(false)
+      const tocCard = useFloatingCard('toc', { open: tocOpen, initial: () => defaultCardRect(330, 520), minWidth: 280, minHeight: 200 })
       const [expandedToc, setExpandedToc] = useState(() => new Set())
       const [searchOpen, setSearchOpen] = useState(false)
       const [searchHit, setSearchHit] = useState(null)
       const [searchPositionStatus, setSearchPositionStatus] = useState('')
+      const [clips, setClips] = useState([])
+      const [clipsOpen, setClipsOpen] = useState(false)
       const [diagnosticsOpen, setDiagnosticsOpen] = useState(false)
       const [annotations, setAnnotations] = useState([])
       const annotationsRevisionRef = useRef(0)
@@ -5370,6 +6678,9 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const [annotationsError, setAnnotationsError] = useState('')
       const [notesDialog, setNotesDialog] = useState(null)
       const [evidenceRef, setEvidenceRef] = useState(null)
+      const openEvidence = useCallback((reference, extra) => {
+        setEvidenceRef({ reference, path: typeof extra?.path === 'string' ? extra.path : '' })
+      }, [])
       const [engine, setEngine] = useState('')
       const [toast, setToast] = useState('')
       const askAbortRef = useRef(null)
@@ -5380,7 +6691,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const openingRef = useRef(null)
       const docRef = useRef(null)
       const tocRef = useRef(null)
-      liveChatRef.current = { messages, draft: questionDraft, quote: pendingQuote, modelSelection, mode, activeId: activeConversationId }
+      liveChatRef.current = { messages, draft: questionDraft, quote: quoteStoreValue(pendingQuotes), modelSelection, mode, activeId: activeConversationId }
 
       const refreshModels = useCallback(() => {
         if (modelLoadRef.current) return modelLoadRef.current
@@ -5466,7 +6777,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         setActiveConversationId(conversation.id)
         setMessages(settledMessages(conversation.messages))
         setQuestionDraft(conversation.draft || '')
-        setPendingQuote(conversation.quote || null)
+        setPendingQuotes(quotesFromStore(conversation.quote))
         setModelSelection(conversation.modelSelection || null)
         setMode(conversation.mode === 'reread' ? 'reread' : 'learn')
         setBusy(false)
@@ -5496,6 +6807,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         setSearchPositionStatus('')
         setSearchOpen(false)
         setEngine('')
+        setImagePreview(null)
       }, [doc?.id])
 
       useModalFocus(tocOpen, () => setTocOpen(false), tocRef)
@@ -5519,6 +6831,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         window.setTimeout(() => setToast(current => current === message ? '' : current), 2400)
       }, [])
 
+      const closeImagePreview = useCallback(() => setImagePreview(null), [])
+
       const rememberRecent = useCallback(nextDoc => {
         const entry = {
           path: nextDoc.path,
@@ -5533,6 +6847,25 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           return next
         })
       }, [])
+
+      const addReference = useCallback(reference => {
+        if (!reference || typeof reference.path !== 'string' || reference.path === '') return
+        const limit = Math.max(1, Math.min(8, Number(boot?.defaults?.maxReferenceDocs) || MAX_REFERENCE_DOCS))
+        setReferences(previous => {
+          if (previous.some(item => readingPath(item.path) === readingPath(reference.path))) return previous
+          return [...previous, reference].slice(0, limit)
+        })
+      }, [boot?.defaults?.maxReferenceDocs])
+
+      const removeReference = useCallback(path => {
+        setReferences(previous => previous.filter(item => item.path !== path))
+      }, [])
+
+      const mentionBase = useMemo(() => {
+        const path = typeof doc?.path === 'string' ? doc.path : ''
+        const cut = Math.max(path.lastIndexOf('\\'), path.lastIndexOf('/'))
+        return cut >= 0 ? path.slice(0, cut + 1) : ''
+      }, [doc?.path])
 
       const openPath = useCallback(async (path, options = {}) => {
         if (openingRef.current !== null) return
@@ -5576,6 +6909,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           for (const item of items) if (item.id !== active.id && (migrate || restored.recovered.some(recovered => recovered.id === item.id))) commitConversation(item, library)
           for (const id of restored.deletedIds) void queueConversation(library.docId, library.path, { action: 'remove', id, activeId: active.id }).catch(() => {})
           setDoc(nextDoc)
+          setReferences([])
           setActivePage(0)
           setPdfPageCount(0)
           setJumpRequest(null)
@@ -5672,7 +7006,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         const library = libraryRef.current
         const previous = library.conversations.find(item => item.id === activeConversationId)
         if (!previous) return undefined
-        const next = { ...previous, messages, draft: questionDraft, quote: pendingQuote, modelSelection, mode,
+        const next = { ...previous, messages, draft: questionDraft, quote: quoteStoreValue(pendingQuotes), modelSelection, mode,
           title: savedConversationTitle(previous, messages, t('unnamedConversation')), updatedAt: Date.now() }
         library.conversations = library.conversations.map(item => item.id === next.id ? next : item)
         library.pendingIds.add(next.id)
@@ -5685,7 +7019,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           commitConversation({ ...next, title: current.title, ...(current.titleSource ? { titleSource: current.titleSource, titleBasis: current.titleBasis } : {}) }, library)
         }, Math.max(0, 1000 - (Date.now() - chatSaveAtRef.current)))
         return () => window.clearTimeout(timer)
-      }, [doc?.id, messages, questionDraft, pendingQuote, modelSelection, mode, activeConversationId, commitConversation, t])
+      }, [doc?.id, messages, questionDraft, pendingQuotes, modelSelection, mode, activeConversationId, commitConversation, t])
       // Summarize one conversation at a time, only between answer/translation requests.
       // Existing records are upgraded lazily for the currently opened document.
       useEffect(() => {
@@ -5788,6 +7122,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
       useEffect(() => {
         setAnnotations([]);setAnnotationsError('');setNotesDialog(null);setEvidenceRef(null)
+        setClips([]);setClipsOpen(false)
         if (!doc) return undefined
         let alive = true
         const revision = ++annotationsRevisionRef.current
@@ -5824,6 +7159,23 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         const value={type,pdfPage:selection.pdfPage,blockId:selection.blockId,crop:selection.crop,rects:selection.rects??[],quote:selection.text??'',note:'',tags:[]}
         if(type==='highlight')void saveAnnotation(value).then(()=>setSelection(null)).catch(error=>showToast(error.message))
         else {setNotesDialog({initial:value});setSelection(null)}
+      }
+
+      // Region excerpts are deliberately session-only: they are quick visual
+      // bookmarks, not durable annotations.
+      const saveClip = selected => {
+        if (!selected || selected.source !== 'region' || !selected.crop) {
+          showToast(t('clipsNeedsRegion'))
+          return false
+        }
+        setClips(previous => [{
+          id: uid(), pdfPage: selected.pdfPage, page: selected.page,
+          blockId: selected.blockId, crop: selected.crop, at: Date.now(),
+        }, ...previous].slice(0, 60))
+        setClipsOpen(true)
+        setSelection(null)
+        showToast(t('clipsSaved'))
+        return true
       }
 
       const onPdfSelection = useCallback(selection => {
@@ -5873,6 +7225,28 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         if (doc === null || busy) return
         const clean = String(question).trim()
         if (clean === '') return
+        const quoted = quotesFromStore(quote).slice(0, MAX_QUOTES)
+        const primaryQuote = quoted[0] ?? null
+        const selectionText = quoteText(quoted)
+        const requestSelections = quoted.map(item => ({
+          text: String(item.text ?? '').slice(0, 4000),
+          crop: item.crop ?? null,
+          pdfPage: item.pdfPage ?? null,
+          page: item.page ?? null,
+          blockId: item.blockId ?? null,
+          source: item.source === 'region' ? 'region' : 'text',
+        }))
+        const cropQuote = quoted.find(item => item.crop !== null && item.crop !== undefined && Number.isInteger(Number(item.pdfPage))) ?? null
+        const referenceLimit = Math.max(1, Math.min(8, Number(boot?.defaults?.maxReferenceDocs) || MAX_REFERENCE_DOCS))
+        const requestReferences = (Array.isArray(options.references) ? options.references : references)
+          .filter(reference => reference !== null && typeof reference === 'object' && typeof reference.path === 'string' && reference.path !== '')
+          .slice(0, referenceLimit)
+          .map((reference, index) => ({
+            id: `R${index + 1}`,
+            path: reference.path,
+            name: reference.name || pathName(reference.path),
+            title: reference.title || reference.name || pathName(reference.path),
+          }))
         const baseMessages = options.history ?? messages
         const history = baseMessages
           .filter(message => message.pending !== true && message.error === undefined && message.aborted !== true)
@@ -5885,16 +7259,19 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             blockId: message.blockId ?? null,
             pdfPage: message.pdfPage ?? null,
             crop: message.crop ?? null,
+            references: Array.isArray(message.references) ? message.references.map(reference => reference.name || reference.title || pathName(reference.path)) : null,
           }))
         const userMessage = {
           id: uid(),
           role: 'user',
           text: clean,
-          quote: quote?.text || (quote?.crop ? t('quoteRegion') : null),
-          page: quote?.pdfPage ?? options.currentPage ?? activePage + 1,
-          pdfPage: quote?.pdfPage ?? null,
-          blockId: quote?.blockId ?? options.blockId ?? positionBlock,
-          crop: quote?.crop ?? null,
+          quote: selectionText || (requestSelections.some(item => item.crop !== null) ? t('quoteRegion') : null),
+          quotes: quoted,
+          page: primaryQuote?.pdfPage ?? options.currentPage ?? activePage + 1,
+          pdfPage: primaryQuote?.pdfPage ?? null,
+          blockId: primaryQuote?.blockId ?? options.blockId ?? positionBlock,
+          crop: primaryQuote?.crop ?? null,
+          references: requestReferences,
           time: Date.now(),
           mode,
         }
@@ -5908,6 +7285,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           pending: true,
           mode,
           status: '',
+          citationReferences: requestReferences,
           time: Date.now(),
         }
         const requestConversationId = libraryRef.current?.activeId
@@ -5916,13 +7294,15 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           if (libraryRef.current?.activeId === requestConversationId && libraryRef.current?.docId === requestDocId && !controller.signal.aborted && askAbortRef.current === controller) setMessages(update)
         }
         setMessages(() => [...baseMessages, userMessage, assistantMessage])
-        setPendingQuote(null)
+        // References belong to the question that was just asked; the message keeps them.
+        if (requestReferences.length > 0) setReferences([])
+        setPendingQuotes([])
         setBusy(true)
         setPanelTab('chat')
         setChatOpenPersisted(true)
         const controller = new AbortController()
         askAbortRef.current = controller
-        const blockId = quote?.blockId ?? options.blockId ?? positionBlock
+        const blockId = primaryQuote?.blockId ?? options.blockId ?? positionBlock
         let streamError = null
         // DeepSeek emits one character per delta. Coalesce deltas into one
         // React update per frame rather than re-rendering the Markdown tree
@@ -5984,11 +7364,13 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             question: clean,
             mode,
             blockId,
-            selection: quote?.text ?? '',
-            selectionCrop: quote?.crop ?? null,
-            selectionPage: quote?.pdfPage ?? null,
+            selection: selectionText,
+            selectionCrop: cropQuote?.crop ?? null,
+            selectionPage: cropQuote?.pdfPage ?? null,
+            selections: requestSelections,
             currentPage: options.currentPage ?? activePage + 1,
             history,
+            references: requestReferences,
             overview: options.overview === true,
           }, controller.signal, frame => {
             if (frame.type === 'meta') {
@@ -6044,7 +7426,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             } else if (frame.type === 'aborted') {
               stopFlush()
               updateRequestMessages(previous => previous.map(message => message.id === assistantId
-                ? { ...message, pending: false, aborted: true }
+                ? { ...message, pending: false, aborted: true, usage: frame.usage ?? message.usage }
                 : message))
             }
           })
@@ -6073,7 +7455,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             setBusy(false)
           }
         }
-      }, [busy, doc, messages, mode, positionBlock, activePage, modelSelection, setChatOpenPersisted, t])
+      }, [busy, doc, messages, mode, positionBlock, activePage, modelSelection, references, boot?.defaults?.maxReferenceDocs, setChatOpenPersisted, t])
 
       const stopQuestion = useCallback(() => {
         askAbortRef.current?.abort()
@@ -6082,19 +7464,23 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         setBusy(false)
       }, [])
 
-      const askFromSelection = useCallback(() => {
-        if (selection !== null) setPendingQuote({
-          text: selection.text,
-          blockId: selection.blockId,
-          page: selection.page,
-          pdfPage: selection.pdfPage,
-          crop: selection.crop,
-        })
+      const askFromSelection = useCallback((fresh = false) => {
+        if (selection !== null) {
+          const quote = quoteFromSelection(selection)
+          const existing = fresh ? [] : pendingQuotes
+          if (existing.length >= MAX_QUOTES) showToast(tr(t, 'quoteMax', { n: MAX_QUOTES }))
+          else if (existing.some(item => sameQuote(item, quote))) showToast(t('quoteDuplicate'))
+          else {
+            if (fresh) setPendingQuotes([quote])
+            else setPendingQuotes(previous => [...previous, quote])
+            showToast(t('quoteAdded'))
+          }
+        }
         setChatOpenPersisted(true)
         setPanelTab('chat')
         setSelection(null)
         setQuestionFocus(value => value + 1)
-      }, [selection, setChatOpenPersisted])
+      }, [selection, pendingQuotes, setChatOpenPersisted, showToast, t])
 
       useEffect(() => {
         if (!questionFocus || !chatOpen || panelTab !== 'chat') return
@@ -6266,7 +7652,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         library.activeId = conversation.id
         commitConversation(conversation, library)
         activateConversation(conversation, library)
-        askFromSelection()
+        askFromSelection(true)
         showToast(t('conversationSaved'))
       }, [doc, mode, modelSelection, saveCurrentConversation, commitConversation, activateConversation, askFromSelection, showToast, t])
 
@@ -6323,7 +7709,9 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         const index = source.messages.findIndex(item => item.id === messageId && item.role === 'user')
         if (index < 0) return
         const original = source.messages[index]
+        const originalReferences = Array.isArray(original.references) ? original.references : []
         const history = source.messages.slice(0, index)
+        setReferences(originalReferences)
         if (branch) {
           const fork = forkConversation(source, messageId, t)
           // The edited question is appended by sendQuestion; exclude the old one.
@@ -6331,10 +7719,10 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           libraryRef.current.activeId = fork.id
           commitConversation(fork)
           activateConversation(fork)
-          void sendQuestion(text, quoteFromMessage(original), { history: fork.messages, blockId: original.blockId, currentPage: original.page })
+          void sendQuestion(text, quoteFromMessage(original), { history: fork.messages, blockId: original.blockId, currentPage: original.page, references: originalReferences })
         } else {
           setMessages(history)
-          void sendQuestion(text, quoteFromMessage(original), { history, blockId: original.blockId, currentPage: original.page })
+          void sendQuestion(text, quoteFromMessage(original), { history, blockId: original.blockId, currentPage: original.page, references: originalReferences })
         }
       }, [busy, saveCurrentConversation, commitConversation, activateConversation, sendQuestion, t])
 
@@ -6406,7 +7794,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           event.preventDefault(); event.stopPropagation()
           if (event.repeat) return
           if (selection) { setSelection(null); try { window.getSelection()?.removeAllRanges() } catch {} }
-          else if (pendingQuote && event.target.closest?.('.dsr-side')) setPendingQuote(null)
+          else if (pendingQuotes.length > 0 && event.target.closest?.('.dsr-side')) setPendingQuotes([])
+          else if (clipsOpen) setClipsOpen(false)
           else if (event.target.closest?.('.dsr-side')) setChatOpenPersisted(false)
           focusPdf(root)
           return
@@ -6421,6 +7810,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         if (command === 'search') { setSelection(null); setTocOpen(false); setSearchOpen(true) }
         else if (command === 'toc') { setSelection(null); setSearchOpen(false); setTocOpen(true) }
         else if (command === 'ask') askFromSelection()
+        else if (command === 'clip') saveClip(selection)
         else if (command === 'new-chat') clearChat(true)
         else if (command === 'translate' || command === 'explain' || command === 'highlight' || command === 'note') {
           if (!selection) { showToast(t('shortcutNeedsSelection')); return }
@@ -6432,13 +7822,34 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
       const chatVisible = doc !== null && chatOpen
 
+      // Ctrl/⌘+F opens the document finder even when focus is in the question
+      // box or search input, instead of the browser's page-level finder.
+      useEffect(() => {
+        if (!doc) return undefined
+        const onFind = event => {
+          if (event.key !== 'f' && event.key !== 'F') return
+          if (event.repeat || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.isComposing) return
+          const root = rootRef.current
+          const active = document.activeElement
+          if (!root || (active !== document.body && !root.contains(active))) return
+          if (root.querySelector('.dsr-search-layer') || root.querySelector('.dsr-modal-layer') || root.querySelector('.dsr-image-layer')) return
+          event.preventDefault()
+          event.stopPropagation()
+          setSelection(null)
+          setTocOpen(false)
+          setSearchOpen(true)
+        }
+        window.addEventListener('keydown', onFind, true)
+        return () => window.removeEventListener('keydown', onFind, true)
+      }, [doc])
+
       const problems = []
       if (bootError !== '') problems.push(bootError)
       if (openError !== '') problems.push(openError)
       if (doc?.extractionError) problems.push(doc.extractionError)
       if (engine === 'pdfjs') problems.push(t('diagNoPdfium'))
 
-      return h(CitationContext.Provider, { value: setEvidenceRef }, h('div', { className: 'dsr-root', ref: rootRef, tabIndex: -1, onKeyDownCapture: onReaderKeyCapture, onKeyDown: onReaderKeyDown },
+      return h(CitationContext.Provider, { value: openEvidence }, h('div', { className: 'dsr-root', ref: rootRef, tabIndex: -1, onKeyDownCapture: onReaderKeyCapture, onKeyDown: onReaderKeyDown },
         h(TopBar, {
           doc,
           t,
@@ -6464,6 +7875,13 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             setTocOpen(false)
             setSearchOpen(value => !value)
           },
+          onClips: () => {
+            setSearchOpen(false)
+            setTocOpen(false)
+            setClipsOpen(value => !value)
+          },
+          clipsOpen,
+          clipsCount: clips.length,
           onDiagnostics: () => {
             setTocOpen(false)
             setSearchOpen(false)
@@ -6519,7 +7937,9 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             ? h(SidePanel, {
               doc, t, mode, setMode: setModePersisted, panelTab, setPanelTab,
               messages, busy, onSend: sendQuestion, onStop: stopQuestion, draft: questionDraft, setDraft: setQuestionDraft,
-              quote: pendingQuote, onClearQuote: () => setPendingQuote(null),
+              quotes: pendingQuotes,
+              onRemoveQuote: quote => setPendingQuotes(previous => previous.filter(item => item.id !== quote.id)),
+              onPreviewImage: setImagePreview,
               onClearChat: () => clearChat(),
               onAhead: scrollToBlock,
               onReadPage: readPage,
@@ -6532,6 +7952,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
                models, modelSelection, onModelChange: setModelSelection, onRefreshModels: refreshModels, modelError,
                saveError, onRetrySave: retrySave, titleStatus, titleError, onRetryTitles: retryTitles, onEdit: editQuestion, onFork: forkChat,
               positionLabel: positionLabel || t('currentPosition'),
+              references, onAddReference: addReference, onRemoveReference: removeReference, baseDir: mentionBase, recent,
+              maxReferences: Math.max(1, Math.min(8, Number(boot?.defaults?.maxReferenceDocs) || MAX_REFERENCE_DOCS)),
             })
             : null,
           chatVisible ? h('div', { className: 'dsr-scrim', onClick: () => setChatOpenPersisted(false) }) : null,
@@ -6543,7 +7965,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             : null
         ),
         tocOpen && doc !== null
-          ? h('div', { className: 'dsr-toc-layer', onClick: () => setTocOpen(false) },
+          ? h('div', { className: 'dsr-toc-layer', onMouseDown: event => { if (event.target === event.currentTarget) setTocOpen(false) } },
             h('div', {
               ref: tocRef,
               className: 'dsr-toc',
@@ -6551,8 +7973,9 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
               'aria-modal': 'true',
               'aria-label': t('toc'),
               onClick: event => event.stopPropagation(),
+              style: { ...tocCard.style, maxHeight: 'none' },
             },
-              h('div', { className: 'dsr-toc-head' },
+              h('div', { className: 'dsr-toc-head', ...tocCard.moveProps },
                 h('span', { className: 'dsr-toc-heading' },
                   h('span', null, t('toc')),
                   tocPlan.chapters > 0
@@ -6569,7 +7992,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
                     void sendQuestion(t('overviewQuestion'), null, { overview: true })
                   },
                 }, t('tocOverview')),
-                h('button', { type: 'button', className: 'dsr-icon-btn', onClick: () => setTocOpen(false), title: t('close'), 'aria-label': t('close') }, h(Icon, { name: 'close', size: 13 }))
+                h('button', { type: 'button', className: 'dsr-icon-btn', onClick: () => setTocOpen(false), title: t('close'), 'aria-label': t('close') }, h(Icon, { name: 'close', size: 13 })),
+                h(CardGrip, null)
               ),
               h('div', { className: 'dsr-toc-list' },
                 tocPlan.nodes.length === 0
@@ -6616,11 +8040,12 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
                       h('span', { className: 'dsr-toc-page' }, pageLabel)
                     )
                   })
-              )
+              ),
+              h(CardResizeHandles, { card: tocCard })
             )
           )
           : null,
-        evidenceRef && doc ? h(EvidenceDialog, { key: doc.id + evidenceRef, doc, reference: evidenceRef, pageCount: pdfPageCount, t, onClose: () => setEvidenceRef(null), onJump: (page,blockId) => {
+        evidenceRef && doc ? h(EvidenceDialog, { key: `${doc.id}|${evidenceRef.reference}|${evidenceRef.path}`, doc, reference: evidenceRef.reference, referencePath: evidenceRef.path, pageCount: pdfPageCount, t, onClose: () => setEvidenceRef(null), onJump: (page,blockId) => {
           setSelection(null);setJumpRequest(previous => ({pageNumber:page,blockId,token:(previous?.token??0)+1}))
         } }) : null,
         notesDialog && doc ? h(AnnotationDialog, { key: doc.id, doc, items: annotations, loading: annotationsLoading, loadError: annotationsError, initial: notesDialog.initial, t, onClose: () => setNotesDialog(null), onSave: saveAnnotation, onRemove: removeAnnotation, onJump: item => {
@@ -6629,6 +8054,19 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         searchOpen && doc !== null
           ? h(SearchDialog, { doc, t, onJump: jumpToSearch, onQuery: () => { setSearchHit(null); setSearchPositionStatus('') }, positionStatus: searchPositionStatus, onClose: () => setSearchOpen(false) })
           : null,
+        clipsOpen && doc !== null
+          ? h(ClipPanel, {
+            doc, t, clips,
+            onClose: () => setClipsOpen(false),
+            onJump: clip => {
+              setSelection(null)
+              setJumpRequest(previous => ({ pageNumber: clip.pdfPage, crop: clip.crop, token: (previous?.token ?? 0) + 1 }))
+            },
+            onRemove: id => setClips(previous => previous.filter(clip => clip.id !== id)),
+            onClear: () => setClips([]),
+          })
+          : null,
+        h(ImageLightbox, { preview: imagePreview, t, onClose: closeImagePreview }),
         h(Diagnostics, {
           open: diagnosticsOpen,
           onClose: () => setDiagnosticsOpen(false),
@@ -6659,10 +8097,11 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             targetLanguage: targetLanguage || boot?.defaults?.defaultTargetLanguage || 'zh-CN',
             setTargetLanguage: setTargetLanguagePersisted,
             onTranslate: target => void translateSelection(target),
-            onAsk: askFromSelection,
+            onAsk: () => askFromSelection(),
             onExplain: explainSelection,
             onHighlight: () => annotationFromSelection('highlight'),
             onNote: () => annotationFromSelection('note'),
+            onClip: () => saveClip(selection),
           })
           : null,
         browserOpen

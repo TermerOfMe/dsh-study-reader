@@ -166,6 +166,25 @@ test('public prompt exports remain compatible and learning prompt integrates old
   assert.ok(bookMap(doc, { maxChars: 100 }).length <= 100)
 })
 
+test('multiple quoted passages are numbered and region-only quotes point to attached images', () => {
+  const doc = document(['first passage', 'second passage', 'third passage'])
+  const ask = buildAskPrompt({
+    doc, mode: 'learn', anchorId: 0, question: 'compare', selection: 'first\n\nsecond',
+    selections: [
+      { text: 'first', pdfPage: 1 },
+      { text: 'second', pdfPage: 2 },
+      { text: '', crop: { x: .1, y: .2, width: .3, height: .4 }, pdfPage: 2 },
+    ], history: [], options: {},
+  })
+  assert.match(ask.prompt, /用户引用了多处原文（共 3 处）/)
+  assert.match(ask.prompt, /### 引用 1 · 第 1 页/)
+  assert.match(ask.prompt, /### 引用 3 · 第 2 页/)
+  assert.match(ask.prompt, /区域截图，见随附图片/)
+  assert.equal(ask.stats.selectionCount, 3)
+  assert.match(ask.prompt, /<<<\nfirst\n>>>/)
+})
+
+
 test('outline search finds Unicode titles missing from extracted body and keeps physical destination', () => {
   const doc = document(['garbled text', 'more garbled text', 'last'], {
     toc: [

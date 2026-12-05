@@ -13,10 +13,11 @@ const callback = name => {
 const json = value => JSON.parse(JSON.stringify(value))
 function setup(selection = null, confirm = true) {
   let sequence = 0
-  const state = { busy: false, focus: 0, aborted: 0, confirmations: 0, removed: [], writes: new Map(), saves: [], requests: [], messages: [], draft: '', quote: null }
+  const state = { busy: false, focus: 0, aborted: 0, confirmations: 0, removed: [], writes: new Map(), saves: [], requests: [], messages: [], draft: '', quote: [], references: [] }
   const context = {
     doc: { id: 'doc1', path: 'C:/example.pdf' }, selection, mode: 'learn', modelSelection: { provider: 'custom', model: 'pro' }, busy: false,
     uid: () => 'uid-' + ++sequence, t: key => key,
+    tr: (t, key) => t(key),
     Date, Map, Set, Promise, AbortController, AbortSignal, structuredClone,
     askAbortRef: { current: { abort() { state.aborted++ } } },
     libraryRef: { current: null }, liveChatRef: { current: null },
@@ -25,11 +26,16 @@ function setup(selection = null, confirm = true) {
       requestAnimationFrame() { return 1 }, cancelAnimationFrame() {} },
     setMessages: value => { state.messages = typeof value === 'function' ? value(state.messages) : value },
     setBusy: value => { state.busy = value }, setQuestionDraft: value => { state.draft = value },
-    setPendingQuote: value => { state.quote = value }, setModelSelection: value => { state.model = value }, setMode: value => { state.mode = value },
+    setPendingQuote: value => { state.quote = value }, setPendingQuotes: value => {
+      state.quote = typeof value === 'function' ? value(context.pendingQuotes ?? []) : value
+      context.pendingQuotes = state.quote
+    }, setModelSelection: value => { state.model = value }, setMode: value => { state.mode = value },
     setConversations: value => { state.conversations = value }, setActiveConversationId: value => { state.activeId = value },
     setChatOpenPersisted: value => { state.open = value }, setPanelTab: value => { state.tab = value },
     setSelection: value => { state.selection = value }, setQuestionFocus: update => { state.focus = update(state.focus) },
     setSaveError: value => { state.error = value },
+    references: [], MAX_REFERENCE_DOCS: 4, boot: null, setReferences: value => { state.references = typeof value === 'function' ? value(state.references) : value },
+    pathName: value => String(value).replace(/[\\/]+$/, '').split(/[\\/]/).pop(),
     writeStore: (key, value) => state.writes.set(key, json(value)), removeStore: key => state.removed.push(key), showToast() {},
     apiPost: async (path, body) => { state.saves.push(json(body)); return { json: async () => ({ ok: true }) } },
     positionBlock: 100, activePage: 9, appendReasoning: (before, chunk) => (before || '') + chunk,
@@ -75,7 +81,11 @@ for (const [kind, selected] of [
   assert.equal(old.quote.text, 'saved quote')
   assert.equal(state.messages.length, 0)
   assert.equal(state.draft, '')
-  assert.deepEqual(json(state.quote), selected)
+  assert.deepEqual(json(state.quote), selected === null ? [] : [{
+    id: state.quote[0].id, text: selected.text, blockId: selected.blockId,
+    page: selected.page, pdfPage: selected.pdfPage, crop: selected.crop,
+    source: selected.text === '' ? 'region' : 'text',
+  }])
   assert.equal(state.aborted, 1)
   assert.equal(state.confirmations, 0)
   assert.equal(state.open, true)
@@ -109,12 +119,60 @@ test('switching restores messages, draft, quote and model; stops interrupted str
   context.switchConversation('other')
   await context.saveQueueRef.current
   assert.equal(state.draft, 'other draft')
-  assert.equal(state.quote.text, 'other citation')
+  assert.equal(state.quote[0].text, 'other citation')
   assert.deepEqual(json(state.model), { provider: 'other', model: 'm2' })
   assert.equal(state.mode, 'reread')
   assert.equal(state.aborted, 1)
   assert.equal(library.conversations.find(item => item.id === original.id).messages[3].aborted, true)
 })
+
+test('multiple selections accumulate and are sent as one question with every quote', async () => {
+  const { state, context } = setup()
+  context.pendingQuotes = []
+  state.quote = []
+  const first = { text: 'first passage', blockId: 3, page: 1, pdfPage: 2, crop: { x: .1, y: .1, width: .4, height: .1 }, source: 'original' }
+  const second = { text: '', blockId: 8, page: 3, pdfPage: 4, crop: { x: .2, y: .3, width: .3, height: .4 }, source: 'region' }
+  context.selection = first
+  context.askFromSelection()
+  context.selection = second
+  context.askFromSelection()
+  assert.equal(state.quote.length, 2)
+  assert.deepEqual(json(state.quote.map(item => item.text)), ['first passage', ''])
+  assert.equal(state.quote[0].source, 'text')
+  assert.equal(state.quote[1].source, 'region')
+  context.selection = null
+  await context.sendQuestion('Compare these passages', state.quote)
+  await context.saveQueueRef.current
+  const request = state.requests.at(-1)
+  assert.equal(request.selection, 'first passage')
+  assert.equal(request.selections.length, 2)
+  assert.deepEqual(request.selections.map(item => item.text), ['first passage', ''])
+  assert.deepEqual(request.selections[0].crop, first.crop)
+  assert.deepEqual(request.selections[1].crop, second.crop)
+  assert.equal(request.selectionCrop.x, first.crop.x)
+  assert.equal(request.selectionPage, 2)
+  const user = state.messages.at(-2)
+  assert.equal(user.quotes.length, 2)
+  assert.deepEqual(json(user.quotes.map(item => item.text)), ['first passage', ''])
+  assert.equal(state.quote.length, 0)
+})
+
+test('duplicate quotes are ignored and the per-question limit is enforced', () => {
+  const { state, context } = setup()
+  context.pendingQuotes = []
+  state.quote = []
+  const selected = { text: 'same passage', blockId: 2, page: 1, pdfPage: 2, crop: { x: .1, y: .1, width: .2, height: .2 } }
+  context.selection = selected
+  context.askFromSelection()
+  context.askFromSelection()
+  assert.equal(state.quote.length, 1)
+  for (let index = 0; index < 4; index++) {
+    context.selection = { text: 'passage ' + index, blockId: index + 3, page: 1, pdfPage: 2 }
+    context.askFromSelection()
+  }
+  assert.equal(state.quote.length, 4)
+})
+
 
 test('fork preserves the original, copies only the prefix and changes message ids', async () => {
   const { context, library, original } = setup()
@@ -224,7 +282,7 @@ async function openHarness(saved, cached = null, legacy = []) {
   context.readStore = (key, fallback) => key.startsWith('conversations:') ? cached : key.startsWith('chat:') ? legacy : fallback
   context.apiGet = async () => saved
   context.rememberRecent = () => {}
-  for (const name of ['setOpeningPath','setOpenError','setDoc','setActivePage','setPdfPageCount','setJumpRequest','setPositionBlock','setProgress','setBrowserOpen','setTocOpen','setTranslations','setChatOpen']) context[name] = value => { state[name] = value }
+  for (const name of ['setOpeningPath','setOpenError','setDoc','setActivePage','setPdfPageCount','setJumpRequest','setPositionBlock','setProgress','setBrowserOpen','setTocOpen','setTranslations','setChatOpen','setReferences']) context[name] = value => { state[name] = value }
   const stored = new Map(saved.conversations.map(item => [item.id, item]))
   context.apiPost = async (path, body) => {
     if (path === '/open') return { json: async () => ({ ok: true, doc: { id: 'opened', path: 'C:/opened.pdf', name: 'opened.pdf', blocks: [{id:0}] } }) }
@@ -243,7 +301,7 @@ async function openHarness(saved, cached = null, legacy = []) {
 test('opening saved history restores quote and draft without clearing them', async () => {
   const { original } = setup()
   const { state } = await openHarness({ conversations: [json(original)], activeId: original.id })
-  assert.equal(state.quote.text, 'saved quote')
+  assert.equal(state.quote[0].text, 'saved quote')
   assert.equal(state.draft, 'saved draft')
   assert.equal(state.setDoc.path, 'C:/opened.pdf')
   assert.equal(state.saves[0].conversation.quote.text, 'saved quote')
@@ -296,6 +354,19 @@ test('token-limit error preserves partial Markdown and stores terminal diagnosti
   assert.equal(message.finishReason, 'max-tokens')
   assert.equal(message.usage.outputTokens, 4096)
   assert.equal(state.busy, false)
+})
+
+test('aborted answer stores provider usage for the conversation total', async () => {
+  const { state, context } = setup()
+  context.streamPost = async (path, body, signal, frame) => {
+    frame({ type: 'delta', text: 'partial answer' })
+    frame({ type: 'aborted', usage: { inputTokens: 100, outputTokens: 25 } })
+  }
+  await context.sendQuestion('question')
+  const message = state.messages.at(-1)
+  assert.equal(message.text, 'partial answer')
+  assert.equal(message.aborted, true)
+  assert.deepEqual(json(message.usage), { inputTokens: 100, outputTokens: 25 })
 })
 
 test('transport failure preserves the text already received and never marks it successful', async () => {

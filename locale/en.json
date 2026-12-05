@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Study Reader",
-    "description": "Open PDF, Word and PowerPoint documents in their original layout in a DSH main panel. Select a passage to translate it with surrounding context, or discuss it in Learning or Re-reading mode."
+    "description": "Open PDF, Word and PowerPoint documents in their original layout in a DSH main panel. Translate a passage with surrounding context; collect several text or region quotes at once, with thumbnails, hover previews and full-size region images; press Z to save a region into a movable, resizable excerpt panel; cite other documents with @; discuss it in Learning or Re-reading mode; and inspect this conversation’s token usage and limits."
   }
 }

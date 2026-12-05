@@ -79,6 +79,8 @@ test('search dialog options reset selection and preserve Enter and result naviga
     h: (type, props, ...children) => ({ type, props: props || {}, children: children.flat(Infinity) }),
     cls: (...values) => values.filter(Boolean).join(' '), Icon: () => {}, tr: (_, key) => key,
     isKeyboardInput: () => false, keyboardCommand: event => event.key === 'ArrowRight' ? 'next-result' : null,
+    useFloatingCard: () => ({ style: {}, moveProps: {}, resizeProps: () => ({}) }),
+    CardGrip: () => null, CardResizeHandles: () => null,
   }
   const dialog = vm.runInNewContext(`${match[0]}\nSearchDialog`, ui)
   const document = doc(['hit HIT hit'])

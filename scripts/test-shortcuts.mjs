@@ -123,12 +123,12 @@ test('G and zoom controls are restricted to the reader', () => {
   }
 })
 
-test('page actions map F/O/Q/X/C/T/E/R to accepted commands', () => {
+test('page actions map F/O/Q/X/C/T/E/R/Z to accepted commands', () => {
   expectKeys('page', [
     ['f', 'search'], ['o', 'toc'], ['q', 'ask'], ['x', 'new-chat'],
-    ['t', 'translate'], ['c', 'explain'], ['e', 'highlight'], ['r', 'note'],
+    ['t', 'translate'], ['c', 'explain'], ['e', 'highlight'], ['r', 'note'], ['z', 'clip'],
   ])
-  expectKeys('reader', ['f', 'o', 'q', 'x', 'c', 't', 'e', 'r'].map(key => [key, null]))
+  expectKeys('reader', ['f', 'o', 'q', 'x', 'c', 't', 'e', 'r', 'z'].map(key => [key, null]))
 })
 
 test('F inside search edits the query rather than reopening search', () => {
@@ -148,7 +148,7 @@ test('search Enter and Shift+Enter move next and previous', () => {
 test('uppercase keys without Shift preserve all letter aliases and actions', () => {
   expectKeys('reader', [['W', 'scroll-up'], ['A', 'previous-page'], ['S', 'scroll-down'], ['D', 'next-page'], ['G', 'page-number']])
   expectKeys('search', [['W', 'previous-result'], ['A', 'previous-result'], ['S', 'next-result'], ['D', 'next-result'], ['F', 'search-input']])
-  expectKeys('page', [['F', 'search'], ['O', 'toc'], ['Q', 'ask'], ['X', 'new-chat'], ['T', 'translate'], ['C', 'explain'], ['E', 'highlight'], ['R', 'note']])
+  expectKeys('page', [['F', 'search'], ['O', 'toc'], ['Q', 'ask'], ['X', 'new-chat'], ['T', 'translate'], ['C', 'explain'], ['E', 'highlight'], ['R', 'note'], ['Z', 'clip']])
   expectKeys('reader', [['A', 'back'], ['D', 'forward']], { altKey: true })
 })
 
@@ -167,9 +167,16 @@ test('IME, nativeEvent composition, keyCode229 and handled events suppress every
   }
 })
 
-test('Ctrl and Meta combinations never dispatch reader shortcuts', () => {
+test('Ctrl/⌘+F opens the document finder and no other modifier shortcut fires', () => {
+  for (const modifier of ['ctrlKey', 'metaKey']) {
+    assert.equal(command('f', 'page', { [modifier]: true }), 'search')
+    assert.equal(command('F', 'reader', { [modifier]: true }), 'search')
+    assert.equal(command('f', 'search', { [modifier]: true }), 'search-input')
+    assert.equal(command('f', 'page', { [modifier]: true, shiftKey: true }), null)
+    assert.equal(command('f', 'page', { [modifier]: true, altKey: true }), null)
+  }
   for (const scope of scopes) for (const modifier of ['ctrlKey', 'metaKey']) {
-    for (const key of ['w', 'a', 's', 'd', 'g', '+', '-', 'f', 'o', 'q', 'x', 'c', 't', 'e', 'r', 'Enter', 'ArrowLeft']) {
+    for (const key of ['w', 'a', 's', 'd', 'g', '+', '-', 'o', 'q', 'x', 'c', 't', 'e', 'r', 'z', 'Enter', 'ArrowLeft']) {
       for (const extra of [{}, { altKey: true }, { shiftKey: true }]) {
         assert.equal(command(key, scope, { ...extra, [modifier]: true }), null, `${scope}: ${modifier} ${key}`)
       }

@@ -146,7 +146,7 @@ test('HTTP title endpoint validates doc/model, returns JSON, never persists, and
     },
   }
   ctx.webServer = ctx.get('webServer')
-  const host = installStudyHost(ctx, { annotationDirectory: join(directory, 'annotations'), conversationDirectory: join(directory, 'conversations'), readingPositionDirectory: join(directory, 'positions') })
+  const host = installStudyHost(ctx, { annotationDirectory: join(directory, 'annotations'), conversationDirectory: join(directory, 'conversations'), readingPositionDirectory: join(directory, 'positions'), libraryDirectory: join(directory, 'library') })
   const server = createServer((req, res) => { void route.handler(req, res) })
   try {
     server.listen(0, '127.0.0.1'); await once(server, 'listening')
@@ -175,7 +175,10 @@ test('HTTP title endpoint validates doc/model, returns JSON, never persists, and
     assert.equal(failed.status, 503); assert.equal(failed.body.ok, false)
     fixture.llm.stream = async function* () { yield { type: 'finish', reason: { kind: 'stop' } } }
     assert.equal((await post('/conversation-title', input)).status, 503)
-    assert.deepEqual(await readdir(directory), [], 'title generation writes no store or model log')
+    assert.equal((await readdir(join(directory, 'library'))).length, 1, 'opening the document records it in the library')
+    for (const name of ['annotations', 'positions', 'conversations']) {
+      assert.deepEqual(await readdir(join(directory, name)).catch(() => []), [], `title generation writes no ${name} store`)
+    }
 
     // The real route is above; isolate cancellation with the same Host method
     // and response lifecycle, without waiting 40 seconds or opening extra sockets.

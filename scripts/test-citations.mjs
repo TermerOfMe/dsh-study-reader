@@ -1,0 +1,68 @@
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { test } from 'node:test'
+import vm from 'node:vm'
+import { resolveEvidence } from '../lib/evidence.js'
+
+const source = await readFile(new URL('../client.js', import.meta.url), 'utf8')
+const literal = /^ {4}const INLINE_RE = (\/.*\/g)$/m.exec(source)?.[1]
+assert.ok(literal, 'the client citation regex must stay extractable')
+const INLINE_RE = vm.runInNewContext(`(${literal})`)
+
+function citationTokens(value) {
+  return [...value.matchAll(new RegExp(INLINE_RE.source, 'g'))].map(match => match[0])
+}
+
+function citationReferenceId() {
+  const start = source.indexOf('    function citationReferenceId')
+  const end = source.indexOf('    function Citation(')
+  assert.ok(start > 0 && end > start, 'citationReferenceId must be extractable')
+  const context = vm.createContext({})
+  vm.runInContext(`${source.slice(start, end)}\nglobalThis.__id = citationReferenceId`, context)
+  return context.__id
+}
+
+test('combined page+block labels and R-prefixed labels render as citations', () => {
+  const expected = [
+    '[B12]', '[B169–B175]', '[第 3 页]', '[第 2 张]',
+    '[第 2 页 · B28–B31]', '[B28–B31 · 第 2 页]', '[第 2 页·B28]', '[第 2 页 B28]', '[第 2 页｜B28]',
+    '[R1·B12]', '[R1·第 2 页]', '[R1·第 2 页 · B28–B31]', '[R1｜B12]',
+  ]
+  for (const token of expected) assert.deepEqual(citationTokens(`依据 ${token} 继续`), [token], token)
+})
+
+test('near misses and broken labels stay plain text instead of becoming links', () => {
+  for (const value of ['[第 2 节]', '[B12.5]', '[R1]', '[B]', '[第 2 页 · foo]', '[[AHEAD:B1]]', '[B12\n第 2 页]']) {
+    assert.deepEqual(citationTokens(value), [], value)
+  }
+})
+
+test('reference ids are recognized for routing evidence to the cited document', () => {
+  const referenceId = citationReferenceId()
+  assert.equal(referenceId('[R1·B12]'), 'R1')
+  assert.equal(referenceId('[R2·第 2 页 · B28]'), 'R2')
+  assert.equal(referenceId('[B12]'), '')
+  assert.equal(referenceId('[第 2 页 · B12]'), '')
+})
+
+test('the same combined token resolves through the Host evidence resolver', () => {
+  const doc = { kind: 'pdf', title: 'x', pages: [{ label: '第 2 页', pdfPage: 2 }, { label: '第 3 页', pdfPage: 3 }],
+    blocks: [
+      { id: 27, page: 0, text: 'first' }, { id: 28, page: 0, text: 'second' },
+      { id: 29, page: 1, text: 'third' }, { id: 30, page: 1, text: 'fourth' },
+    ] }
+  const evidence = resolveEvidence(doc, '[第 2 页 · B28–B30]', { pageCount: 10 })
+  assert.ok(evidence, 'combined token resolves')
+  assert.deepEqual(evidence.blocks.map(block => block.blockId), [28, 29, 30])
+  assert.equal(evidence.referenceId, null)
+  const referenced = resolveEvidence(doc, '[R1·第 2 页 · B28–B30]', { pageCount: 10 })
+  assert.equal(referenced.referenceId, 'R1')
+  assert.equal(referenced.blockId, 28)
+})
+
+test('the evidence dialog routes R citations to their document path', () => {
+  assert.match(source, /'\/evidence\?ref='\+encodeURIComponent\(reference\)\+'&path='\+encodeURIComponent\(referencePath\)/)
+  assert.match(source, /citationReferences: requestReferences/)
+  assert.match(source, /citationReferenceId\(token\)/)
+  assert.match(source, /className: cls\('dsr-cite', referenceId !== '' && 'is-reference'\)/)
+})

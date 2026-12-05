@@ -115,7 +115,7 @@ test('HTTP numbering contract before extraction, actual PDF/Office count, persis
     get(name) { if (name === 'fs') return fs; if (name === 'officeKit') return { async convert() { conversions++; return { pdf } } } },
     effect(fn) { return fn() },
   }
-  const config = { maxPdfPages: 1, pageNumberingDirectory: directory, readingPositionDirectory: join(root, 'positions'), annotationDirectory: join(root, 'annotations'), conversationDirectory: join(root, 'conversations') }
+  const config = { maxPdfPages: 1, pageNumberingDirectory: directory, readingPositionDirectory: join(root, 'positions'), annotationDirectory: join(root, 'annotations'), conversationDirectory: join(root, 'conversations'), libraryDirectory: join(root, 'library') }
   let host = installStudyHost(ctx, config)
   const server = createServer((req, res) => { void registered.handler(req, res) })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
