@@ -1167,7 +1167,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-pdf-page-placeholder{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;padding:20px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-secondary);font-size:10.5px;line-height:1.5;text-align:center;pointer-events:none}
 .dsr-pdf-page-placeholder .dsr-spinner{border-color:var(--dsw-alias-border-l2);border-top-color:var(--dsw-alias-label-primary)}
 .dsr-pdf-page{position:relative;flex:none;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-secondary);box-shadow:0 8px 28px color-mix(in srgb,var(--dsw-alias-label-primary) 16%,transparent);overflow:hidden}
-.dsr-mark-layer{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}.dsr-mark{position:absolute;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 22%,transparent);border-bottom:1px solid color-mix(in srgb,var(--dsw-alias-brand-primary) 60%,transparent)}.dsr-mark-note{position:absolute;pointer-events:auto;min-width:18px;height:19px;padding:0 3px;border:1px solid var(--dsw-alias-border-l2);border-radius:4px;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-brand-primary);font-size:11px;cursor:pointer}.dsr-study-dialog{width:min(720px,100%);max-height:88vh;display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 20px 60px color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent);overflow:hidden}.dsr-study-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid var(--dsw-alias-border-l1)}.dsr-study-dialog-body{padding:16px;overflow:auto;min-height:0;font-size:12px;line-height:1.65}.dsr-study-dialog-body label{display:block;margin:10px 0 4px}.dsr-study-dialog-body textarea,.dsr-study-dialog-body input{width:100%;box-sizing:border-box;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l1);border-radius:6px;padding:8px;font:inherit}.dsr-study-dialog-body textarea{min-height:130px;resize:vertical}.dsr-note-row{border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:10px;margin:9px 0}.dsr-note-row blockquote,.dsr-evidence-quote{white-space:pre-wrap;margin:8px 0;padding:9px 11px;border-left:2px solid var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2);max-height:240px;overflow:auto}.dsr-note-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:10px}.dsr-evidence-dialog{width:min(980px,100%);max-height:92vh}.dsr-evidence-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 6px}.dsr-evidence-hint{color:var(--dsw-alias-label-secondary);font-size:11px}.dsr-evidence-viewport{position:relative;max-height:64vh;overflow:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base)}.dsr-evidence-shot{position:relative;margin:0 auto}.dsr-evidence-page{display:block;width:100%;height:auto;user-select:none}.dsr-evidence-hit{position:absolute;pointer-events:none;border-radius:2px;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 26%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--dsw-alias-brand-primary) 55%,transparent);mix-blend-mode:multiply}.dsr-evidence-actions{display:flex;justify-content:flex-end;margin-top:10px}.dsr-note-meta{color:var(--dsw-alias-label-secondary);font-size:11px}.dsr-note-filter{display:flex;gap:8px}.dsr-note-filter input{flex:1;min-width:0}
+.dsr-mark-layer{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}.dsr-mark{position:absolute;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 22%,transparent);border-bottom:1px solid color-mix(in srgb,var(--dsw-alias-brand-primary) 60%,transparent)}.dsr-mark-note{position:absolute;pointer-events:auto;min-width:18px;height:19px;padding:0 3px;border:1px solid var(--dsw-alias-border-l2);border-radius:4px;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-brand-primary);font-size:11px;cursor:pointer}.dsr-study-dialog{width:min(720px,100%);max-height:88vh;display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l2);border-radius:12px;background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);box-shadow:0 20px 60px color-mix(in srgb,var(--dsw-alias-label-primary) 18%,transparent);overflow:hidden}.dsr-study-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;border-bottom:1px solid var(--dsw-alias-border-l1)}.dsr-study-dialog-body{padding:16px;overflow:auto;min-height:0;font-size:12px;line-height:1.65}.dsr-study-dialog-body label{display:block;margin:10px 0 4px}.dsr-study-dialog-body textarea,.dsr-study-dialog-body input{width:100%;box-sizing:border-box;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);border:1px solid var(--dsw-alias-border-l1);border-radius:6px;padding:8px;font:inherit}.dsr-study-dialog-body textarea{min-height:130px;resize:vertical}.dsr-note-row{border:1px solid var(--dsw-alias-border-l1);border-radius:8px;padding:10px;margin:9px 0}.dsr-note-row blockquote,.dsr-evidence-quote{white-space:pre-wrap;margin:8px 0;padding:9px 11px;border-left:2px solid var(--dsw-alias-brand-primary);background:var(--dsw-alias-bg-layer-2);max-height:240px;overflow:auto}.dsr-note-actions{display:flex;gap:7px;align-items:center;flex-wrap:wrap;margin-top:10px}.dsr-evidence-dialog{width:min(980px,100%);max-height:92vh}.dsr-evidence-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 6px}.dsr-evidence-hint{color:var(--dsw-alias-label-secondary);font-size:11px}.dsr-evidence-viewport{position:relative;max-height:64vh;overflow:auto;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;background:var(--dsw-alias-bg-base)}.dsr-evidence-shot{position:relative;margin:0 auto}.dsr-evidence-page{display:block;width:100%;height:auto;user-select:none}.dsr-evidence-hit{position:absolute;pointer-events:none;border-radius:2px;background:rgba(250,204,21,.45);box-shadow:0 0 0 1px rgba(202,138,4,.5)}.dsr-evidence-actions{display:flex;justify-content:flex-end;margin-top:10px}.dsr-note-meta{color:var(--dsw-alias-label-secondary);font-size:11px}.dsr-note-filter{display:flex;gap:8px}.dsr-note-filter input{flex:1;min-width:0}
 .dsr-pdf-canvas{display:block;position:absolute;inset:0;width:100%;height:100%;filter:var(--dsr-pdf-filter,none)}
 .dsr-pdf-textLayer{position:absolute;inset:0;overflow:clip;opacity:1;line-height:1;text-align:initial;letter-spacing:normal;word-spacing:normal;text-size-adjust:none;forced-color-adjust:none;transform-origin:0 0;caret-color:CanvasText;z-index:2;--total-scale-factor:1;--min-font-size:1;--text-scale-factor:calc(var(--total-scale-factor) * var(--min-font-size));--min-font-size-inv:calc(1 / var(--min-font-size))}
 .dsr-pdf-textLayer span,.dsr-pdf-textLayer br{color:transparent;position:absolute;white-space:pre;cursor:text;transform-origin:0% 0%;user-select:text}
@@ -6499,6 +6499,55 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       }))
     }
 
+    // Math-heavy PDFs split one visual line into several text blocks (a fraction's
+    // numerator, denominator and glyphs land in different blocks), so raw block
+    // rectangles must be clustered into per-line highlight bands first. Separate
+    // citations on the same line stay separate unless their boxes nearly touch.
+    const EVIDENCE_HIT_GAP = 0.012
+    function mergeEvidenceHits(rects) {
+      const items = []
+      for (const rect of Array.isArray(rects) ? rects : []) {
+        if (!Array.isArray(rect) || rect.length < 4) continue
+        const [x,y,width,height] = rect.map(Number)
+        if (![x,y,width,height].every(Number.isFinite)) continue
+        if (width <= 0 || height <= 0 || x < 0 || y < 0 || x + width > 1.0001 || y + height > 1.0001) continue
+        items.push({ x, y, width, height })
+      }
+      items.sort((a,b) => (a.y + a.height/2) - (b.y + b.height/2) || a.x - b.x)
+      const bands = []
+      for (const item of items) {
+        const center = item.y + item.height/2
+        const band = bands.find(candidate => Math.abs(candidate.center - center) <= Math.max(candidate.height, item.height) * 0.7)
+        if (band === undefined) {
+          bands.push({ center, top: item.y, bottom: item.y + item.height, height: item.height, items: [item] })
+        } else {
+          band.items.push(item)
+          band.top = Math.min(band.top, item.y)
+          band.bottom = Math.max(band.bottom, item.y + item.height)
+          band.height = band.bottom - band.top
+          band.center = (band.top + band.bottom) / 2
+        }
+      }
+      const boxes = []
+      for (const band of bands) {
+        let box = null
+        for (const item of band.items.sort((a,b) => a.x - b.x)) {
+          const right = item.x + item.width
+          const bottom = item.y + item.height
+          if (box !== null && item.x <= box.right + EVIDENCE_HIT_GAP) {
+            box.right = Math.max(box.right, right)
+            box.top = Math.min(box.top, item.y)
+            box.bottom = Math.max(box.bottom, bottom)
+          } else {
+            if (box !== null) boxes.push(box)
+            box = { left: item.x, right, top: item.y, bottom }
+          }
+        }
+        if (box !== null) boxes.push(box)
+      }
+      return boxes.map(box => [box.left, box.top, box.right - box.left, box.bottom - box.top])
+    }
+
     function EvidenceDialog({ doc, reference, referencePath = '', pageCount, t, onClose, onJump }) {
       const ref = useRef(null)
       const viewportRef = useRef(null)
@@ -6521,7 +6570,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       // the dialog does not repeat the excerpt as text.
       const shotPage = data !== null && !imageError && Number.isInteger(data.pdfPage) && data.canPreview === true ? data.pdfPage : null
       const shotId = shotPage === null ? '' : (typeof data.documentId === 'string' && data.documentId !== '' ? data.documentId : doc.id)
-      const hits = []
+      const rawHits = []
       if (shotPage !== null) {
         for (const block of Array.isArray(data.blocks) ? data.blocks : []) {
           // A range can span pages; only rectangles from the previewed page fit.
@@ -6531,10 +6580,11 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             const [x,y,width,height] = rect.map(Number)
             if (![x,y,width,height].every(Number.isFinite)) continue
             if (width <= 0 || height <= 0 || x < 0 || y < 0 || x + width > 1.0001 || y + height > 1.0001) continue
-            hits.push([x,y,width,height])
+            rawHits.push([x,y,width,height])
           }
         }
       }
+      const hits = mergeEvidenceHits(rawHits)
       const step = delta => setZoom(current => {
         const levels = [1,1.25,1.5,2,2.5,3]
         const nearest = levels.reduce((best,level) => Math.abs(level-current) < Math.abs(best-current) ? level : best, levels[0])

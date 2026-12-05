@@ -69,12 +69,32 @@ test('the evidence dialog highlights the cited lines on the page instead of prin
   assert.match(dialog, /w=2400/)
   assert.match(dialog, /data\.canPreview === true/)
   assert.match(dialog, /data\.documentId/)
+  assert.match(dialog, /mergeEvidenceHits\(rawHits\)/)
   assert.match(dialog, /hits\.map\(/)
   assert.match(dialog, /block\?\.pdfPage !== shotPage/)
   // The text excerpt survives only as the fallback when no page image exists.
   assert.match(dialog, /data\.quote \? h\('blockquote'/)
   assert.match(dialog, /imageError \? h\('p'/)
-  assert.match(source, /\.dsr-evidence-hit\{[^}]*mix-blend-mode:multiply/)
+  assert.match(source, /\.dsr-evidence-hit\{[^}]*rgba\(250,204,21,\.45\)/)
+  assert.doesNotMatch(source.match(/\.dsr-evidence-hit\{[^}]+\}/)[0], /mix-blend-mode/)
+})
+
+test('split math fragments merge into one highlight band per visual line', () => {
+  const start = source.indexOf('    const EVIDENCE_HIT_GAP')
+  const end = source.indexOf('    function EvidenceDialog(')
+  assert.ok(start > 0 && end > start, 'highlight banding must be extractable')
+  const context = vm.createContext({})
+  vm.runInContext(source.slice(start, end) + '\nglobalThis.__merge = mergeEvidenceHits', context)
+  const boxes = context.__merge([
+    [0.119, 0.5838, 0.1004, 0.0168],
+    [0.5237, 0.5965, 0.0104, 0.0168],
+    [0.4113, 0.6061, 0.1773, 0.018],
+    [0.5155, 0.6158, 0.0264, 0.018],
+  ])
+  assert.equal(boxes.length, 2)
+  assert.deepEqual(Array.from(boxes[1], value => Math.round(value * 1000) / 1000), [0.411, 0.597, 0.177, 0.037])
+  assert.equal(context.__merge([[0.1, 0.1, 0.1, 0.02], [0.6, 0.1, 0.1, 0.02]]).length, 2)
+  assert.equal(context.__merge([]).length, 0)
 })
 
 test('the evidence dialog routes R citations to their document path', () => {
