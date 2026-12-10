@@ -11,6 +11,17 @@ the project adheres to [Semantic Versioning](https://semver.org/).
 - Multi-document tabs.
 - Split `client.js` into source modules behind a small bundler step.
 
+## [1.25.0] - 2026-12-10
+
+### Changed
+- 单页阅读时页面在预览区内居中：页面比预览区矮时上下、左右都居中（原来固定在顶部，下面留一大片空白）；页面比预览区高时仍从顶部开始，不会裁掉上边缘。
+- 居中由弹性格局完成，打开/关闭聊天栏、拖动分界线改变宽度、窗口缩放后按新的预览区重新居中，不会残留按旧宽度算出的偏移。
+- 连续页模式在整摞页面比预览区矮时也整体居中；滚动容器的上下内边距改为对称，居中时不再有像素级偏移。
+- 新增 `scripts/layout-check.mjs`：用无头 Chromium 真实排版验证“页面中心 = 预览区中心”，覆盖聊天栏开/关、竖版/横版、适合页宽/适合整页和连续页七种布局；无浏览器时跳过。
+
+### Documentation
+- README、验收记录补充预览区居中的规则、边界与自动回归方式。
+
 ## [1.24.0] - 2026-12-05
 
 ### Added

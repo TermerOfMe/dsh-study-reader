@@ -1151,14 +1151,14 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-pdf-page-input{width:42px;height:25px;border:1px solid var(--dsw-alias-border-l1);border-radius:5px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:10.5px;text-align:center;outline:0;padding:0 2px}
 .dsr-pdf-page-input:focus{border-color:var(--dsw-alias-brand-primary)}
 .dsr-pdf-count{font-variant-numeric:tabular-nums;white-space:nowrap;padding:0 3px}
-.dsr-pdf-scroll{flex:1;min-height:0;overflow:auto;overflow-y:scroll;overscroll-behavior:contain;padding:20px 16px 34px;background:var(--dsw-alias-bg-layer-2);scrollbar-gutter:stable}
+.dsr-pdf-scroll{flex:1;min-height:0;overflow:auto;overflow-y:scroll;overscroll-behavior:contain;padding:20px 16px;background:var(--dsw-alias-bg-layer-2);scrollbar-gutter:stable}
 .dsr-pdf-scroll.dsr-selecting-region{cursor:crosshair;user-select:none;touch-action:none}
 .dsr-pdf-scroll.dsr-selecting-region .dsr-pdf-page,.dsr-pdf-scroll.dsr-selecting-region .dsr-pdf-textLayer{cursor:crosshair;user-select:none}
 .dsr-region-box{position:fixed;z-index:1300;border:1.5px solid var(--dsw-alias-brand-primary);border-radius:2px;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 14%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--dsw-alias-brand-primary) 35%,transparent) inset;pointer-events:none}
-.dsr-pdf-stage{min-height:100%;display:flex;justify-content:safe center;align-items:flex-start;width:max-content;min-width:100%}
+.dsr-pdf-stage{min-height:100%;display:flex;justify-content:safe center;align-items:safe center;width:max-content;min-width:100%}
 .dsr-pdf-mode{display:inline-flex;align-items:center;gap:2px;flex:none;padding:2px;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-layer-2)}
 .dsr-pdf-mode .dsr-seg-btn{height:22px;padding:0 8px;font-size:10.5px}
-.dsr-pdf-flow{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:16px;padding:0 0 12px;width:max-content;min-width:100%}
+.dsr-pdf-flow{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:16px;padding:0 0 26px;width:max-content;min-width:100%}
 .dsr-zoom{display:flex;align-items:center;gap:3px;flex:none}.dsr-zoom select{max-width:100px;height:26px;font-size:10.5px}.dsr-original-bar{flex-wrap:wrap}.dsr-original-hint{min-width:60px}
 .dsr-pdf-page-block{position:relative;display:flex;flex-direction:column;align-items:flex-start;flex:none;scroll-margin-top:14px}
 .dsr-pdf-page-no{font-size:10px;line-height:1;color:var(--dsw-alias-label-secondary);margin:0 0 6px 2px;letter-spacing:.04em;user-select:none}
