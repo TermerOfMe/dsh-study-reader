@@ -11,6 +11,16 @@ the project adheres to [Semantic Versioning](https://semver.org/).
 - Multi-document tabs.
 - Split `client.js` into source modules behind a small bundler step.
 
+## [1.26.0] - 2026-12-13
+
+### Changed
+- 支持 DSH 0.3.0-rc.1：`engines.dsh` 在保留已核实版本的 0.2.2-rc.1、rc.3、rc.5 之外加入 `^0.3.0-rc.1`，修复升级 DSH 后插件管理器以 `incompatible-version` 拒绝整个 bundle、研读入口消失的问题。
+- 按 0.2.2-rc.5 → 0.3.0-rc.1 的八个升级指南逐项核对本插件实际用到的 Host、Client 表面，未发现需要改代码的接口变更：`ctx.webServer.register`、`ctx.tools.register`（工具注册语义改为路由到根注册表，作用域注册仍可用）、`ctx.slots.inject/register`、`ctx.locale`、`ctx.theme` 与 `theme/change` 事件、`ctx.get('layout')`、`fs.readBytes`、`llm.stream`/`listProviders`/`listModels`/`resolveModelInfo`、`agentDefaultModel.currentSelection`、`attachments.saveImage`、`officeKit.convert`、`workingDirectory`、`workspaceRegistry`、`deepseekAccount` 均保持原签名。
+- 客户端在 React 19 下运行：`client.js` 只用 `createElement` 与 hooks，未使用 React 19 移除的 `ReactDOM.render`、`findDOMNode`、字符串 ref、`defaultProps` 或 `propTypes`，因此不需要迁移。
+
+### Documentation
+- README 兼容表与验收记录补充 0.3.0-rc.1 的核对范围、实测方式与验收边界。
+
 ## [1.25.0] - 2026-12-10
 
 ### Changed

@@ -1,5 +1,35 @@
 # 验收记录
 
+## 1.26.0：兼容 DSH 0.3.0-rc.1
+
+DSH 升级到 0.3.0-rc.1（Inspect 的 Host `Runtime.getVersion` 返回 `0.3.0-rc.1`）后，插件管理器以 `incompatible-version` 拒绝整个 `study-reader` bundle：`engines.dsh` 只列了 `0.2.2-rc.1 || 0.2.2-rc.3 || 0.2.2-rc.5`，被拒绝时 bundle 的 rows 为空，左侧入口消失。
+
+**判定：**属于声明过期，不是接口变更。逐个核对了从 0.2.2-rc.5 到 0.3.0-rc.1 的升级指南目录（v0.2.2-rc.5、v0.2.3-alpha.1、v0.2.3-alpha.2、v0.2.3-alpha.3、v0.2.3-alpha.4、v0.3.0-alpha.1），没有一条改动本插件实际调用的表面：
+
+| 指南条目 | 对本插件的影响 |
+| --- | --- |
+| `theme` 标准 prop（v0.2.3-alpha.2） | Slot 组件新增 `useTheme`，本插件一直经 `ctx.theme.getTheme()` 与 `theme/change` 读取主题，未注入私有 hooks，无需改。 |
+| 客户端 React 19（v0.2.3-alpha.2） | `client.js` 只用 `createElement` 与 hooks；`ReactDOM.render`、`findDOMNode`、字符串 ref、`defaultProps`、`propTypes` 均未使用。 |
+| ui-slots / ui-primitives / ui-dockkit 改为动态插件（v0.2.3-alpha.2） | 本插件不 import 这些包，只经 `ctx.slots` 服务注册面板。 |
+| Factory / hoc / list 槽位的 DOM 根元素（v0.2.3-alpha.2） | 插件的 CSS 与 DOM 查询只匹配自有的 `.dsr-*` 元素，没有 `[data-slot-factory]` 或跨槽位直接子选择器。 |
+| 工具执行器改为根注册表（v0.2.3-alpha.2） | `ctx.tools.register(tool)` 仍按作用域送达根注册表，`study_annotations` 的注册方式不变。 |
+| `dsh-tool-office` → `dsh-tool-document`（v0.2.3-alpha.2） | 只改模型工具名；本插件调用的是 `officeKit` 服务，服务名与 `convert()` 未变。 |
+| 工具执行环境改名为执行主机（v0.2.3-alpha.4） | 改名的 `environment*` 包与服务本插件未使用；`workingDirectory`、`workspaceRegistry` 未变。 |
+| models Remote（v0.2.3-alpha.3） | 插件的模型目录来自自己的 Host 路由 `/api/dsh-study/models`（`llm.listProviders`/`listModels`），不读客户端 Remote。 |
+| 会话投影、Session data、subagent、Forge、CUA、PTC、pi-ai 目录、SQLite 存储、语音、`client-ui-rewind` 移除等 | 插件不涉及这些表面，跳过。 |
+
+**运行中的契约核对：**用 Inspect 读取 Host 服务目录，确认 `fs`、`llm`、`officeKit`、`attachments`、`agentDefaultModel`、`workingDirectory`、`workspaceRegistry`、`webServer`、`tools`、`deepseekAccount` 仍在，方法签名与插件用法一致（`llm.stream(options)`、`officeKit.convert(request, signal)`、`attachments.saveImage(input)`、`fs.readBytes(target, signal, maxBytes)`）；Client 服务目录确认 `slots`、`locale`、`theme`、`layout` 仍提供 `register`/`inject`、`getLocale`/`subscribe`、`getTheme`、`selectPanel`，客户端事件表确认 `theme/change(snapshot)` 仍在且签名不变。
+
+**实测：**
+
+- 清单：只改 `engines.dsh` 后重新启用该 bundle，`plugin_manager` 返回 `application: applied`；`list_bundles` 中 `study-reader` 的 `error` 消失，并列出 `study-reader` 行。
+- Host：`study_annotations` 工具重新出现在工具表，并从对话里实际调用：对 `.local/` 下的探针 PDF 执行 `list` 返回 `{"annotations": []}`；对非文档路径返回插件自己的“目标不是支持的文档文件”校验错误，说明参数校验、路径授权与执行链路完整。
+- Client：运行中的页面里 `sidebar.panellist` 与 `main` 两个槽位都有 `study-reader` 的注册且 `active: true`，说明客户端 bundle 在 React 19 下真的执行了 `apply()` 并完成注册。
+- HTTP：未带桌面会话凭据请求 `GET /api/dsh-study/bootstrap` 返回 401，与升级前一致，说明路由仍挂在 `webServer` 上并仍受 DSH 认证保护。
+- 全量 `npm test` 与 `npm run check` 通过（版本 1.26.0）。
+
+**验收边界：**本次没有改运行代码，只改清单与文档，因此没有在真实窗口里逐项点开研读面板重做交互验收（模型问答、Office 转换、框选截图、阅读位置等路径与 1.25.0 相同）；保留的 0.2.2-rc.1/rc.3/rc.5 声明按上一版已验证的结论保留，本次未回归，若要收紧可只声明 `^0.3.0-rc.1`。客户端验证到“注册成功且活跃”为止，没有在页面里观察面板内部渲染与滚动。
+
 ## 1.25.0：预览区居中
 
 单页阅读时，PDF 页面原本固定在预览区顶部，横版幻灯片、适合整页或小倍率下会在下方留下一大片空白，看起来“页面中心”和“预览中心”没有对齐：

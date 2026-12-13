@@ -1,6 +1,6 @@
 {
   "name": "study-reader",
-  "version": "1.25.0",
+  "version": "1.26.0",
   "type": "module",
   "license": "MIT",
   "description": "Read PDF, Word and PowerPoint documents in their original layout inside DSH; quote several passages or region screenshots with image previews, save region excerpts, open citations as a highlighted page preview, move and resize reader panels, track token usage and limits, select text for context-aware translation, cite other documents with @, or discuss it in Learning and Re-reading modes.",
@@ -49,7 +49,7 @@
   },
   "engines": {
     "node": ">=22.13.0",
-    "dsh": "0.2.2-rc.1 || 0.2.2-rc.3 || 0.2.2-rc.5"
+    "dsh": "0.2.2-rc.1 || 0.2.2-rc.3 || 0.2.2-rc.5 || ^0.3.0-rc.1"
   },
   "repository": {
     "type": "git",
