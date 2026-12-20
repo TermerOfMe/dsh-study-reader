@@ -13,14 +13,14 @@ const callback = name => {
 const json = value => JSON.parse(JSON.stringify(value))
 function setup(selection = null, confirm = true) {
   let sequence = 0
-  const state = { busy: false, focus: 0, aborted: 0, confirmations: 0, removed: [], writes: new Map(), saves: [], requests: [], messages: [], draft: '', quote: [], references: [] }
+  const state = { busy: false, focus: 0, aborted: 0, confirmations: 0, removed: [], toasts: [], writes: new Map(), saves: [], requests: [], messages: [], draft: '', quote: [], references: [] }
   const context = {
     doc: { id: 'doc1', path: 'C:/example.pdf' }, selection, mode: 'learn', modelSelection: { provider: 'custom', model: 'pro' }, busy: false,
     uid: () => 'uid-' + ++sequence, t: key => key,
     tr: (t, key) => t(key),
     Date, Map, Set, Promise, AbortController, AbortSignal, structuredClone,
     askAbortRef: { current: { abort() { state.aborted++ } } },
-    libraryRef: { current: null }, liveChatRef: { current: null },
+    libraryRef: { current: null }, liveChatRef: { current: null }, browserDismissedRef: { current: false },
     dirtyConversationsRef: { current: new Map() }, saveQueueRef: { current: Promise.resolve() },
     window: { confirm() { state.confirmations++; return confirm }, setTimeout, clearTimeout,
       requestAnimationFrame() { return 1 }, cancelAnimationFrame() {} },
@@ -36,7 +36,7 @@ function setup(selection = null, confirm = true) {
     setSaveError: value => { state.error = value },
     references: [], MAX_REFERENCE_DOCS: 4, boot: null, setReferences: value => { state.references = typeof value === 'function' ? value(state.references) : value },
     pathName: value => String(value).replace(/[\\/]+$/, '').split(/[\\/]/).pop(),
-    writeStore: (key, value) => state.writes.set(key, json(value)), removeStore: key => state.removed.push(key), showToast() {},
+    writeStore: (key, value) => state.writes.set(key, json(value)), removeStore: key => state.removed.push(key), showToast: message => { state.toasts.push(message) },
     apiPost: async (path, body) => { state.saves.push(json(body)); return { json: async () => ({ ok: true }) } },
     positionBlock: 100, activePage: 9, appendReasoning: (before, chunk) => (before || '') + chunk,
     streamPost: async (path, body, signal, onFrame) => {
@@ -381,4 +381,49 @@ test('transport failure preserves the text already received and never marks it s
   assert.equal(message.pending, false)
   assert.equal(message.errorCode, 'STREAM_INCOMPLETE')
   assert.ok(message.error)
+})
+
+async function openFailureHarness(failMessage, dismiss) {
+  const { state, context } = setup()
+  context.libraryRef.current = null
+  context.openingRef = { current: null }
+  context.readerControlsRef = { current: null }
+  context.translationAbortRef = { current: null }
+  context.docRef = { current: null }
+  context.translationDocRef = { current: null }
+  for (const name of ['setOpeningPath', 'setOpenError', 'setDoc', 'setActivePage', 'setPdfPageCount', 'setJumpRequest', 'setPositionBlock', 'setProgress', 'setBrowserOpen', 'setTocOpen', 'setTranslations', 'setChatOpen', 'setReferences', 'setSelection', 'setBusy']) {
+    context[name] = value => { state[name] = value }
+  }
+  let finish
+  let reachedJson
+  const ready = new Promise(resolve => { reachedJson = resolve })
+  context.apiPost = path => {
+    if (path === '/open') {
+      return {
+        json: () => {
+          if (dismiss) context.browserDismissedRef.current = true
+          reachedJson()
+          return new Promise(resolve => { finish = resolve })
+        },
+      }
+    }
+    return { json: async () => ({ ok: true }) }
+  }
+  context.openPath = vm.runInContext(callback('openPath'), context)
+  const pending = context.openPath('C:/broken.pdf')
+  await ready
+  finish({ ok: false, error: { message: failMessage } })
+  await pending
+  return { state, context }
+}
+
+test('a failed open reopens the picker only when the picker is still open', async () => {
+  const stillOpen = await openFailureHarness('damaged document', false)
+  assert.equal(stillOpen.state.setOpenError, 'damaged document')
+  assert.equal(stillOpen.state.setBrowserOpen, true)
+  assert.equal(stillOpen.state.toasts.length, 0)
+  const dismissed = await openFailureHarness('damaged document', true)
+  assert.equal(dismissed.state.toasts[0], 'damaged document')
+  assert.notEqual(dismissed.state.setBrowserOpen, true)
+  assert.notEqual(dismissed.state.setOpenError, 'damaged document')
 })

@@ -52,6 +52,28 @@ test('learn current-page crop stays forbidden while preceding allowed image is r
   assert.equal(result.isError, undefined)
 })
 
+test('a later viewport cannot unlock images after the selected passage', async () => {
+  const session = makeSession({ mode: 'learn', currentPage: 5, anchor: 1 })
+  const result = await session.execute(call([1, 2, 4]))
+  assert.deepEqual(ids(result), ['image-1'])
+  assert.ok(payload(result).pages.slice(1).every(item => item.error.includes('学习模式')))
+})
+
+test('outline, search and text use the same physical pages after empty PDF pages were dropped', async () => {
+  const sparse = { ...doc, pages: [{ pdfPage: 2, label: '第 2 页' }, { pdfPage: 5, label: '第 5 页' }],
+    blocks: doc.blocks.slice(0, 2), toc: [{ page: 1, title: 'Next', level: 1, blockId: 1 }] }
+  const session = makeSession({ doc: sparse, currentPage: 5, anchor: 1 })
+  const run = async (name, args) => payload(await session.execute({ name, arguments: JSON.stringify(args) }))
+  const { items } = await run('document_outline', {})
+  assert.equal(items[0].page, 5)
+  const { hits } = await run('document_search', { query: 'evidence' })
+  assert.equal(hits[0].page, 5)
+  const { pages } = await run('document_read', { pages: [1, 2, 5], format: 'text' })
+  assert.doesNotMatch(pages[0].text, /evidence/)
+  assert.match(pages[1].text, /第 2 页 · B0/)
+  assert.match(pages[2].text, /第 5 页 · B1/)
+})
+
 test('mixed future and invalid page numbers never render, but an allowed middle page succeeds', async () => {
   for (const invalid of [0, -1, 1.5, '2', null]) {
     const invoked = []

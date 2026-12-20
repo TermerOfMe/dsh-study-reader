@@ -85,6 +85,32 @@ test('reading tools expose a document selector', () => {
   }
 })
 
+test('reference cards exclude private paths and outline-only hits from source excerpts', () => {
+  const ref = documentOf('Other book', ['body language'], { toc: [
+    { title: 'UnverifiedTitle', level: 1, page: 0, blockId: 0 },
+  ] })
+  const result = buildReferencesContext([{ id: 'R1', doc: ref, path: 'C:\\private\\ref.pdf' }], 'UnverifiedTitle')
+  assert.match(result.text, /UnverifiedTitle/)
+  assert.doesNotMatch(result.text, /private|\[R1·B0\]/)
+  assert.equal(result.stats.excerpts, 0)
+})
+
+test('tool descriptions reflect available sources and continuation keeps its original reference', async () => {
+  const reader = createReadingSession({ doc: current, references: [{ id: 'R1', doc: reference }], mode: 'learn',
+    anchor: 0, currentPage: 1, config: { readingMaxPages: 2 }, vision: false })
+  const params = reader.tools.find(tool => tool.name === 'document_read').parameters.properties
+  assert.deepEqual(params.format.enum, ['text'])
+  assert.deepEqual(params.document.enum, ['current', 'R1'])
+  assert.deepEqual(session().tools.find(tool => tool.name === 'document_read').parameters.properties.format.enum, ['text', 'image'])
+  const read = async offset => JSON.parse((await reader.execute(call('document_read', {
+    document: 'R1', pages: [2], format: 'text', offset, crop: null, reason: 'continue',
+  }))).text)
+  const first = await read(0)
+  const second = await read(first.pages[0].nextOffset)
+  assert.equal(second.pages[0].ref, 'R1·第 2 页 · B1')
+  assert.equal(second.remainingPages, first.remainingPages)
+})
+
 test('referenced documents are searchable and readable beyond the learning boundary', async () => {
   const reading = session()
   const search = await reading.execute(call('document_search', { document: 'R1', query: 'Bellman equation', offset: 0, reason: 'compare definitions' }))
@@ -93,6 +119,7 @@ test('referenced documents are searchable and readable beyond the learning bound
   assert.equal(found.document, 'R1')
   assert.ok(found.hits.length > 0)
   assert.match(found.hits[0].ref, /^R1·/)
+  assert.match(found.hits[0].neighbors[0].ref, /^R1·/)
 
   const outline = await reading.execute(call('document_outline', { document: 'R1', offset: 0, reason: 'structure' }))
   assert.equal(JSON.parse(outline.text).items.length, 1)

@@ -6,7 +6,7 @@
  * Run with: node scripts/smoke-host.mjs
  */
 import { createServer } from 'node:http'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, basename } from 'node:path'
 import { installStudyHost } from '../lib/app.js'
@@ -54,7 +54,11 @@ const fs = {
     const displayPath = /^[a-z]:[\\/]/i.test(path) ? path : `C:\\tmp\\${path}`
     return { targetKey: `test:${displayPath}`, displayPath }
   },
-  async stat() {
+  async stat(target) {
+    const display = String(target?.displayPath ?? '')
+    if (/(?:^|[\\/])Desktop$/i.test(display)) return { type: 'directory' }
+    if (/(?:^|[\\/])Downloads$/i.test(display)) return undefined
+    if (/(?:^|[\\/])Documents$/i.test(display)) throw new Error('unreadable shortcut')
     return { type: 'file', size: pdf.byteLength, version: 'v1' }
   },
   async readBytes() {
@@ -86,6 +90,16 @@ const llm = {
   },
   stream(options) {
     routedCalls.push({ provider: options.provider, model: options.model })
+    const question = options.messages?.[0]?.content?.[0]?.text ?? ''
+    if (question.endsWith('AHEAD_TEST') || question.endsWith('INVALID_MARKER_TEST')) {
+      return asyncChunks([
+        { type: 'text-delta', text: '[[AHE' },
+        { type: 'text-delta', text: question.endsWith('AHEAD_TEST') ? 'AD:B1]]\n' : 'AD:B999]]\n' },
+        { type: 'text-delta', text: '先说明前提' },
+        { type: 'text-delta', text: '，再说明推导。[B0]' },
+        { type: 'finish', reason: { kind: 'stop' } },
+      ])
+    }
     if (options.messages?.[0]?.content?.[0]?.text?.includes('REFERENCE_TOOL_TEST')) {
       const results = options.messages.filter(message => message.role === 'tool')
       if (results.length < 1) {
@@ -231,6 +245,54 @@ const getJson = async path => {
 }
 
 try {
+  const quickAccess = await getJson('/bootstrap')
+  expect(Array.isArray(quickAccess.body.places), 'bootstrap returns a places list')
+  expect(quickAccess.body.places.some(place => place.id === 'desktop'), 'bootstrap exposes an existing Desktop shortcut')
+  expect(!quickAccess.body.places.some(place => place.id === 'downloads'), 'missing shortcuts are skipped')
+  expect(!quickAccess.body.places.some(place => place.id === 'documents'), 'unreadable shortcuts are skipped')
+  const sortDirectory = join(annotationDirectory, 'sort-test')
+  const folderOld = join(sortDirectory, 'folder-old')
+  const folderNew = join(sortDirectory, 'folder-new')
+  const fileOld = join(sortDirectory, 'old.pdf')
+  const fileNew = join(sortDirectory, 'new.pdf')
+  await mkdir(folderOld, { recursive: true })
+  await mkdir(folderNew, { recursive: true })
+  await writeFile(fileOld, 'old')
+  await writeFile(fileNew, 'new')
+  await utimes(fileOld, new Date('2022-01-01T00:00:00Z'), new Date('2022-01-01T00:00:00Z'))
+  await utimes(fileNew, new Date('2024-01-01T00:00:00Z'), new Date('2024-01-01T00:00:00Z'))
+  await utimes(folderOld, new Date('2023-01-01T00:00:00Z'), new Date('2023-01-01T00:00:00Z'))
+  await utimes(folderNew, new Date('2025-01-01T00:00:00Z'), new Date('2025-01-01T00:00:00Z'))
+  const originalFsStat = fs.stat
+  const originalFsListDir = fs.listDir
+  try {
+    fs.stat = async target => {
+      if (target?.displayPath === sortDirectory) return { type: 'directory' }
+      return originalFsStat(target)
+    }
+    fs.listDir = async target => {
+      if (target?.displayPath !== sortDirectory) return originalFsListDir(target)
+      return [
+        { name: 'old.pdf', type: 'file', target: { displayPath: fileOld }, size: 3 },
+        { name: 'folder-old', type: 'directory', target: { displayPath: folderOld } },
+        { name: 'new.pdf', type: 'file', target: { displayPath: fileNew }, size: 3 },
+        { name: 'folder-new', type: 'directory', target: { displayPath: folderNew } },
+      ]
+    }
+    const sortedListing = await getJson('/list?path=' + encodeURIComponent(sortDirectory))
+    expect(sortedListing.status === 200, `file listing works: ${sortedListing.text}`)
+    expect(
+      sortedListing.body?.entries?.map(entry => entry.name).join(',') === 'folder-new,folder-old,new.pdf,old.pdf',
+      'file listing orders folders first, then newest modified files first',
+    )
+    expect(
+      sortedListing.body?.entries?.every(entry => typeof entry.modifiedAt === 'number'),
+      'file listing includes modification timestamps used by the picker ordering',
+    )
+  } finally {
+    fs.stat = originalFsStat
+    fs.listDir = originalFsListDir
+  }
   for (const serviceName of ['officeKit', 'officeToPdf']) {
     officeServiceName = serviceName
     const officeBoot = await getJson('/bootstrap')
@@ -391,6 +453,18 @@ try {
     }
   }
 
+  for (const question of ['AHEAD_TEST', 'INVALID_MARKER_TEST']) {
+    const reply = await post('/ask', { docId: doc.id, mode: 'learn', blockId: 0, currentPage: 1, question })
+    const events = reply.text.trim().split('\n').map(line => JSON.parse(line))
+    const notice = events.find(event => event.type === 'ahead')
+    const deltas = events.filter(event => event.type === 'delta')
+    expect(deltas.length === 2 && deltas.map(event => event.text).join('') === '先说明前提，再说明推导。[B0]', 'stream answer immediately without exposing markers')
+    if (question === 'AHEAD_TEST') {
+      expect(notice?.blockId === 1 && notice?.pageLabel === '第 2 页' && !JSON.stringify(notice).includes('Second page'), 'jump uses a real page without quoting future prose')
+      expect(events.indexOf(notice) > events.indexOf(deltas.at(-1)), 'reading suggestion follows explanation')
+    } else expect(!notice, 'invented future block must not create a jump')
+  }
+
   const multiQuoted = await post('/ask', {
     docId: doc.id,
     question: 'MULTI_QUOTE_TEST compare these two passages',
@@ -446,6 +520,8 @@ try {
   const adaptiveDetail = await getJson(`/context?id=${doc.id}&entry=${adaptiveMeta.contextId}`)
   const adaptiveEntry = adaptiveDetail.body.entry
   expect(adaptiveEntry.calls.length === 3, 'context should retain all three native turns')
+  expect(adaptiveEntry.calls.every(call => call.system === adaptiveEntry.system), 'inspector shows actual shared system instructions')
+  expect(adaptiveEntry.prompt.endsWith('ADAPTIVE_TEST'), 'the question follows page and source metadata')
   expect(adaptiveEntry.calls[0].messages.length === 1, 'early audit must not grow with continuation messages')
   expect(adaptiveEntry.usage.inputTokens === 140, 'usage should include both reading calls and final answer')
   expect(fullDoc.blocks[adaptiveEntry.notes.anchor].page === 0, 'learning anchor should clamp to actual visible page')

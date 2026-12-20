@@ -11,13 +11,16 @@ globalThis.__ModuleLoader__.load({
   id: 'study-reader',
   factory(require) {
     const React = require('react')
+    const { createPortal } = require('react-dom')
     const h = React.createElement
     const {
       useCallback,
       useEffect,
+      useLayoutEffect,
       useMemo,
       useRef,
       useState,
+      useSyncExternalStore,
     } = React
 
     const PANEL_ID = 'study-reader'
@@ -64,7 +67,7 @@ globalThis.__ModuleLoader__.load({
         loadingDoc: '正在解析文档…',
         loadFailed: '加载失败',
         dialogTitle: '打开文档',
-        dialogHint: '选择工作目录中的 PDF、Word、PowerPoint 或文本文件。也可以直接输入路径。',
+        dialogHint: '浏览并选择要阅读的文档，也可以直接输入路径。文件夹在前，文件按修改时间从新到旧排列。',
         pathPlaceholder: '输入文件或文件夹路径…',
         openPath: '打开路径',
         noFiles: '这个文件夹里没有可阅读的文档。',
@@ -193,20 +196,20 @@ globalThis.__ModuleLoader__.load({
         removeReference: '移除引用文档',
         emptyChatTitle: '从读懂这一段开始',
         emptyChatDesc: '你可以直接提问，也可以先框选一句话，再选择“追问”或“解释”。',
-        emptyChatLearning: '学习模式会尽量只用你已经读到的内容；如果后面马上有更系统的解释，它会先提醒你继续读。',
+        emptyChatLearning: '学习模式会结合已读内容解释你的疑问。如果接下来有更详细的讲解，回答末尾会提供跳转入口。',
         emptyChatReread: '重读模式会调用全文，帮你把这一处和前后章节、概念和例子联系起来。',
         modeLearn: '学习模式',
         modeReread: '重读模式',
         modeLearnShort: '第一次学',
         modeRereadShort: '读过一遍',
-        modeLearnDesc: '只用当前位置之前的内容；若后文马上会解释，会先提醒你继续读。',
+        modeLearnDesc: '先结合已读内容解答，再提示后文详解的位置。',
         modeRereadDesc: '可以使用全文，主动联系其他章节和概念。',
         modeSwitch: '切换模式',
         currentPosition: '当前位置',
         jumpTo: '跳到该处',
         continueReading: '继续阅读',
-        aheadTitle: '建议先继续读',
-        aheadDesc: '后面的内容会更系统地讲到这一点。先读到这里，再回来看这个问题会更顺。',
+        aheadTitle: '延伸阅读',
+        aheadDesc: '后文会更详细地讲解这一点。',
         noAnswer: '没有收到回答',
         answerStopped: '已停止生成',
         reasoningTitle: '思考过程',
@@ -333,8 +336,34 @@ globalThis.__ModuleLoader__.load({
         jumpPosition: '定位到阅读位置',
         toastOpenFailed: '打开失败',
         restoreFailed: '上次阅读的文件已无法打开。',
-        sortHint: '双击或单击文件夹进入',
-        quickNav: '快速跳转',
+        sortHint: '单击文件夹进入',
+        quickNav: '快速访问',
+        back: '后退',
+        forward: '前进',
+        editPath: '输入路径',
+        fileName: '文件名',
+        fileNamePlaceholder: '输入文件名或完整路径…',
+        fileType: '文件类型',
+        typeDocuments: '可阅读的文档',
+        typeAll: '所有文件',
+        typePdf: 'PDF 文档',
+        typeWord: 'Word 文档',
+        typePowerpoint: 'PowerPoint 文档',
+        searchFolderPlaceholder: '筛选已列出的项目…',
+        clearSearch: '清除筛选',
+        noMatches: '没有匹配的文件或文件夹。',
+        emptyFolder: '这个文件夹是空的。',
+        showAllFiles: '显示所有文件',
+        truncatedList: '按当前顺序最多列出前 800 项；筛选只覆盖已列出的项目，其他文件可输入完整路径打开。',
+        viewMode: '视图',
+        viewGrid: '图标视图',
+        viewList: '列表视图',
+        placeDesktop: '桌面',
+        placeDownloads: '下载',
+        placeDocuments: '文档',
+        nameColumn: '名称',
+        typeColumn: '类型',
+        sizeColumn: '大小',
         pageCount: '{n} 个阅读单元',
         chars: '{n} 字',
         modelLabel: '模型',
@@ -369,6 +398,39 @@ globalThis.__ModuleLoader__.load({
         singlePage: '单页',
         continuousPages: '连续页',
         pdfLoadingPage: '正在渲染页面…',
+        activityTitle: '对话动态',
+        activityClose: '关闭对话动态',
+        activityMarkAll: '全部已读',
+        activityMarkAllBusy: '正在标记…',
+        activityMarkAllDone: '已标记 {done} 个未读结果',
+        activityMarkAllPartial: '已标记 {done} 个，{failed} 个未能标记',
+        activityMarkAllFailed: '无法标记全部对话为已读',
+        activityAria: '对话动态：{working} 个正在工作，{waiting} 个等待处理，{unread} 个未读结果',
+        activityWaiting: '等待你处理',
+        activityWorking: '正在工作',
+        activityUnread: '未读结果',
+        activityLoading: '正在加载对话…',
+        activityEmpty: '当前没有正在进行或未读的对话。',
+        activityOpen: '打开对话：{title}',
+        activityStatusWorking: '正在工作',
+        activityStatusApproval: '等待批准',
+        activityStatusPlanReview: '等待审阅计划',
+        activityStatusQuestion: '等待回答',
+        activityStatusWaiting: '等待处理',
+        activityStatusEnded: '已结束',
+        activityStatusFailed: '失败',
+        activityPreviewTitle: '最近消息',
+        activityPreviewLoading: '正在读取最近消息…',
+        activityPreviewError: '无法读取预览，打开对话可查看完整内容。',
+        activityPreviewEmpty: '还没有可以预览的消息。',
+        activityPreviewUser: '你',
+        activityPreviewAssistant: '助手',
+        activityToastEnded: '对话已结束：{title}',
+        activityToastEndedMany: '{n} 个对话已结束：{titles}',
+        activityToastFailed: '对话失败：{title}',
+        activityToastFailedMany: '{n} 个对话失败：{titles}',
+        activityToastListSeparator: '、',
+        activityOpenFailed: '无法打开这个对话',
       },
       en: {
         appName: 'Study',
@@ -388,7 +450,7 @@ globalThis.__ModuleLoader__.load({
         loadingDoc: 'Reading document…',
         loadFailed: 'Could not load',
         dialogTitle: 'Open a document',
-        dialogHint: 'Pick a PDF, Word, PowerPoint or text file. You can also type a path.',
+        dialogHint: 'Browse for a document to read, or type a path. Folders come first, followed by files newest-modified first.',
         pathPlaceholder: 'File or folder path…',
         openPath: 'Open path',
         noFiles: 'No readable documents in this folder.',
@@ -517,20 +579,20 @@ globalThis.__ModuleLoader__.load({
         removeReference: 'Remove cited document',
         emptyChatTitle: 'Start with the passage in front of you',
         emptyChatDesc: 'Ask freely, or select a passage and choose Ask or Explain.',
-        emptyChatLearning: 'Learning mode stays with what you have already read, and warns you when the next pages explain it better.',
+        emptyChatLearning: 'Learning mode explains what you have read so far. When a fuller explanation is coming up, a link appears below the answer.',
         emptyChatReread: 'Re-reading mode uses the whole document to connect this spot with other sections, concepts and examples.',
         modeLearn: 'Learning mode',
         modeReread: 'Re-reading mode',
         modeLearnShort: 'First pass',
         modeRereadShort: 'Revisit',
-        modeLearnDesc: 'Uses only what you have read so far; points out explanations that are just ahead.',
+        modeLearnDesc: 'Answers from what you have read, then points to further reading.',
         modeRereadDesc: 'Uses the whole document and actively connects distant ideas.',
         modeSwitch: 'Change mode',
         currentPosition: 'Current position',
         jumpTo: 'Jump there',
         continueReading: 'Continue reading',
-        aheadTitle: 'Read on first',
-        aheadDesc: 'The document explains this more systematically a little later. Reading that part first will make the answer click.',
+        aheadTitle: 'Further reading',
+        aheadDesc: 'The document covers this in more detail a little later.',
         noAnswer: 'No answer received',
         answerStopped: 'Generation stopped',
         reasoningTitle: 'Reasoning',
@@ -658,7 +720,33 @@ globalThis.__ModuleLoader__.load({
         toastOpenFailed: 'Could not open',
         restoreFailed: 'The last document could not be reopened.',
         sortHint: 'Click a folder to enter it',
-        quickNav: 'Quick links',
+        quickNav: 'Quick access',
+        back: 'Back',
+        forward: 'Forward',
+        editPath: 'Type a path',
+        fileName: 'File name',
+        fileNamePlaceholder: 'File name or full path…',
+        fileType: 'File type',
+        typeDocuments: 'Readable documents',
+        typeAll: 'All files',
+        typePdf: 'PDF documents',
+        typeWord: 'Word documents',
+        typePowerpoint: 'PowerPoint documents',
+        searchFolderPlaceholder: 'Filter listed items…',
+        clearSearch: 'Clear filter',
+        noMatches: 'No matching files or folders.',
+        emptyFolder: 'This folder is empty.',
+        showAllFiles: 'Show all files',
+        truncatedList: 'Showing up to the first 800 items in the current order; filtering covers only listed items. Type a full path to open another file.',
+        viewMode: 'View',
+        viewGrid: 'Icon view',
+        viewList: 'List view',
+        placeDesktop: 'Desktop',
+        placeDownloads: 'Downloads',
+        placeDocuments: 'Documents',
+        nameColumn: 'Name',
+        typeColumn: 'Type',
+        sizeColumn: 'Size',
         pageCount: '{n} reading units',
         chars: '{n} characters',
         modelLabel: 'Model',
@@ -693,6 +781,39 @@ globalThis.__ModuleLoader__.load({
         singlePage: 'Single page',
         continuousPages: 'Continuous',
         pdfLoadingPage: 'Rendering page…',
+        activityTitle: 'Conversation activity',
+        activityClose: 'Close conversation activity',
+        activityMarkAll: 'Mark all read',
+        activityMarkAllBusy: 'Marking…',
+        activityMarkAllDone: 'Marked {done} unread results as read',
+        activityMarkAllPartial: 'Marked {done} read; {failed} could not be marked',
+        activityMarkAllFailed: 'Could not mark all conversations as read',
+        activityAria: 'Conversation activity: {working} working, {waiting} waiting, {unread} unread',
+        activityWaiting: 'Waiting for you',
+        activityWorking: 'Working',
+        activityUnread: 'Unread results',
+        activityLoading: 'Loading conversations…',
+        activityEmpty: 'No conversations are active or unread.',
+        activityOpen: 'Open conversation: {title}',
+        activityStatusWorking: 'Working',
+        activityStatusApproval: 'Waiting for approval',
+        activityStatusPlanReview: 'Plan awaiting review',
+        activityStatusQuestion: 'Waiting for an answer',
+        activityStatusWaiting: 'Waiting for you',
+        activityStatusEnded: 'Finished',
+        activityStatusFailed: 'Failed',
+        activityPreviewTitle: 'Recent messages',
+        activityPreviewLoading: 'Loading recent messages…',
+        activityPreviewError: 'Preview unavailable. Open the conversation to see its full content.',
+        activityPreviewEmpty: 'No messages are available to preview yet.',
+        activityPreviewUser: 'You',
+        activityPreviewAssistant: 'Assistant',
+        activityToastEnded: 'Conversation ended: {title}',
+        activityToastEndedMany: '{n} conversations ended: {titles}',
+        activityToastFailed: 'Conversation failed: {title}',
+        activityToastFailedMany: '{n} conversations failed: {titles}',
+        activityToastListSeparator: ', ',
+        activityOpenFailed: 'Could not open this conversation',
       },
     }
 
@@ -1014,29 +1135,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-modal-head h2{font-size:15px;margin:0 0 3px;font-weight:650}
 .dsr-modal-head p{font-size:11px;line-height:1.5;color:var(--dsw-alias-label-secondary);margin:0;max-width:680px}
 .dsr-modal-head .dsr-icon-btn{margin-left:auto}
-.dsr-pathbar{flex:none;display:flex;align-items:center;gap:6px;padding:9px 14px;border-top:1px solid var(--dsw-alias-border-l1);border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2)}
-.dsr-path-input{flex:1;min-width:0;height:28px;border:1px solid var(--dsw-alias-border-l1);border-radius:6px;background:var(--dsw-alias-bg-base);padding:0 8px;font-size:11px;outline:0}
-.dsr-path-input:focus{border-color:var(--dsw-alias-brand-primary)}
-.dsr-modal-body{flex:1;min-height:0;display:flex}
-.dsr-modal-side{flex:none;width:168px;border-right:1px solid var(--dsw-alias-border-l1);padding:12px 10px;overflow-y:auto;background:color-mix(in srgb,var(--dsw-alias-bg-layer-2) 48%,transparent)}
 .dsr-side-label{font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--dsw-alias-label-secondary);padding:0 4px;margin:0 0 6px}
-.dsr-quick{display:flex;flex-direction:column;gap:2px;margin-bottom:13px}
-.dsr-quick button{appearance:none;border:0;border-radius:6px;background:transparent;text-align:left;padding:6px 7px;font-size:11px;color:var(--dsw-alias-label-secondary);cursor:pointer;display:flex;align-items:center;gap:6px}
-.dsr-quick button:hover{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary)}
-.dsr-recent-mini{display:flex;flex-direction:column;gap:1px}
-.dsr-recent-mini button{appearance:none;border:0;background:transparent;text-align:left;padding:6px 7px;border-radius:6px;font-size:10.5px;color:var(--dsw-alias-label-secondary);cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dsr-recent-mini button:hover{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary)}
-.dsr-recent-mini .dsr-recent-empty{font-size:10px;padding:6px 7px;color:var(--dsw-alias-label-secondary);opacity:.65;line-height:1.5}
-.dsr-modal-list{flex:1;min-width:0;display:flex;flex-direction:column}
-.dsr-crumbs{flex:none;display:flex;align-items:center;gap:1px;padding:8px 14px;overflow-x:auto;white-space:nowrap;border-bottom:1px solid var(--dsw-alias-border-l1)}
-.dsr-crumb{appearance:none;border:0;background:transparent;color:var(--dsw-alias-label-secondary);font-size:10.5px;padding:2px 4px;border-radius:4px;cursor:pointer;flex:none}
-.dsr-crumb:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
-.dsr-crumb-sep{color:var(--dsw-alias-label-secondary);opacity:.5;font-size:10px;flex:none}
-.dsr-file-list{flex:1;overflow-y:auto;padding:6px 8px 14px}
-.dsr-file-row{width:100%;appearance:none;border:1px solid transparent;border-radius:7px;background:transparent;display:flex;align-items:center;gap:10px;padding:7px 8px;text-align:left;cursor:pointer;min-height:39px;color:var(--dsw-alias-label-primary)}
-.dsr-file-row:hover{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l1)}
-.dsr-file-row:disabled{cursor:default;opacity:.45}
-.dsr-file-row.is-busy{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 8%,transparent);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 20%,transparent)}
 .dsr-file-icon{flex:none;width:25px;height:25px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:8.5px;font-weight:750;letter-spacing:.02em;border:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
 .dsr-file-icon.pdf{color:var(--dsw-alias-state-error-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 28%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 7%,transparent)}
 .dsr-file-icon.word{color:var(--dsw-alias-brand-primary);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 28%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-brand-primary) 7%,transparent)}
@@ -1045,10 +1144,97 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-file-main{flex:1;min-width:0}
 .dsr-file-name{display:block;font-size:11.5px;font-weight:520;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .dsr-file-sub{display:block;font-size:9.5px;color:var(--dsw-alias-label-secondary);margin-top:1px}
-.dsr-file-right{flex:none;display:flex;align-items:center;gap:5px;color:var(--dsw-alias-label-secondary);font-size:9.5px}
-.dsr-file-empty{padding:42px 20px;text-align:center;color:var(--dsw-alias-label-secondary);font-size:11.5px;line-height:1.6}
 .dsr-modal-foot{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2)}
-.dsr-modal-foot .dsr-path-input{height:30px}
+.dsr-file-dialog{width:min(1000px,95vw);height:min(680px,90vh)}
+.dsr-file-dialog .dsr-modal-head{padding:14px 16px 12px;border-bottom:1px solid var(--dsw-alias-border-l1)}
+.dsr-fb-heading{flex:1;display:flex;align-items:flex-start;gap:10px;min-width:0}
+.dsr-fb-heading-icon{flex:none;width:31px;height:31px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 10%,transparent);color:var(--dsw-alias-brand-primary)}
+.dsr-fb-heading>div{flex:1;min-width:0}
+.dsr-fb-heading h2{font-size:14px;margin:0 0 2px}
+.dsr-fb-heading p{font-size:10.5px;line-height:1.45;color:var(--dsw-alias-label-secondary);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsr-fb-toolbar{flex:none;display:flex;align-items:center;gap:7px;padding:8px 12px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2)}
+.dsr-fb-nav{flex:none;display:flex;align-items:center;gap:1px}
+.dsr-fb-nav .dsr-icon-btn{width:28px;height:28px;border-radius:6px}
+.dsr-fb-side-toggle{display:none}
+.dsr-fb-address{flex:1;min-width:0;height:30px;display:flex;align-items:center;gap:3px;padding:0 3px 0 4px;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-base)}
+.dsr-fb-address:focus-within{border-color:var(--dsw-alias-brand-primary)}
+.dsr-fb-crumbs{flex:1;min-width:0;display:flex;align-items:center;overflow-x:auto;white-space:nowrap;scrollbar-width:none}
+.dsr-fb-crumbs::-webkit-scrollbar{display:none}
+.dsr-fb-crumbs>svg{flex:none;color:var(--dsw-alias-label-secondary);opacity:.55}
+.dsr-fb-crumb{flex:none;appearance:none;border:0;background:transparent;height:24px;padding:0 6px;border-radius:5px;color:var(--dsw-alias-label-secondary);font-size:11px;cursor:pointer;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsr-fb-crumb:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.dsr-fb-crumb.is-current{color:var(--dsw-alias-label-primary);font-weight:560}
+.dsr-fb-crumbs-empty{flex:1;min-width:0;padding:0 6px;font-size:11px;color:var(--dsw-alias-label-secondary);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsr-fb-address-input{flex:1;min-width:0;height:26px;border:0;outline:0;background:transparent;padding:0 4px;color:var(--dsw-alias-label-primary);font-size:11px}
+.dsr-fb-address-edit{flex:none;width:24px;height:24px;padding:0;border:0;border-radius:5px;background:transparent;color:var(--dsw-alias-label-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dsr-fb-address-edit:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.dsr-fb-go{flex:none;height:24px;padding:0 8px;border-radius:5px;font-size:10.5px}
+.dsr-fb-search{flex:none;width:188px;height:30px;display:flex;align-items:center;gap:5px;padding:0 7px;border:1px solid var(--dsw-alias-border-l1);border-radius:7px;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-secondary)}
+.dsr-fb-search:focus-within{border-color:var(--dsw-alias-brand-primary)}
+.dsr-fb-search input{flex:1;min-width:0;height:100%;border:0;outline:0;background:transparent;padding:0;color:var(--dsw-alias-label-primary);font-size:11px}
+.dsr-fb-search-clear{flex:none;width:18px;height:18px;padding:0;border:0;border-radius:4px;background:transparent;color:var(--dsw-alias-label-secondary);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.dsr-fb-search-clear:hover{background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-primary)}
+.dsr-fb-view{flex:none}
+.dsr-fb-view .dsr-seg-btn{height:24px;padding:0 7px}
+.dsr-fb-body{flex:1;min-height:0;display:flex}
+.dsr-fb-side{flex:none;width:190px;padding:10px 8px 14px;border-right:1px solid var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-bg-layer-2) 50%,transparent);overflow-y:auto}
+.dsr-fb-side-section{margin-bottom:12px}
+.dsr-fb-side-list{display:flex;flex-direction:column;gap:1px}
+.dsr-fb-side-item{appearance:none;border:0;border-radius:6px;background:transparent;width:100%;min-width:0;padding:6px 7px;display:flex;align-items:center;gap:7px;color:var(--dsw-alias-label-secondary);font-size:11px;text-align:left;cursor:pointer}
+.dsr-fb-side-item:hover{background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary)}
+.dsr-fb-side-item.is-active{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 11%,transparent);color:var(--dsw-alias-label-primary);font-weight:550}
+.dsr-fb-side-item>svg{flex:none}
+.dsr-fb-side-item .dsr-file-icon{width:17px;height:17px;font-size:6px;border-radius:4px}
+.dsr-fb-side-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsr-fb-side-empty{padding:5px 7px;font-size:10px;line-height:1.5;color:var(--dsw-alias-label-secondary);opacity:.65}
+.dsr-fb-main{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--dsw-alias-bg-base)}
+.dsr-fb-banners{flex:none;display:flex;flex-direction:column;gap:6px;padding:8px 12px 0}
+.dsr-fb-banner{display:flex;align-items:flex-start;gap:6px;padding:7px 9px;border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 35%,var(--dsw-alias-border-l1));border-radius:6px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 7%,transparent);font-size:10.5px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
+.dsr-fb-banner>svg{flex:none;margin-top:1px}
+.dsr-fb-banner.is-note{border-color:var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2);color:var(--dsw-alias-label-secondary)}
+.dsr-fb-results{position:relative;flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
+.dsr-fb-results.is-loading>.dsr-fb-grid,.dsr-fb-results.is-loading>.dsr-fb-list{opacity:.45;pointer-events:none}
+.dsr-fb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:5px;align-content:start;padding:10px 12px 14px}
+.dsr-fb-tile{appearance:none;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 7px 8px;border:1px solid transparent;border-radius:9px;background:transparent;color:var(--dsw-alias-label-primary);text-align:center;cursor:pointer}
+.dsr-fb-tile:hover{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l1)}
+.dsr-fb-tile.is-selected{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 11%,transparent);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 38%,var(--dsw-alias-border-l1))}
+.dsr-fb-tile:disabled{cursor:default;opacity:.42}
+.dsr-fb-tile.is-busy{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 8%,transparent);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 20%,transparent)}
+.dsr-fb-tile-icon{flex:none;width:56px;height:52px;display:flex;align-items:center;justify-content:center;border-radius:9px;color:var(--dsw-alias-brand-primary)}
+.dsr-fb-tile-icon.is-folder{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 9%,transparent)}
+.dsr-fb-tile-icon.is-unsupported{color:var(--dsw-alias-label-secondary);background:var(--dsw-alias-bg-layer-2)}
+.dsr-fb-tile-icon .dsr-file-icon{width:42px;height:42px;border-radius:10px;font-size:12px}
+.dsr-fb-tile-name{display:-webkit-box;width:100%;font-size:11px;font-weight:520;line-height:1.35;overflow:hidden;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word}
+.dsr-fb-tile-meta{font-size:9px;line-height:1;color:var(--dsw-alias-label-secondary);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsr-fb-list{padding:0 6px 10px}
+.dsr-fb-list-head{display:grid;grid-template-columns:minmax(0,1fr) 86px 64px;gap:10px;padding:0 9px;height:30px;align-items:center;border-bottom:1px solid var(--dsw-alias-border-l1);color:var(--dsw-alias-label-secondary);font-size:9.5px;letter-spacing:.04em;text-transform:uppercase}
+.dsr-fb-row{appearance:none;width:100%;display:grid;grid-template-columns:minmax(0,1fr) 86px 64px;gap:10px;align-items:center;height:36px;padding:0 8px;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--dsw-alias-label-primary);font-size:11px;text-align:left;cursor:pointer}
+.dsr-fb-row:hover{background:var(--dsw-alias-bg-layer-2);border-color:var(--dsw-alias-border-l1)}
+.dsr-fb-row.is-selected{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 11%,transparent);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 38%,var(--dsw-alias-border-l1))}
+.dsr-fb-row:disabled{cursor:default;opacity:.42}
+.dsr-fb-row.is-busy{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 8%,transparent);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 20%,transparent)}
+.dsr-fb-row-name{min-width:0;display:flex;align-items:center;gap:8px}
+.dsr-fb-row-name .dsr-file-icon.is-folder{color:var(--dsw-alias-brand-primary);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 24%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-brand-primary) 7%,transparent)}
+.dsr-fb-row-text{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dsr-fb-row-type,.dsr-fb-row-size{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dsw-alias-label-secondary);font-size:10px}
+.dsr-fb-row-size{font-variant-numeric:tabular-nums}
+.dsr-fb-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:180px;padding:44px 24px;color:var(--dsw-alias-label-secondary);font-size:11.5px;line-height:1.6;text-align:center}
+.dsr-fb-empty .dsr-btn{height:28px;font-size:11px}
+.dsr-fb-loading{position:absolute;inset:0;z-index:3;display:flex;align-items:center;justify-content:center;gap:8px;background:color-mix(in srgb,var(--dsw-alias-bg-base) 55%,transparent);backdrop-filter:blur(1px);color:var(--dsw-alias-label-secondary);font-size:11px;pointer-events:none}
+.dsr-fb-foot{flex:none;display:flex;flex-direction:column;gap:9px;padding:11px 14px 12px;border-top:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-2)}
+.dsr-fb-fields{display:flex;align-items:center;gap:12px;min-width:0}
+.dsr-fb-field{display:flex;align-items:center;gap:8px;min-width:0;color:var(--dsw-alias-label-secondary);font-size:11px}
+.dsr-fb-field>span{flex:none;white-space:nowrap}
+.dsr-fb-name-field{flex:1;min-width:0}
+.dsr-fb-name-field input{flex:1;min-width:0;height:30px;padding:0 9px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;outline:0;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:11.5px}
+.dsr-fb-name-field input:focus{border-color:var(--dsw-alias-brand-primary)}
+.dsr-fb-type-field select{height:30px;min-width:150px;padding:0 8px;border:1px solid var(--dsw-alias-border-l2);border-radius:7px;outline:0;background:var(--dsw-alias-bg-base);color:var(--dsw-alias-label-primary);font-size:11px;cursor:pointer}
+.dsr-fb-type-field select:focus{border-color:var(--dsw-alias-brand-primary)}
+.dsr-fb-foot-actions{display:flex;align-items:center;gap:8px;min-height:31px}
+.dsr-fb-supported{font-size:10px;letter-spacing:.02em;color:var(--dsw-alias-label-secondary)}
+.dsr-fb-foot-spacer{flex:1}
+.dsr-fb-foot-actions .dsr-btn{height:30px;min-width:76px}
+.dsr-fb-opening{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;color:var(--dsw-alias-label-secondary)}
 .dsr-inline-error{display:flex;gap:6px;align-items:flex-start;margin:8px 14px 0;padding:7px 9px;border:1px solid color-mix(in srgb,var(--dsw-alias-state-error-primary) 35%,var(--dsw-alias-border-l1));border-radius:6px;background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 7%,transparent);font-size:10.5px;line-height:1.5;color:var(--dsw-alias-label-secondary)}
 .dsr-hero{max-width:860px;margin:0 auto;padding:56px 38px 80px;display:flex;flex-direction:column;align-items:flex-start}
 .dsr-hero-kicker{display:inline-flex;align-items:center;gap:6px;font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--dsw-alias-brand-primary);margin-bottom:13px;font-weight:650}
@@ -1120,18 +1306,20 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-search-page{flex:none;font-size:9px;opacity:.65;margin-left:auto;white-space:nowrap}
 .dsr-clip-card{position:fixed;z-index:1000;box-sizing:border-box;display:flex;flex-direction:column;border:1px solid var(--dsw-alias-border-l2);border-radius:11px;background:var(--dsw-alias-bg-overlay);box-shadow:0 18px 50px color-mix(in srgb,var(--dsw-alias-label-primary) 24%,transparent);overflow:hidden;animation:dsr-pop2 .13s ease both}
 .dsr-clip-head{flex:none;display:flex;align-items:center;gap:7px;padding:9px 10px;border-bottom:1px solid var(--dsw-alias-border-l1);font-size:11.5px;font-weight:650;cursor:move;user-select:none}
-.dsr-clip-head strong{font-weight:650;white-space:nowrap}
+.dsr-clip-head>svg{flex:none}
+.dsr-clip-head strong{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:650}
 .dsr-clip-count{flex:none;padding:0 5px;border-radius:99px;background:var(--dsw-alias-bg-layer-2);font-size:8.5px;line-height:14px;color:var(--dsw-alias-label-secondary);font-weight:450}
-.dsr-clip-head .dsr-icon-btn{width:24px;height:24px}
+.dsr-clip-head .dsr-icon-btn{flex:none;width:24px;height:24px}
 .dsr-clip-head .dsr-icon-btn:first-of-type{margin-left:auto}
-.dsr-clip-list{flex:1;min-height:0;overflow-y:auto;padding:8px;overscroll-behavior:contain}
+.dsr-clip-list{flex:1;min-height:0;overflow-x:hidden;overflow-y:auto;padding:8px 8px 7px;overscroll-behavior:contain;scrollbar-width:thin}
 .dsr-clip-empty{padding:22px 12px;text-align:center;font-size:10.5px;line-height:1.65;color:var(--dsw-alias-label-secondary)}
 .dsr-clip-row{display:flex;flex-direction:column;gap:6px;padding:7px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;margin-bottom:7px;background:var(--dsw-alias-bg-layer-1)}
+.dsr-clip-row:last-child{margin-bottom:0}
 .dsr-clip-thumb{width:100%;padding:0;border:0;border-radius:5px;background:var(--dsw-alias-bg-base);cursor:pointer;overflow:hidden;display:block}
 .dsr-clip-thumb:hover{box-shadow:0 0 0 1px var(--dsw-alias-brand-primary)}
 .dsr-clip-crop{display:block;position:relative;width:100%;overflow:hidden;background:var(--dsw-alias-bg-layer-2)}
-.dsr-clip-canvas{display:block;width:auto;height:auto;max-width:100%;max-height:220px;margin:0 auto;min-height:32px}
-.dsr-clip-canvas.is-loading{background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent)}
+.dsr-clip-canvas{display:block;width:auto;height:auto;max-width:100%;max-height:var(--dsr-clip-image-max-height,220px);margin:0 auto}
+.dsr-clip-canvas.is-loading{min-height:32px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent)}
 .dsr-clip-failed{display:flex;align-items:center;justify-content:center;height:72px;color:var(--dsw-alias-label-secondary)}
 .dsr-clip-meta{width:100%;min-width:0;display:flex;flex-direction:row;gap:8px;align-items:center;justify-content:space-between}
 .dsr-clip-page{appearance:none;border:0;background:transparent;padding:0;font-size:10.5px;font-weight:600;color:var(--dsw-alias-label-primary);cursor:pointer;text-align:left}
@@ -1183,12 +1371,13 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-pdf-fallback .dsr-btn{height:29px;font-size:11px}
 .dsr-original-loading{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;color:var(--dsw-alias-label-secondary);font-size:11.5px;text-align:center;padding:30px}
 .dsr-native-frame{flex:1;min-height:0;width:100%;border:0;background:var(--dsw-alias-bg-layer-2)}
-.dsr-toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:1600;padding:8px 14px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);font-size:11.5px;box-shadow:0 8px 26px color-mix(in srgb,var(--dsw-alias-label-primary) 20%,transparent);animation:dsr-toast-in .16s ease both}
+.dsr-toast-stack{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:1600;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:calc(100vw - 32px);pointer-events:none}
+.dsr-toast{max-width:100%;padding:8px 14px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);font-size:11.5px;box-shadow:0 8px 26px color-mix(in srgb,var(--dsw-alias-label-primary) 20%,transparent);animation:dsr-toast-in .16s ease both}
 .dsr-crash{max-width:560px;margin:14vh auto 0;padding:26px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);text-align:center}
 .dsr-crash h2{font-size:16px;margin:0 0 8px}
 .dsr-crash p{font-size:12px;line-height:1.7;color:var(--dsw-alias-label-secondary);margin:0 0 16px;white-space:pre-wrap}
 .dsr-crash pre{text-align:left;max-height:180px;overflow:auto;font-size:10.5px;padding:10px;border-radius:7px;background:var(--dsw-alias-bg-layer-2);border:1px solid var(--dsw-alias-border-l1);white-space:pre-wrap;color:var(--dsw-alias-label-secondary)}
-@keyframes dsr-toast-in{from{opacity:0;transform:translate(-50%,4px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes dsr-toast-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .dsr-overlay-loading{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:color-mix(in srgb,var(--dsw-alias-bg-base) 78%,transparent);backdrop-filter:blur(3px);font-size:11.5px;color:var(--dsw-alias-label-secondary)}
 .dsr-overlay-loading strong{font-size:12.5px;color:var(--dsw-alias-label-primary);font-weight:540}
 .dsr-scrim{display:none}
@@ -1221,8 +1410,18 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
   .dsr-hero-grid{grid-template-columns:1fr}
   .dsr-modal-layer{padding:0;align-items:stretch}
   .dsr-modal{width:100%;height:100%;border-radius:0;border:0}
-  .dsr-modal-side{display:none}
-  .dsr-modal-body{flex-direction:column}
+  .dsr-fb-side-toggle{display:inline-flex}
+  .dsr-fb-body{flex-direction:column}
+  .dsr-fb-side{display:none;width:100%;max-height:200px;border-right:0;border-bottom:1px solid var(--dsw-alias-border-l1)}
+  .dsr-fb-body.is-side-open .dsr-fb-side{display:block}
+  .dsr-fb-toolbar{flex-wrap:wrap}
+  .dsr-fb-address{flex:1 1 200px}
+  .dsr-fb-search{flex:1 1 150px;width:auto}
+  .dsr-fb-fields{flex-wrap:wrap}
+  .dsr-fb-name-field{flex:1 1 100%}
+  .dsr-fb-type-field{flex:1 1 100%}
+  .dsr-fb-type-field select{flex:1;width:100%;min-width:0}
+  .dsr-fb-foot-actions{flex-wrap:wrap}
   .dsr-side{width:min(100vw,390px)}
   .dsr-toc{right:10px;top:55px}
   .dsr-side-head{padding-top:10px}
@@ -1238,6 +1437,63 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 }
 @media (prefers-reduced-motion:reduce){
   .dsr-root *,.dsr-root *::before,.dsr-root *::after{animation-duration:0.001ms!important;transition-duration:0.001ms!important;scroll-behavior:auto!important}
+}
+.dsr-act-layer{position:fixed;z-index:1300;display:flex;align-items:flex-start;box-sizing:border-box;font-family:var(--dsh-font-family-content,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif);font-size:12px;color:var(--dsw-alias-label-primary);pointer-events:auto}
+.dsr-act-layer *,.dsr-act-layer *::before,.dsr-act-layer *::after{box-sizing:border-box}
+.dsr-act-layer button{font:inherit;color:inherit}
+.dsr-act-layer :focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsr-act-menu{width:min(var(--dsr-act-menu-width,360px),calc(100vw - 24px));max-height:calc(100vh - 96px);overflow:auto;padding:6px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-overlay);box-shadow:0 16px 45px color-mix(in srgb,var(--dsw-alias-label-primary) 22%,transparent);animation:dsr-pop2 .13s ease both;scrollbar-width:thin}
+.dsr-act-menu:focus{outline:none}
+.dsr-act-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 8px 4px}
+.dsr-act-title{flex:1;min-width:0;color:var(--dsw-alias-label-primary);font-size:12px;font-weight:600;line-height:18px}
+.dsr-act-head-actions{display:flex;align-items:center;gap:4px;flex:none}
+.dsr-act-mark-all{appearance:none;display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 7px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--dsw-alias-label-secondary);font-size:10.5px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer}
+.dsr-act-mark-all:hover:not(:disabled){border-color:var(--dsw-alias-border-l1);background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent);color:var(--dsw-alias-label-primary)}
+.dsr-act-mark-all:active:not(:disabled){transform:translateY(1px)}
+.dsr-act-mark-all:disabled{opacity:.45;cursor:default}
+.dsr-act-mark-all svg{flex:none}
+.dsr-act-close{width:24px;height:24px;flex:none}
+.dsr-act-section{display:flex;flex-direction:column;gap:1px}
+.dsr-act-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 4px;color:var(--dsw-alias-label-secondary);font-size:9.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.dsr-act-count{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums}
+.dsr-act-rows{display:flex;flex-direction:column;gap:1px}
+.dsr-act-row{appearance:none;display:flex;align-items:center;gap:8px;width:100%;min-height:38px;padding:6px 8px;border:1px solid transparent;border-radius:7px;background:transparent;color:var(--dsw-alias-label-primary);text-align:left;cursor:pointer}
+.dsr-act-row:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent);border-color:var(--dsw-alias-border-l1)}
+.dsr-act-row:active{transform:translateY(1px)}
+.dsr-act-glyph{flex:none;width:8px;height:8px;border-radius:50%;background:var(--dsw-alias-label-tertiary)}
+.dsr-act-glyph.is-waiting{background:var(--dsw-alias-state-warn-primary)}
+.dsr-act-glyph.is-failed{background:var(--dsw-alias-state-error-primary)}
+.dsr-act-glyph.is-done{background:var(--dsw-alias-label-tertiary)}
+.dsr-act-glyph.is-working{width:10px;height:10px;border:1.5px solid var(--dsw-alias-border-l2);border-top-color:var(--dsw-alias-brand-primary);background:transparent;animation:dsr-act-spin .8s linear infinite}
+@keyframes dsr-act-spin{to{transform:rotate(360deg)}}
+.dsr-act-row-body{display:flex;flex:1;flex-direction:column;gap:1px;min-width:0}
+.dsr-act-row-title{font-size:11.5px;line-height:1.35;overflow-wrap:anywhere}
+.dsr-act-row-meta{color:var(--dsw-alias-label-secondary);font-size:10px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dsr-act-empty{padding:18px 14px 20px;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1.6;text-align:center}
+.dsr-act-preview{position:absolute;top:0;right:calc(100% + 10px);width:min(var(--dsr-act-preview-width,320px),calc(100vw - 24px));max-height:min(460px,calc(100vh - 32px));overflow:auto;padding:12px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-overlay);box-shadow:0 16px 45px color-mix(in srgb,var(--dsw-alias-label-primary) 22%,transparent);color:var(--dsw-alias-label-primary);animation:dsr-pop2 .13s ease both}
+.dsr-act-preview-head{display:flex;flex-direction:column;gap:3px}
+.dsr-act-preview-title{font-size:12px;font-weight:600;line-height:1.35;overflow-wrap:anywhere}
+.dsr-act-preview-status{display:flex;align-items:center;gap:5px;color:var(--dsw-alias-label-secondary);font-size:10px;line-height:1.3}
+.dsr-act-preview-path{color:var(--dsw-alias-label-secondary);font-size:10px;line-height:1.4;overflow-wrap:anywhere;word-break:break-all}
+.dsr-act-preview-divider{height:1px;margin:2px 0;background:var(--dsw-alias-border-l1)}
+.dsr-act-preview-label{color:var(--dsw-alias-label-secondary);font-size:9.5px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.dsr-act-preview-messages{display:flex;flex-direction:column;gap:8px;margin-top:6px}
+.dsr-act-preview-message{display:flex;flex-direction:column;gap:1px}
+.dsr-act-preview-role{color:var(--dsw-alias-label-secondary);font-size:9px;font-weight:600}
+.dsr-act-preview-text{color:var(--dsw-alias-label-primary);font-size:11px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap}
+.dsr-act-preview-note{margin-top:4px;color:var(--dsw-alias-label-secondary);font-size:10.5px;line-height:1.5}
+.dsr-act-notice{position:fixed;z-index:1310;display:flex;align-items:flex-start;gap:8px;box-sizing:border-box;padding:10px 8px 10px 12px;border:1px solid var(--dsw-alias-border-l2);border-radius:10px;background:var(--dsw-alias-bg-overlay);box-shadow:0 16px 45px color-mix(in srgb,var(--dsw-alias-label-primary) 22%,transparent);color:var(--dsw-alias-label-primary);font-family:var(--dsh-font-family-content,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif);font-size:12px;pointer-events:auto;overflow:hidden;animation:dsr-pop2 .13s ease both}
+.dsr-act-notice *,.dsr-act-notice *::before,.dsr-act-notice *::after{box-sizing:border-box}
+.dsr-act-notice-icon{flex:none;width:22px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;background:color-mix(in srgb,var(--dsw-alias-brand-primary) 14%,transparent);color:var(--dsw-alias-brand-primary)}
+.dsr-act-notice-body{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;gap:2px;padding:1px 0 0;overflow:auto}
+.dsr-act-notice-line{font-size:11.5px;line-height:1.5;overflow-wrap:anywhere}
+.dsr-act-notice-close{appearance:none;flex:none;width:22px;height:22px;padding:0;display:inline-flex;align-items:center;justify-content:center;border:1px solid transparent;border-radius:6px;background:transparent;color:var(--dsw-alias-label-secondary);font:inherit;cursor:pointer}
+.dsr-act-notice-close:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 6%,transparent);color:var(--dsw-alias-label-primary)}
+.dsr-act-notice-close:focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsr-act-notice.is-inline{position:static;z-index:auto;width:auto;max-height:180px;margin:2px 4px 6px;padding:8px 6px 8px 10px;border-radius:8px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-2) 70%,transparent);box-shadow:none;animation:none}
+@media (prefers-reduced-motion:reduce){
+  .dsr-act-glyph.is-working{animation:none}
+  .dsr-act-menu,.dsr-act-preview,.dsr-act-notice{animation:none}
 }
 `
 
@@ -1886,6 +2142,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
     }
 
     const CARD_MARGIN = 8
+    const CARD_DEFAULT_RIGHT_GAP = 22
     const CARD_MIN_WIDTH = 240
     const CARD_MIN_HEIGHT = 140
 
@@ -1905,7 +2162,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     function defaultCardRect(width, height) {
       const viewportWidth = typeof window === 'undefined' ? 1280 : window.innerWidth
-      return clampCardRect({ x: viewportWidth - width - 22, y: 62, width, height })
+      return clampCardRect({ x: viewportWidth - width - CARD_DEFAULT_RIGHT_GAP, y: 62, width, height })
     }
 
     /**
@@ -1914,8 +2171,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
      * markup and visual class. Cards without a stored geometry can place
      * themselves lazily once opened (useful for anchors measured after mount).
      */
-    function useFloatingCard(key, { open = true, initial, minWidth = CARD_MIN_WIDTH, minHeight = CARD_MIN_HEIGHT } = {}) {
-      const [rect, setRect] = useState(() => {
+    function useFloatingCard(key, { open = true, initial, minWidth = CARD_MIN_WIDTH, minHeight = CARD_MIN_HEIGHT, onUserChange } = {}) {
+      const [rect, setRectState] = useState(() => {
         const stored = readStore(`card.${key}`, null)
         const valid = stored !== null && typeof stored === 'object' &&
           ['x', 'y', 'width', 'height'].every(field => Number.isFinite(stored[field]))
@@ -1925,10 +2182,13 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       })
       const rectRef = useRef(rect)
       rectRef.current = rect
+      const draggingRef = useRef(false)
+      const onUserChangeRef = useRef(onUserChange)
+      onUserChangeRef.current = onUserChange
       useEffect(() => {
         if (!open || rectRef.current !== null) return
         const next = typeof initial === 'function' ? initial() : initial
-        if (next) setRect(clampCardRect(next, minWidth, minHeight))
+        if (next) setRectState(clampCardRect(next, minWidth, minHeight))
       }, [open])
       useEffect(() => {
         const onResize = () => {
@@ -1936,7 +2196,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           const next = clampCardRect(rectRef.current, minWidth, minHeight)
           const previous = rectRef.current
           if (next.x === previous.x && next.y === previous.y && next.width === previous.width && next.height === previous.height) return
-          setRect(next)
+          setRectState(next)
           writeStore(`card.${key}`, next)
         }
         window.addEventListener('resize', onResize)
@@ -1946,9 +2206,11 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         if (event.button !== 0 || rectRef.current === null) return
         if (mode === 'move' && event.target instanceof Element && event.target.closest('button,input,select,textarea,a,[data-no-drag]')) return
         event.preventDefault()
+        draggingRef.current = true
         const startX = event.clientX
         const startY = event.clientY
         const start = { ...rectRef.current }
+        let moved = false
         const move = current => {
           const next = { ...start }
           if (mode === 'move') {
@@ -1959,19 +2221,35 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             if (mode.includes('s')) next.height = start.height + current.clientY - startY
           }
           const clamped = clampCardRect(next, minWidth, minHeight)
+          if (clamped.x !== start.x || clamped.y !== start.y || clamped.width !== start.width || clamped.height !== start.height) moved = true
           rectRef.current = clamped
-          setRect(clamped)
+          setRectState(clamped)
         }
         const finish = () => {
           window.removeEventListener('pointermove', move)
           window.removeEventListener('pointerup', finish)
           window.removeEventListener('pointercancel', finish)
-          if (rectRef.current !== null) writeStore(`card.${key}`, rectRef.current)
+          draggingRef.current = false
+          if (rectRef.current !== null) {
+            writeStore(`card.${key}`, rectRef.current)
+            onUserChangeRef.current?.(rectRef.current, mode, moved)
+          }
         }
         window.addEventListener('pointermove', move)
         window.addEventListener('pointerup', finish)
         window.addEventListener('pointercancel', finish)
       }
+      const updateRect = useCallback(value => {
+        const current = rectRef.current
+        if (current === null) return false
+        const patch = typeof value === 'function' ? value(current) : value
+        const next = clampCardRect({ ...current, ...patch }, minWidth, minHeight)
+        if (next.x === current.x && next.y === current.y && next.width === current.width && next.height === current.height) return false
+        rectRef.current = next
+        setRectState(next)
+        writeStore(`card.${key}`, next)
+        return true
+      }, [key, minWidth, minHeight])
       return {
         rect,
         style: rect === null ? { visibility: 'hidden' } : {
@@ -1980,6 +2258,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         },
         moveProps: { onPointerDown: begin('move') },
         resizeProps: mode => ({ onPointerDown: begin(mode), 'data-no-drag': true }),
+        updateRect,
+        draggingRef,
       }
     }
 
@@ -2298,7 +2578,9 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const body = await response.json().catch(() => undefined)
       if (!response.ok || body === undefined || body.ok === false) {
         const message = body?.error?.message ?? `HTTP ${response.status}`
-        throw new Error(message)
+        const error = new Error(message)
+        if (typeof body?.error?.code === 'string') error.code = body.error.code
+        throw error
       }
       return body
     }
@@ -2785,6 +3067,29 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           return [h('path', { key: 'a', d: 'm6 14 6-6 6 6' })]
         case 'down':
           return [h('path', { key: 'a', d: 'm6 9 6 6 6-6' })]
+        case 'back':
+          return [h('path', { key: 'a', d: 'm14.5 6-6 6 6 6' })]
+        case 'forward':
+          return [h('path', { key: 'a', d: 'm9.5 6 6 6-6 6' })]
+        case 'grid':
+          return [
+            h('rect', { key: 'a', x: '4', y: '4', width: '6', height: '6', rx: '1.2' }),
+            h('rect', { key: 'b', x: '14', y: '4', width: '6', height: '6', rx: '1.2' }),
+            h('rect', { key: 'c', x: '4', y: '14', width: '6', height: '6', rx: '1.2' }),
+            h('rect', { key: 'd', x: '14', y: '14', width: '6', height: '6', rx: '1.2' }),
+          ]
+        case 'desktop':
+          return [
+            h('rect', { key: 'a', x: '3', y: '4', width: '18', height: '12', rx: '2' }),
+            h('path', { key: 'b', d: 'M8 20h8M12 16v4' }),
+          ]
+        case 'download':
+          return [h('path', { key: 'a', d: 'M12 4v11M8 11l4 4 4-4M4.5 20h15' })]
+        case 'document':
+          return [
+            h('path', { key: 'a', d: 'M6 3h8l4 4v14H6V3Z' }),
+            h('path', { key: 'b', d: 'M14 3v5h4M9 12h6M9 16h6' }),
+          ]
         case 'refresh':
           return [h('path', { key: 'a', d: 'M20 11a8 8 0 1 0-2.1 6.3M20 5v6h-6' })]
         case 'edit':
@@ -2825,6 +3130,11 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           return [
             h('path', { key: 'a', d: 'M4 17a8 8 0 1 1 16 0' }),
             h('path', { key: 'b', d: 'm12 17 4-5' }),
+          ]
+        case 'bell':
+          return [
+            h('path', { key: 'a', d: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9' }),
+            h('path', { key: 'b', d: 'M10 20a2.2 2.2 0 0 0 4 0' }),
           ]
         default:
           return [h('circle', { key: 'a', cx: '12', cy: '12', r: '8' })]
@@ -3259,181 +3569,779 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     // ── file browser ─────────────────────────────────────────────────────────
 
-    function FileBrowser({ t, defaultDir, homeDir, workspaces, recent, onClose, onOpenPath, openingPath, openError }) {
+    // The file-type list mirrors the Host's supported extensions. Folders are
+    // navigation, so they stay visible under every type filter.
+    const FILE_BROWSER_FILTERS = [
+      { id: 'documents', label: 'typeDocuments' },
+      { id: 'all', label: 'typeAll' },
+      { id: 'pdf', label: 'typePdf', extensions: ['pdf'] },
+      { id: 'word', label: 'typeWord', extensions: ['doc', 'docx'] },
+      { id: 'powerpoint', label: 'typePowerpoint', extensions: ['ppt', 'pptx'] },
+    ]
+    const FILE_BROWSER_PLACES = {
+      desktop: { label: 'placeDesktop', icon: 'desktop' },
+      downloads: { label: 'placeDownloads', icon: 'download' },
+      documents: { label: 'placeDocuments', icon: 'document' },
+    }
+
+    function fileBrowserEntryMatches(entry, filter) {
+      if (entry === null || entry === undefined) return false
+      if (entry.type === 'directory') return true
+      if (filter === 'all') return true
+      if (filter === 'documents') return entry.supported === true
+      const group = FILE_BROWSER_FILTERS.find(item => item.id === filter)
+      return group !== undefined && Array.isArray(group.extensions)
+        && group.extensions.includes(String(entry.extension ?? '').toLowerCase())
+    }
+
+    function filterFileBrowserEntries(entries, query, filter) {
+      const needle = String(query ?? '').trim().toLowerCase()
+      return (Array.isArray(entries) ? entries : []).filter(entry => {
+        if (!fileBrowserEntryMatches(entry, filter)) return false
+        return needle === '' || String(entry.name ?? '').toLowerCase().includes(needle)
+      })
+    }
+
+    /** Windows “Copy as path” wraps the whole path in quotes; accept it. */
+    function trimFileBrowserPath(value) {
+      let text = String(value ?? '').trim()
+      while (text.length >= 2) {
+        const first = text[0]
+        const last = text[text.length - 1]
+        if ((first === '"' && last === '"') || (first === "'" && last === "'")) text = text.slice(1, -1).trim()
+        else break
+      }
+      return text
+    }
+
+    function resolveFileBrowserPath(value, baseDir, homeDir) {
+      const typed = trimFileBrowserPath(value)
+      if (typed === '') return ''
+      if (typed === '~') return homeDir || typed
+      if (/^~[\\/]/.test(typed)) return homeDir ? joinPath(homeDir, typed.slice(2)) : typed
+      if (/^(?:[a-zA-Z]:[\\/]|[\\/]{2}|[\\/])/.test(typed)) return typed
+      return joinPath(baseDir, typed)
+    }
+
+    function fileBrowserInitialDirectories(lastDir, defaultDir, homeDir) {
+      const preferred = typeof defaultDir === 'string' && defaultDir !== '' && !/[\\/]\.dsh[\\/]/i.test(defaultDir)
+        ? defaultDir
+        : homeDir
+      const candidates = []
+      const seen = new Set()
+      const add = value => {
+        if (typeof value !== 'string' || value === '' || seen.has(value)) return
+        seen.add(value)
+        candidates.push(value)
+      }
+      add(lastDir)
+      add(preferred)
+      add(defaultDir)
+      add(homeDir)
+      if (candidates.length === 0) candidates.push('')
+      return { preferred, candidates }
+    }
+
+    function fileBrowserPushHistory(history, path) {
+      const entries = history.entries.slice(0, history.index + 1)
+      if (entries[entries.length - 1] !== path) entries.push(path)
+      return { entries, index: entries.length - 1 }
+    }
+
+    function fileBrowserHistoryTarget(history, delta) {
+      const index = history.index + delta
+      if (index < 0 || index >= history.entries.length) return null
+      return { index, path: history.entries[index] }
+    }
+
+    function fileBrowserEntryBadge(entry) {
+      if (entry.type === 'directory') {
+        return h('span', { className: 'dsr-file-icon is-folder', 'aria-hidden': true }, h(Icon, { name: 'folder', size: 14 }))
+      }
+      if (!entry.supported) {
+        return h('span', { className: 'dsr-file-icon', 'aria-hidden': true }, h(Icon, { name: 'file', size: 14 }))
+      }
+      return h(FileBadge, { extension: entry.extension })
+    }
+
+    function fileBrowserEntryType(entry, t) {
+      if (entry.type === 'directory') return t('folder')
+      if (!entry.supported) return t('unsupportedFile')
+      return entry.extension ? String(entry.extension).toUpperCase() : t('file')
+    }
+
+    function fileBrowserEntryMeta(entry, t) {
+      if (entry.type === 'directory') return t('folder')
+      if (!entry.supported) return t('unsupportedFile')
+      const type = entry.extension ? String(entry.extension).toUpperCase() : t('file')
+      return entry.size ? `${type} · ${formatBytes(entry.size)}` : type
+    }
+
+    function FileBrowser({ t, defaultDir, homeDir, workspaces, places, recent, onClose, onOpenPath, openingPath, openError }) {
       const [path, setPath] = useState('')
       const [listing, setListing] = useState(null)
       const [loading, setLoading] = useState(true)
       const [error, setError] = useState('')
-      const [manual, setManual] = useState('')
+      const [actionError, setActionError] = useState('')
+      const [address, setAddress] = useState('')
+      const [addressEditing, setAddressEditing] = useState(false)
+      const [query, setQuery] = useState('')
+      const [filter, setFilter] = useState('documents')
+      const [view, setView] = useState(() => readStore('fileView', 'grid') === 'list' ? 'list' : 'grid')
+      const [selected, setSelected] = useState('')
+      const [fileName, setFileName] = useState('')
+      const [sideOpen, setSideOpen] = useState(false)
+      const historyRef = useRef({ entries: [], index: -1 })
+      const [history, setHistory] = useState(historyRef.current)
       const dialogRef = useRef(null)
+      const fileNameRef = useRef(null)
+      const addressRef = useRef(null)
+      const crumbsRef = useRef(null)
+      const searchRef = useRef(null)
+      const editPathRef = useRef(null)
+      const refocusAddressRef = useRef(false)
       const mountedRef = useRef(true)
       const requestRef = useRef(0)
+      const openPathRef = useRef(onOpenPath)
+      openPathRef.current = onOpenPath
 
-      useModalFocus(true, onClose, dialogRef)
+      useModalFocus(true, onClose, dialogRef, fileNameRef)
 
       useEffect(() => {
         mountedRef.current = true
         return () => { mountedRef.current = false }
       }, [])
 
-      const load = useCallback(async nextPath => {
+      useEffect(() => {
+        if (addressEditing) {
+          const input = addressRef.current
+          if (input === null) return
+          input.focus()
+          input.select()
+          return
+        }
+        if (!refocusAddressRef.current) return
+        refocusAddressRef.current = false
+        try { editPathRef.current?.focus({ preventScroll: true }) } catch { /* the control moved */ }
+      }, [addressEditing])
+
+      useEffect(() => {
+        if (addressEditing) return
+        const crumbs = crumbsRef.current
+        if (crumbs !== null) crumbs.scrollLeft = crumbs.scrollWidth
+      }, [addressEditing, listing])
+
+      useEffect(() => {
+        if (loading || openingPath !== null) return
+        const dialog = dialogRef.current
+        if (dialog === null) return
+        const active = document.activeElement
+        if (active !== null && dialog.contains(active)) return
+        // A reload can remove the focused entry; return focus inside the
+        // dialog so Escape and Tab keep working instead of falling to <body>.
+        const target = dialog.querySelector('.dsr-fb-tile:not(:disabled), .dsr-fb-row:not(:disabled)')
+          ?? fileNameRef.current
+        try { target?.focus?.({ preventScroll: true }) } catch { /* focus target may be gone */ }
+      }, [loading, listing, openingPath])
+
+      const writeHistory = useCallback(next => {
+        historyRef.current = next
+        setHistory(next)
+      }, [])
+
+      const load = useCallback(async (nextPath, options = {}) => {
         const request = requestRef.current + 1
         requestRef.current = request
         setLoading(true)
         setError('')
+        setActionError('')
         try {
           const result = await apiGet(`/list?path=${encodeURIComponent(nextPath ?? '')}`)
           if (!mountedRef.current || request !== requestRef.current) return false
           setListing(result)
           setPath(result.path)
-          setManual(result.path)
+          setAddress(result.path)
+          setAddressEditing(false)
+          setQuery('')
+          setSelected('')
+          setFileName('')
           writeStore('lastDir', result.path)
+          if (options.history !== 'none') {
+            const previous = historyRef.current
+            if (options.history === 'reset') {
+              writeHistory({ entries: [result.path], index: 0 })
+            } else {
+              writeHistory(fileBrowserPushHistory(previous, result.path))
+            }
+          }
           return true
         } catch (loadError) {
-          if (mountedRef.current && request === requestRef.current) setError(loadError instanceof Error ? loadError.message : String(loadError))
+          if (!mountedRef.current || request !== requestRef.current) return false
+          const code = loadError !== null && typeof loadError === 'object' ? loadError.code : ''
+          // A typed file path is probed by trying to list it first. That
+          // distinguishes a real folder (even one whose name contains a dot)
+          // from a file without guessing from the extension alone.
+          if (options.openOnFile === true && (code === 'not-directory' || (code === 'not-found' && extensionOf(nextPath) !== ''))) {
+            setLoading(false)
+            openPathRef.current?.(nextPath)
+            return false
+          }
+          if (options.silent === true) return false
+          setError(loadError instanceof Error ? loadError.message : String(loadError))
           return false
         } finally {
           if (mountedRef.current && request === requestRef.current) setLoading(false)
         }
-      }, [])
+      }, [writeHistory])
 
+      // The initial directory is chosen once. Defaults arriving with a later
+      // bootstrap response must not replace a folder the user already chose.
       useEffect(() => {
         let cancelled = false
         const last = readStore('lastDir', '')
-        const preferred = defaultDir !== '' && !/[\\/]\.dsh[\\/]/i.test(defaultDir) ? defaultDir : homeDir
-        const initial = last || preferred || defaultDir || homeDir || ''
+        const { candidates } = fileBrowserInitialDirectories(last, defaultDir, homeDir)
         void (async () => {
-          const ok = await load(initial)
-          if (!cancelled && !ok && initial !== (defaultDir || homeDir || '')) {
-            await load(defaultDir || homeDir || '')
+          for (const [index, candidate] of candidates.entries()) {
+            // Only fall through when the attempt actually failed. If the user
+            // already navigated elsewhere, requestRef moved on and must win.
+            const attempt = requestRef.current + 1
+            const ok = await load(candidate, {
+              history: 'reset',
+              silent: index < candidates.length - 1,
+            })
+            if (cancelled || ok) return
+            if (requestRef.current !== attempt) return
           }
         })()
         return () => { cancelled = true }
-      }, [load, defaultDir, homeDir])
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+      }, [load])
 
-      const openRow = entry => {
-        if (entry.type === 'directory') void load(entry.path)
-        else if (entry.supported) onOpenPath(entry.path)
+      const entries = listing !== null && Array.isArray(listing.entries) ? listing.entries : []
+      const visibleEntries = filterFileBrowserEntries(entries, query, filter)
+      const parent = listing !== null && typeof listing.parent === 'string' ? listing.parent : null
+      const crumbs = listing !== null && Array.isArray(listing.crumbs) ? listing.crumbs : []
+      const currentPath = path || (listing !== null && typeof listing.path === 'string' ? listing.path : '')
+      const baseDir = currentPath || defaultDir || homeDir || ''
+      const safePlaces = Array.isArray(places) ? places : []
+      const safeWorkspaces = Array.isArray(workspaces) ? workspaces : []
+      const safeRecent = Array.isArray(recent) ? recent : []
+      const truncated = listing !== null && listing.truncated === true
+
+      const openFolder = nextPath => {
+        if (loading || openingPath !== null) return
+        setSideOpen(false)
+        void load(typeof nextPath === 'string' ? nextPath : '')
       }
 
-      const submitManual = () => {
-        const value = manual.trim()
-        if (value === '') return
-        const extension = extensionOf(value)
-        if (extension !== '' && !/^[\\/]$/.test(value)) {
-          onOpenPath(value)
+      const chooseEntry = entry => {
+        if (entry === null || entry === undefined) return
+        if (loading || openingPath !== null) return
+        if (entry.type === 'directory') {
+          openFolder(entry.path)
           return
         }
-        void load(value)
+        if (!entry.supported) {
+          setActionError(t('unsupportedFile'))
+          return
+        }
+        setActionError('')
+        setSelected(entry.path)
+        setFileName(entry.name)
       }
 
-      const parent = listing?.parent
-      const crumbs = listing?.crumbs ?? []
+      const openEntry = entry => {
+        if (entry === null || entry === undefined) return
+        if (loading || openingPath !== null) return
+        if (entry.type === 'directory') {
+          openFolder(entry.path)
+          return
+        }
+        if (!entry.supported) {
+          setActionError(t('unsupportedFile'))
+          return
+        }
+        openPathRef.current?.(entry.path)
+      }
+
+      const entryKeyDown = (event, entry) => {
+        if (event.key === 'Enter') {
+          event.preventDefault()
+          openEntry(entry)
+        }
+      }
+
+      const submitInput = value => {
+        const typed = trimFileBrowserPath(value)
+        if (typed === '') return
+        if (loading || openingPath !== null) return
+        setActionError('')
+        const match = entries.find(entry => entry.path === typed)
+          ?? entries.find(entry => String(entry.name ?? '').toLowerCase() === typed.toLowerCase())
+        if (match !== undefined) {
+          if (match.type === 'directory') {
+            openFolder(match.path)
+          } else if (match.supported) {
+            openPathRef.current?.(match.path)
+          } else {
+            setActionError(t('unsupportedFile'))
+          }
+          return
+        }
+        const resolved = resolveFileBrowserPath(typed, baseDir, homeDir)
+        if (resolved !== '') void load(resolved, { openOnFile: true })
+      }
+
+      const stepHistory = delta => {
+        if (loading) return
+        const state = historyRef.current
+        const target = fileBrowserHistoryTarget(state, delta)
+        if (target === null) return
+        void (async () => {
+          const ok = await load(target.path, { history: 'none' })
+          if (!ok) return
+          const latest = historyRef.current
+          if (latest.index === state.index && latest.entries[target.index] === target.path) {
+            writeHistory({ entries: latest.entries, index: target.index })
+          }
+        })()
+      }
+
+      const startAddressEdit = () => {
+        setAddress(currentPath)
+        setAddressEditing(true)
+      }
+
+      const stopAddressEdit = () => {
+        refocusAddressRef.current = true
+        setAddress(currentPath)
+        setAddressEditing(false)
+      }
+
+      const onDialogKeyDown = event => {
+        if (event.defaultPrevented) return
+        if ((event.ctrlKey || event.metaKey) && !event.altKey && (event.key === 'l' || event.key === 'L')) {
+          event.preventDefault()
+          startAddressEdit()
+        }
+      }
+
+      const clearSelection = () => {
+        if (selected !== '') {
+          const chosen = entries.find(entry => entry.path === selected)
+          if (chosen !== undefined && fileName === chosen.name) setFileName('')
+        }
+        setSelected('')
+        setActionError('')
+      }
+
+      const changeQuery = event => {
+        setQuery(event.target.value)
+        clearSelection()
+      }
+
+      const selectFilter = next => {
+        setFilter(next)
+        clearSelection()
+      }
+
+      const changeFilter = event => {
+        selectFilter(event.target.value)
+      }
+
+      const changeView = next => {
+        setView(next)
+        writeStore('fileView', next)
+      }
+
+      const entryTitle = entry => {
+        if (entry.type === 'directory') return `${entry.path}\n${t('sortHint')}`
+        if (entry.type === 'file' && !entry.supported) return `${entry.path}\n${t('unsupportedFile')}`
+        return entry.path
+      }
+
+      const banners = []
+      if (openError !== '') banners.push({ key: 'open', text: openError })
+      if (error !== '' && listing !== null) banners.push({ key: 'load', text: error })
+      if (actionError !== '') banners.push({ key: 'action', text: actionError })
+
+      const hasQuery = query.trim() !== ''
+      const emptyText = entries.length === 0
+        ? t('emptyFolder')
+        : !hasQuery && filter === 'documents'
+          ? t('noFiles')
+          : t('noMatches')
+      const showAllShortcut = filter === 'documents' && entries.length > 0 && visibleEntries.length === 0
+        && !loading && openingPath === null
+      let emptyBlock = null
+      if (listing === null) {
+        emptyBlock = loading
+          ? h('div', { className: 'dsr-fb-empty' }, h(Spinner, null), h('span', null, t('loading')))
+          : h('div', { className: 'dsr-fb-empty' },
+            h(Icon, { name: 'alert', size: 22 }),
+            h('span', null, error || t('loadFailed')),
+            h('button', {
+              type: 'button',
+              className: 'dsr-btn',
+              onClick: () => void load(path || defaultDir || homeDir || ''),
+            }, h(Icon, { name: 'refresh', size: 12 }), t('refresh'))
+          )
+      } else if (visibleEntries.length === 0) {
+        emptyBlock = h('div', { className: 'dsr-fb-empty' },
+          h(Icon, { name: hasQuery || filter !== 'documents' ? 'search' : 'folder', size: 22 }),
+          h('span', null, emptyText),
+          showAllShortcut
+            ? h('button', { type: 'button', className: 'dsr-btn', onClick: () => selectFilter('all') }, t('showAllFiles'))
+            : null
+        )
+      }
+
+      let content
+      if (emptyBlock !== null) {
+        content = emptyBlock
+      } else if (view === 'grid') {
+        content = h('div', { className: 'dsr-fb-grid' },
+          visibleEntries.map(entry => {
+            const isOpening = openingPath === entry.path
+            const disabled = entry.type !== 'directory' && !entry.supported
+            const icon = entry.type === 'directory'
+              ? h('span', { className: 'dsr-fb-tile-icon is-folder', 'aria-hidden': true }, h(Icon, { name: 'folder', size: 34 }))
+              : entry.supported
+                ? h('span', { className: 'dsr-fb-tile-icon', 'aria-hidden': true }, h(FileBadge, { extension: entry.extension }))
+                : h('span', { className: 'dsr-fb-tile-icon is-unsupported', 'aria-hidden': true }, h(Icon, { name: 'file', size: 30 }))
+            return h('button', {
+              type: 'button',
+              key: entry.path,
+              className: cls('dsr-fb-tile', selected === entry.path && 'is-selected', isOpening && 'is-busy'),
+              onClick: () => chooseEntry(entry),
+              onDoubleClick: entry.type === 'file' && entry.supported ? () => openEntry(entry) : undefined,
+              onKeyDown: event => entryKeyDown(event, entry),
+              disabled,
+              'aria-disabled': loading || openingPath !== null ? true : undefined,
+              'aria-pressed': entry.type === 'file' ? selected === entry.path : undefined,
+              title: entryTitle(entry),
+            }, icon,
+            h('span', { className: 'dsr-fb-tile-name' }, entry.name),
+            h('span', { className: 'dsr-fb-tile-meta' }, fileBrowserEntryMeta(entry, t)))
+          })
+        )
+      } else {
+        content = h('div', { className: 'dsr-fb-list' },
+          h('div', { className: 'dsr-fb-list-head', 'aria-hidden': true },
+            h('span', null, t('nameColumn')),
+            h('span', null, t('typeColumn')),
+            h('span', null, t('sizeColumn'))
+          ),
+          visibleEntries.map(entry => {
+            const isOpening = openingPath === entry.path
+            const disabled = entry.type !== 'directory' && !entry.supported
+            return h('button', {
+              type: 'button',
+              key: entry.path,
+              className: cls('dsr-fb-row', selected === entry.path && 'is-selected', isOpening && 'is-busy'),
+              onClick: () => chooseEntry(entry),
+              onDoubleClick: entry.type === 'file' && entry.supported ? () => openEntry(entry) : undefined,
+              onKeyDown: event => entryKeyDown(event, entry),
+              disabled,
+              'aria-disabled': loading || openingPath !== null ? true : undefined,
+              'aria-pressed': entry.type === 'file' ? selected === entry.path : undefined,
+              title: entryTitle(entry),
+            },
+              h('span', { className: 'dsr-fb-row-name' },
+                fileBrowserEntryBadge(entry),
+                h('span', { className: 'dsr-fb-row-text' }, entry.name)
+              ),
+              h('span', { className: 'dsr-fb-row-type' }, fileBrowserEntryType(entry, t)),
+              h('span', { className: 'dsr-fb-row-size' }, entry.type === 'file' && entry.size ? formatBytes(entry.size) : '')
+            )
+          })
+        )
+      }
 
       return h('div', { className: 'dsr-modal-layer', onMouseDown: event => { if (event.target === event.currentTarget) onClose() } },
         h('div', {
           ref: dialogRef,
-          className: 'dsr-modal',
+          className: 'dsr-modal dsr-file-dialog',
           role: 'dialog',
           'aria-modal': 'true',
           'aria-labelledby': 'dsr-open-title',
+          onKeyDown: onDialogKeyDown,
         },
           h('div', { className: 'dsr-modal-head' },
-            h('div', null,
-              h('h2', { id: 'dsr-open-title' }, t('dialogTitle')),
-              h('p', null, t('dialogHint'))
+            h('div', { className: 'dsr-fb-heading' },
+              h('span', { className: 'dsr-fb-heading-icon', 'aria-hidden': true }, h(Icon, { name: 'folder', size: 17 })),
+              h('div', null,
+                h('h2', { id: 'dsr-open-title' }, t('dialogTitle')),
+                h('p', null, t('dialogHint'))
+              )
             ),
             h('button', { type: 'button', className: 'dsr-icon-btn', onClick: onClose, title: t('close'), 'aria-label': t('close') }, h(Icon, { name: 'close', size: 16 }))
           ),
-          openError !== '' ? h('div', { className: 'dsr-inline-error' }, h(Icon, { name: 'alert', size: 13 }), h('span', null, openError)) : null,
-          h('div', { className: 'dsr-pathbar' },
-            h('button', { type: 'button', className: 'dsr-icon-btn', title: t('up'), 'aria-label': t('up'), disabled: parent === null || parent === undefined, onClick: () => parent && load(parent) }, h(Icon, { name: 'up', size: 15 })),
-            h('input', {
-              className: 'dsr-path-input',
-              value: manual,
-              onChange: event => setManual(event.target.value),
-              onKeyDown: event => { if (event.key === 'Enter') submitManual() },
-              placeholder: t('pathPlaceholder'),
-              'aria-label': t('pathPlaceholder'),
-              spellCheck: false,
-            }),
-            h('button', { type: 'button', className: 'dsr-btn', onClick: submitManual }, t('openPath')),
-            h('button', { type: 'button', className: 'dsr-icon-btn', title: t('refresh'), 'aria-label': t('refresh'), onClick: () => load(path) }, h(Icon, { name: 'refresh', size: 15 }))
+          h('div', { className: 'dsr-fb-toolbar' },
+            h('button', {
+              type: 'button',
+              className: cls('dsr-icon-btn dsr-fb-side-toggle', sideOpen && 'is-active'),
+              title: t('quickNav'),
+              'aria-label': t('quickNav'),
+              'aria-expanded': sideOpen,
+              'aria-controls': 'dsr-fb-places',
+              onClick: () => setSideOpen(value => !value),
+            }, h(Icon, { name: 'panel', size: 15 })),
+            h('div', { className: 'dsr-fb-nav' },
+              h('button', {
+                type: 'button',
+                className: 'dsr-icon-btn',
+                title: t('back'),
+                'aria-label': t('back'),
+                disabled: loading || history.index <= 0,
+                onClick: () => stepHistory(-1),
+              }, h(Icon, { name: 'back', size: 15 })),
+              h('button', {
+                type: 'button',
+                className: 'dsr-icon-btn',
+                title: t('forward'),
+                'aria-label': t('forward'),
+                disabled: loading || history.index < 0 || history.index >= history.entries.length - 1,
+                onClick: () => stepHistory(1),
+              }, h(Icon, { name: 'forward', size: 15 })),
+              h('button', {
+                type: 'button',
+                className: 'dsr-icon-btn',
+                title: t('up'),
+                'aria-label': t('up'),
+                disabled: loading || parent === null,
+                onClick: () => { if (parent !== null) openFolder(parent) },
+              }, h(Icon, { name: 'up', size: 15 }))
+            ),
+            h('div', { className: 'dsr-fb-address' },
+              addressEditing
+                ? h(React.Fragment, null,
+                  h('input', {
+                    ref: addressRef,
+                    className: 'dsr-fb-address-input',
+                    value: address,
+                    onChange: event => setAddress(event.target.value),
+                    onKeyDown: event => {
+                      if (event.key === 'Enter') {
+                        event.preventDefault()
+                        submitInput(address)
+                      } else if (event.key === 'Escape') {
+                        event.preventDefault()
+                        event.stopPropagation()
+                        stopAddressEdit()
+                      }
+                    },
+                    placeholder: t('pathPlaceholder'),
+                    'aria-label': t('pathPlaceholder'),
+                    spellCheck: false,
+                  }),
+                  h('button', { type: 'button', className: 'dsr-btn dsr-fb-go', onClick: () => submitInput(address) }, t('openPath'))
+                )
+                : h(React.Fragment, null,
+                  h('div', { ref: crumbsRef, className: 'dsr-fb-crumbs' },
+                    crumbs.length === 0
+                      ? h('span', { className: 'dsr-fb-crumbs-empty' }, currentPath)
+                      : crumbs.map((crumb, index) => h(React.Fragment, { key: crumb.path },
+                        index > 0 ? h(Icon, { name: 'chevron', size: 10 }) : null,
+                        h('button', {
+                          type: 'button',
+                          className: cls('dsr-fb-crumb', index === crumbs.length - 1 && 'is-current'),
+                          title: crumb.path,
+                          onClick: () => openFolder(crumb.path),
+                        }, crumb.name)
+                      ))
+                  ),
+                  h('button', {
+                    ref: editPathRef,
+                    type: 'button',
+                    className: 'dsr-fb-address-edit',
+                    title: `${t('editPath')} (Ctrl/⌘+L)`,
+                    'aria-label': t('editPath'),
+                    onClick: startAddressEdit,
+                  }, h(Icon, { name: 'edit', size: 12 }))
+                )
+            ),
+            h('div', { className: 'dsr-fb-search', role: 'search' },
+              h(Icon, { name: 'search', size: 13 }),
+              h('input', {
+                ref: searchRef,
+                value: query,
+                onChange: changeQuery,
+                placeholder: t('searchFolderPlaceholder'),
+                'aria-label': t('searchFolderPlaceholder'),
+                spellCheck: false,
+                onKeyDown: event => {
+                  if (event.key === 'Escape' && query !== '') {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    setQuery('')
+                    clearSelection()
+                  }
+                },
+              }),
+              query !== ''
+                ? h('button', {
+                  type: 'button',
+                  className: 'dsr-fb-search-clear',
+                  title: t('clearSearch'),
+                  'aria-label': t('clearSearch'),
+                  onClick: () => { setQuery(''); clearSelection(); searchRef.current?.focus() },
+                }, h(Icon, { name: 'close', size: 10 }))
+                : null
+            ),
+            h('div', { className: 'dsr-fb-view dsr-seg', role: 'group', 'aria-label': t('viewMode') },
+              h('button', {
+                type: 'button',
+                className: cls('dsr-seg-btn', view === 'grid' && 'on'),
+                title: t('viewGrid'),
+                'aria-label': t('viewGrid'),
+                'aria-pressed': view === 'grid',
+                onClick: () => changeView('grid'),
+              }, h(Icon, { name: 'grid', size: 14 })),
+              h('button', {
+                type: 'button',
+                className: cls('dsr-seg-btn', view === 'list' && 'on'),
+                title: t('viewList'),
+                'aria-label': t('viewList'),
+                'aria-pressed': view === 'list',
+                onClick: () => changeView('list'),
+              }, h(Icon, { name: 'list', size: 14 }))
+            ),
+            h('button', {
+              type: 'button',
+              className: 'dsr-icon-btn',
+              title: t('refresh'),
+              'aria-label': t('refresh'),
+              disabled: loading || currentPath === '',
+              onClick: () => { if (currentPath !== '') void load(currentPath) },
+            }, h(Icon, { name: 'refresh', size: 15 }))
           ),
-          h('div', { className: 'dsr-modal-body' },
-            h('aside', { className: 'dsr-modal-side' },
-              h('p', { className: 'dsr-side-label' }, t('quickNav')),
-              h('div', { className: 'dsr-quick' },
-                workspaces.length === 0
-                  ? h('button', { type: 'button', onClick: () => load(defaultDir) }, h(Icon, { name: 'folder', size: 14 }), t('workspace'))
-                  : workspaces.slice(0, 5).map(workspace => h('button', {
+          h('div', { className: cls('dsr-fb-body', sideOpen && 'is-side-open') },
+            h('aside', { id: 'dsr-fb-places', className: 'dsr-fb-side' },
+              h('div', { className: 'dsr-fb-side-section' },
+                h('p', { className: 'dsr-side-label' }, t('quickNav')),
+                h('div', { className: 'dsr-fb-side-list' },
+                  h('button', {
                     type: 'button',
-                    key: workspace.path,
-                    title: workspace.path,
-                    onClick: () => load(workspace.path),
-                  }, h(Icon, { name: 'folder', size: 14 }), workspace.title)),
-                h('button', { type: 'button', onClick: () => load(homeDir) }, h(Icon, { name: 'home', size: 14 }), t('home'))
+                    className: cls('dsr-fb-side-item', homeDir !== '' && path === homeDir && 'is-active'),
+                    title: homeDir,
+                    onClick: () => openFolder(homeDir),
+                  }, h(Icon, { name: 'home', size: 14 }), h('span', { className: 'dsr-fb-side-text' }, t('home'))),
+                  safePlaces.map(place => {
+                    const meta = FILE_BROWSER_PLACES[place?.id]
+                    if (meta === undefined || typeof place.path !== 'string') return null
+                    return h('button', {
+                      type: 'button',
+                      key: `place:${place.id}`,
+                      className: cls('dsr-fb-side-item', path === place.path && 'is-active'),
+                      title: place.path,
+                      onClick: () => openFolder(place.path),
+                    }, h(Icon, { name: meta.icon, size: 14 }), h('span', { className: 'dsr-fb-side-text' }, t(meta.label)))
+                  })
+                )
               ),
-              h('p', { className: 'dsr-side-label' }, t('recent')),
-              h('div', { className: 'dsr-recent-mini' },
-                recent.length === 0
-                  ? h('div', { className: 'dsr-recent-empty' }, t('noRecent'))
-                  : recent.map(entry => h('button', {
-                    type: 'button',
-                    key: entry.path,
-                    title: entry.path,
-                    onClick: () => onOpenPath(entry.path),
-                  }, entry.name))
+              h('div', { className: 'dsr-fb-side-section' },
+                h('p', { className: 'dsr-side-label' }, t('workspace')),
+                h('div', { className: 'dsr-fb-side-list' },
+                  safeWorkspaces.length === 0
+                    ? h('button', {
+                      type: 'button',
+                      className: 'dsr-fb-side-item',
+                      onClick: () => openFolder(defaultDir),
+                    }, h(Icon, { name: 'folder', size: 14 }), h('span', { className: 'dsr-fb-side-text' }, t('workspace')))
+                    : safeWorkspaces.slice(0, 5).map(workspace => h('button', {
+                      type: 'button',
+                      key: workspace.path,
+                      className: cls('dsr-fb-side-item', path === workspace.path && 'is-active'),
+                      title: workspace.path,
+                      onClick: () => openFolder(workspace.path),
+                    }, h(Icon, { name: 'folder', size: 14 }), h('span', { className: 'dsr-fb-side-text' }, workspace.title || pathName(workspace.path))))
+                )
+              ),
+              h('div', { className: 'dsr-fb-side-section' },
+                h('p', { className: 'dsr-side-label' }, t('recent')),
+                h('div', { className: 'dsr-fb-side-list' },
+                  safeRecent.length === 0
+                    ? h('div', { className: 'dsr-fb-side-empty' }, t('noRecent'))
+                    : safeRecent.map(entry => h('button', {
+                      type: 'button',
+                      key: entry.path,
+                      className: 'dsr-fb-side-item',
+                      title: entry.path,
+                      onClick: () => openPathRef.current?.(entry.path),
+                    }, h(FileBadge, { extension: entry.extension }), h('span', { className: 'dsr-fb-side-text' }, entry.name)))
+                )
               )
             ),
-            h('div', { className: 'dsr-modal-list' },
-              h('div', { className: 'dsr-crumbs' },
-                crumbs.map((crumb, index) => h(React.Fragment, { key: crumb.path },
-                  index > 0 ? h('span', { className: 'dsr-crumb-sep' }, '/') : null,
-                  h('button', { type: 'button', className: 'dsr-crumb', onClick: () => load(crumb.path) }, crumb.name)
-                ))
-              ),
-              error !== '' ? h('div', { className: 'dsr-inline-error' }, h(Icon, { name: 'alert', size: 13 }), h('span', null, error)) : null,
-              loading
-                ? h('div', { className: 'dsr-file-list' }, h('div', { className: 'dsr-file-empty' }, h(Spinner, null), h('div', { style: { marginTop: 8 } }, t('loading'))))
-                : h('div', { className: 'dsr-file-list', role: 'list' },
-                  (listing?.entries ?? []).length === 0
-                    ? h('div', { className: 'dsr-file-empty' }, t('noFiles'))
-                    : (listing?.entries ?? []).map(entry => {
-                      const isOpening = openingPath === entry.path
-                      return h('button', {
-                        type: 'button',
-                        key: entry.path,
-                        className: cls('dsr-file-row', isOpening && 'is-busy'),
-                        onClick: () => openRow(entry),
-                        disabled: entry.type !== 'directory' && (!entry.supported || openingPath !== null),
-                        role: 'listitem',
-                        title: entry.path,
-                      },
-                        entry.type === 'directory'
-                          ? h('span', { className: 'dsr-file-icon', 'aria-hidden': true }, h(Icon, { name: 'folder', size: 14 }))
-                          : h(FileBadge, { extension: entry.extension }),
-                        h('span', { className: 'dsr-file-main' },
-                          h('span', { className: 'dsr-file-name' }, entry.name),
-                          h('span', { className: 'dsr-file-sub' },
-                            entry.type === 'directory'
-                              ? t('folder')
-                              : entry.supported
-                                ? `${entry.extension.toUpperCase()}${entry.size ? ` · ${formatBytes(entry.size)}` : ''}`
-                                : `${entry.extension ? entry.extension.toUpperCase() : t('file')} · ${t('unsupportedFile')}`
-                          )
-                        ),
-                        h('span', { className: 'dsr-file-right' },
-                          isOpening ? h(Spinner, null) : entry.type === 'directory' ? h(Icon, { name: 'chevron', size: 13 }) : null
-                        )
-                      )
-                    })
+            h('div', { className: 'dsr-fb-main' },
+              banners.length > 0 || truncated
+                ? h('div', { className: 'dsr-fb-banners' },
+                  banners.map(banner => h('div', { key: banner.key, className: 'dsr-fb-banner', role: 'alert' },
+                    h(Icon, { name: 'alert', size: 12 }),
+                    h('span', null, banner.text)
+                  )),
+                  truncated
+                    ? h('div', { className: 'dsr-fb-banner is-note' },
+                      h(Icon, { name: 'info', size: 12 }),
+                      h('span', null, t('truncatedList'))
+                    )
+                    : null
                 )
+                : null,
+              h('div', {
+                className: cls('dsr-fb-results', (loading || openingPath !== null) && 'is-loading'),
+                'aria-busy': loading || openingPath !== null,
+              },
+                content,
+                loading && listing !== null
+                  ? h('div', { className: 'dsr-fb-loading' }, h(Spinner, null), h('span', null, t('loading')))
+                  : null
+              )
             )
           ),
-          h('div', { className: 'dsr-modal-foot' },
-            h('div', { className: 'dsr-supported', style: { flex: 1 } }, t('supported')),
-            openingPath !== null ? h('span', { style: { fontSize: 10.5, color: 'var(--dsw-alias-label-secondary)', display: 'inline-flex', alignItems: 'center', gap: 6 } }, h(Spinner, null), t('loadingDoc')) : null
+          h('div', { className: 'dsr-fb-foot' },
+            h('div', { className: 'dsr-fb-fields' },
+              h('label', { className: 'dsr-fb-field dsr-fb-name-field' },
+                h('span', null, t('fileName')),
+                h('input', {
+                  ref: fileNameRef,
+                  value: fileName,
+                  onChange: event => { setFileName(event.target.value); setActionError('') },
+                  onKeyDown: event => {
+                    if (event.key === 'Enter') {
+                      event.preventDefault()
+                      submitInput(fileName)
+                    }
+                  },
+                  placeholder: t('fileNamePlaceholder'),
+                  'aria-label': t('fileName'),
+                  spellCheck: false,
+                })
+              ),
+              h('label', { className: 'dsr-fb-field dsr-fb-type-field' },
+                h('span', null, t('fileType')),
+                h('select', {
+                  value: filter,
+                  onChange: changeFilter,
+                  'aria-label': t('fileType'),
+                }, FILE_BROWSER_FILTERS.map(group => h('option', { key: group.id, value: group.id }, t(group.label))))
+              )
+            ),
+            h('div', { className: 'dsr-fb-foot-actions' },
+              h('span', { className: 'dsr-fb-supported' }, t('supported')),
+              openingPath !== null
+                ? h('span', { className: 'dsr-fb-opening' }, h(Spinner, null), t('loadingDoc'))
+                : null,
+              h('span', { className: 'dsr-fb-foot-spacer' }),
+              h('button', { type: 'button', className: 'dsr-btn', onClick: onClose }, t('cancel')),
+              h('button', {
+                type: 'button',
+                className: 'dsr-btn dsr-btn-primary',
+                title: t('openDoc'),
+                disabled: fileName.trim() === '' || openingPath !== null || loading,
+                onClick: () => submitInput(fileName),
+              }, t('open'))
+            )
           )
         )
       )
@@ -4185,7 +5093,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
               message.pending && message.status ? h('div', { className: 'dsr-msg-status' }, message.status) : null,
               message.pending && message.text === '' ? h('span', { className: 'dsr-typing', 'aria-label': t('loading') }, h('i'), h('i'), h('i')) : null,
               message.ahead ? h('div', { className: 'dsr-ahead' },
-                h('div', { className: 'dsr-ahead-head' }, h(Icon, { name: 'book', size: 13 }), t('aheadTitle')),
+                h('div', { className: 'dsr-ahead-head' }, h(Icon, { name: 'book', size: 13 }), t('aheadTitle'), message.ahead.pageLabel ? ' · ' + message.ahead.pageLabel : ''),
                 h('p', null, t('aheadDesc')),
                 h('button', { type: 'button', className: 'dsr-btn', onClick: () => onAhead?.(message.ahead.blockId) }, t('jumpTo'))
               ) : null,
@@ -4828,7 +5736,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     // ── top bar / hero ───────────────────────────────────────────────────────
 
-    function TopBar({ doc, t, chatOpen, setChatOpen, onOpen, onToc, onBack, progress, activePage, pages, onSearch, onClips, clipsOpen, clipsCount, onDiagnostics }) {
+    function TopBar({ doc, t, chatOpen, setChatOpen, onOpen, onToc, onBack, progress, activePage, pages, onSearch, onClips, clipsOpen, clipsCount, onDiagnostics, activityButton }) {
       const searchable = doc !== null && ((doc.blocks?.length ?? 0) > 0 || (doc.toc?.length ?? 0) > 0)
       const tocAvailable = (doc?.toc?.length ?? 0) > 0
       const tocPending = doc !== null && doc.canPreview && !tocAvailable && doc.extraction === 'pending'
@@ -4897,6 +5805,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
               onClick: () => setChatOpen(value => !value),
             }, h(Icon, { name: 'chat', size: 15 }))
             : null,
+          activityButton,
           h('button', { type: 'button', className: 'dsr-icon-btn', onClick: onDiagnostics, title: t('diagnostics'), 'aria-label': t('diagnostics') },
             h(Icon, { name: 'info', size: 15 })
           ),
@@ -4913,42 +5822,304 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       )
     }
 
-    function ClipThumb({ docId, clip, t }) {
+    const CLIP_PANEL_FRAME_WIDTH = 34
+    const CLIP_PANEL_MIN_WIDTH = 210
+    const CLIP_PANEL_MAX_WIDTH = 360
+    const CLIP_PANEL_EMPTY_WIDTH = 300
+    const CLIP_PANEL_MIN_HEIGHT = 80
+    const CLIP_SINGLE_IMAGE_MAX_HEIGHT = 320
+    const CLIP_MULTI_IMAGE_MAX_HEIGHT = 220
+    const CLIP_MIN_IMAGE_HEIGHT = 32
+    const CLIP_IMAGE_TARGET_WIDTH = 1280
+    const CLIP_IMAGE_CANVAS_MAX_WIDTH = 1600
+    const CLIP_PAGE_MIN_RENDER_WIDTH = 1200
+    const CLIP_PAGE_MAX_RENDER_WIDTH = 3000
+
+    function clipAspect(value) {
+      const aspect = Number(value)
+      return Number.isFinite(aspect) && aspect > 0 ? Math.min(20, Math.max(0.05, aspect)) : 4 / 3
+    }
+
+    /**
+     * Size the excerpt card to its content. Only the newest two excerpts
+     * determine the visible frame; older ones stay in the scroll area.
+     */
+    function clipPanelFit(aspects, viewportWidth = 1280, maxImageHeight) {
+      const visible = Array.isArray(aspects) ? aspects.slice(0, 2) : []
+      const heightCeiling = visible.length <= 1
+        ? CLIP_SINGLE_IMAGE_MAX_HEIGHT
+        : CLIP_MULTI_IMAGE_MAX_HEIGHT
+      const heightCap = Number.isFinite(maxImageHeight) && maxImageHeight > 0
+        ? Math.min(heightCeiling, Math.max(1, maxImageHeight))
+        : heightCeiling
+      const viewportMax = Math.max(CLIP_PANEL_MIN_WIDTH, viewportWidth - CARD_MARGIN * 2)
+      if (visible.length === 0) {
+        return { width: Math.min(CLIP_PANEL_EMPTY_WIDTH, viewportMax), maxImageHeight: heightCap }
+      }
+      const maxImageWidth = CLIP_PANEL_MAX_WIDTH - CLIP_PANEL_FRAME_WIDTH
+      // Use the narrowest visible image's ideal width. With a shared frame,
+      // both images can then fill the same column width (instead of making
+      // the narrower one look lost inside a wide blank row).
+      const imageWidth = Math.min(...visible.map(aspect => Math.min(maxImageWidth, heightCap * clipAspect(aspect))))
+      const maxWidth = Math.min(CLIP_PANEL_MAX_WIDTH, viewportMax)
+      return {
+        width: Math.min(maxWidth, Math.max(CLIP_PANEL_MIN_WIDTH, Math.round(imageWidth + CLIP_PANEL_FRAME_WIDTH))),
+        maxImageHeight: heightCap,
+      }
+    }
+
+    function clipPageRenderWidth(cropWidth) {
+      const fraction = Math.min(1, Math.max(0.02, Number(cropWidth) || 1))
+      return Math.min(
+        CLIP_PAGE_MAX_RENDER_WIDTH,
+        Math.max(CLIP_PAGE_MIN_RENDER_WIDTH, Math.ceil(CLIP_IMAGE_TARGET_WIDTH / fraction))
+      )
+    }
+
+    /**
+     * Measure the card's content-hugging geometry against the real CSS layout.
+     * The inline width/overflow overrides are restored before returning; the
+     * caller commits the returned geometry through its floating-card state.
+     */
+    function clipPanelFrame(root, aspects, clipCount, viewportWidth = 1280, viewportHeight = 800) {
+      const list = root?.querySelector?.('.dsr-clip-list')
+      const header = root?.querySelector?.('.dsr-clip-head')
+      if (!root || !list || !header) return null
+      const previousWidth = root.style.width
+      const previousMaxImageHeight = root.style.getPropertyValue('--dsr-clip-image-max-height')
+      const previousOverflow = list.style.overflowY
+      list.style.overflowY = clipCount > 2 ? 'scroll' : 'hidden'
+      const listStyle = getComputedStyle(list)
+      const listPaddingBottom = parseFloat(listStyle.paddingBottom) || 0
+      const rootStyle = getComputedStyle(root)
+      const borderHeight = (parseFloat(rootStyle.borderTopWidth) || 0) + (parseFloat(rootStyle.borderBottomWidth) || 0)
+      const measure = heightCap => {
+        const fitted = clipPanelFit(aspects, viewportWidth, heightCap)
+        root.style.width = `${fitted.width}px`
+        root.style.setProperty('--dsr-clip-image-max-height', `${fitted.maxImageHeight}px`)
+        const scrollbarWidth = clipCount > 2 ? Math.max(0, list.offsetWidth - list.clientWidth) : 0
+        const width = Math.min(
+          fitted.width + scrollbarWidth,
+          Math.max(CLIP_PANEL_MIN_WIDTH, viewportWidth - CARD_MARGIN * 2)
+        )
+        root.style.width = `${width}px`
+        const listRect = list.getBoundingClientRect()
+        let contentHeight
+        if (clipCount > 2) {
+          const third = list.querySelectorAll('.dsr-clip-row')[2]
+          contentHeight = third
+            ? third.getBoundingClientRect().top - listRect.top + list.scrollTop
+            : list.scrollHeight
+        } else {
+          const visibleRows = list.querySelectorAll('.dsr-clip-row')
+          const last = visibleRows[visibleRows.length - 1] ?? list.firstElementChild
+          if (last) {
+            const lastMargin = parseFloat(getComputedStyle(last).marginBottom) || 0
+            contentHeight = last.getBoundingClientRect().bottom - listRect.top + list.scrollTop + lastMargin + listPaddingBottom
+          } else {
+            contentHeight = list.scrollHeight
+          }
+        }
+        const measuredHeight = header.getBoundingClientRect().height + contentHeight + borderHeight
+        // With extra rows, floor keeps the third row's border below the clip
+        // edge; without them, ceil avoids a spurious sub-pixel scrollbar.
+        const height = clipCount > 2 ? Math.floor(measuredHeight) : Math.ceil(measuredHeight)
+        return { width, height, maxImageHeight: fitted.maxImageHeight }
+      }
+      let frame = measure(clipPanelFit(aspects, viewportWidth).maxImageHeight)
+      const availableHeight = Math.max(1, viewportHeight - CARD_MARGIN * 2)
+      if (clipCount > 0 && frame.height > availableHeight) {
+        // Short windows must still show all current images (up to two) in
+        // full. Search for the largest image-height cap that fits the
+        // viewport; the store remains untouched until the caller commits.
+        let low = Math.min(CLIP_MIN_IMAGE_HEIGHT, frame.maxImageHeight)
+        let high = frame.maxImageHeight
+        let best = measure(low)
+        if (best.height <= availableHeight) {
+          for (let attempt = 0; attempt < 12 && low < high; attempt++) {
+            const middle = Math.ceil((low + high) / 2)
+            const trial = measure(middle)
+            if (trial.height <= availableHeight) {
+              best = trial
+              low = middle
+            } else {
+              high = middle - 1
+            }
+          }
+          frame = best
+        }
+        // If even a minimally readable image cap cannot fit, keep the normal
+        // size and let the clamped card's inner list scroll instead of
+        // collapsing thumbnails to an unreadable one-pixel strip.
+      }
+      list.style.overflowY = previousOverflow
+      root.style.width = previousWidth
+      if (previousMaxImageHeight) root.style.setProperty('--dsr-clip-image-max-height', previousMaxImageHeight)
+      else root.style.removeProperty('--dsr-clip-image-max-height')
+      return frame
+    }
+
+    function ClipThumb({ docId, clip, t, onAspect, onSettled }) {
       const canvasRef = useRef(null)
       const [failed, setFailed] = useState(false)
       const [loaded, setLoaded] = useState(false)
+      const [shouldLoad, setShouldLoad] = useState(() => typeof IntersectionObserver === 'undefined')
       useEffect(() => {
+        if (shouldLoad) return undefined
+        const canvas = canvasRef.current
+        if (!canvas || typeof IntersectionObserver === 'undefined') {
+          setShouldLoad(true)
+          return undefined
+        }
+        const observer = new IntersectionObserver(entries => {
+          if (!entries.some(entry => entry.isIntersecting)) return
+          observer.disconnect()
+          setShouldLoad(true)
+        }, { root: canvas.closest('.dsr-clip-list'), rootMargin: '140px 0px' })
+        observer.observe(canvas)
+        return () => observer.disconnect()
+      }, [shouldLoad])
+      useEffect(() => {
+        if (!shouldLoad) return undefined
         setFailed(false)
         setLoaded(false)
         const image = new Image()
         let cancelled = false
+        const settle = () => { if (!cancelled) onSettled?.() }
         image.onload = () => {
           if (cancelled) return
           const canvas = canvasRef.current
           const context = canvas?.getContext?.('2d')
-          if (!canvas || !context || image.naturalWidth === 0 || image.naturalHeight === 0) { setFailed(true); return }
+          if (!canvas || !context || image.naturalWidth === 0 || image.naturalHeight === 0) {
+            setFailed(true)
+            settle()
+            return
+          }
           const crop = clip.crop
           const sourceWidth = Math.max(1, crop.width * image.naturalWidth)
           const sourceHeight = Math.max(1, crop.height * image.naturalHeight)
-          const width = 480
+          const width = Math.max(1, Math.min(CLIP_IMAGE_CANVAS_MAX_WIDTH, Math.round(sourceWidth)))
           const height = Math.max(1, Math.round(width * sourceHeight / sourceWidth))
           canvas.width = width
           canvas.height = height
+          context.imageSmoothingEnabled = true
+          context.imageSmoothingQuality = 'high'
           context.drawImage(image, crop.x * image.naturalWidth, crop.y * image.naturalHeight, sourceWidth, sourceHeight, 0, 0, width, height)
+          onAspect?.(width / height)
           setLoaded(true)
+          settle()
         }
-        image.onerror = () => { if (!cancelled) setFailed(true) }
-        image.src = `${APP_BASE}/page?id=${encodeURIComponent(docId)}&n=${clip.pdfPage}&w=900`
+        image.onerror = () => {
+          if (cancelled) return
+          setFailed(true)
+          settle()
+        }
+        image.src = `${APP_BASE}/page?id=${encodeURIComponent(docId)}&n=${clip.pdfPage}&w=${clipPageRenderWidth(clip.crop?.width)}`
         return () => { cancelled = true; image.onload = null; image.onerror = null }
-      }, [docId, clip])
+      }, [docId, clip, shouldLoad])
       if (failed) return h('span', { className: 'dsr-clip-crop dsr-clip-failed' }, h(Icon, { name: 'alert', size: 12 }))
       return h('span', { className: 'dsr-clip-crop' },
         h('canvas', { ref: canvasRef, className: cls('dsr-clip-canvas', !loaded && 'is-loading'), 'aria-hidden': true }))
     }
 
     function ClipPanel({ doc, t, clips, onClose, onJump, onRemove, onClear }) {
-      const card = useFloatingCard('clips', { initial: () => defaultCardRect(340, 420), minWidth: 280, minHeight: 180 })
-      return h('div', { className: 'dsr-clip-card', style: card.style, role: 'region', 'aria-label': t('clipsTitle') },
+      const anchorRightRef = useRef(null)
+      const anchorNeedsSaveRef = useRef(false)
+      if (anchorRightRef.current === null) {
+        const savedAnchor = readStore('card.clips.anchorRight', null)
+        if (typeof savedAnchor === 'boolean') {
+          anchorRightRef.current = savedAnchor
+        } else {
+          const stored = readStore('card.clips', null)
+          anchorRightRef.current = stored === null || !Number.isFinite(stored.x) || !Number.isFinite(stored.width) ||
+            stored.x + stored.width >= window.innerWidth - 40
+          anchorNeedsSaveRef.current = true
+        }
+      }
+      useEffect(() => {
+        if (!anchorNeedsSaveRef.current) return
+        writeStore('card.clips.anchorRight', anchorRightRef.current)
+        anchorNeedsSaveRef.current = false
+      }, [])
+      const initialWidth = clipPanelFit(clips.slice(0, 2).map(clip => clip.aspect), typeof window === 'undefined' ? 1280 : window.innerWidth).width
+      const card = useFloatingCard('clips', {
+        initial: () => defaultCardRect(initialWidth, clips.length > 0 ? 420 : 160),
+        minWidth: CLIP_PANEL_MIN_WIDTH,
+        minHeight: CLIP_PANEL_MIN_HEIGHT,
+        onUserChange: (nextRect, mode, moved) => {
+          if (mode === 'move' && moved) {
+            const anchoredRight = nextRect.x + nextRect.width >= window.innerWidth - 40
+            anchorRightRef.current = anchoredRight
+            writeStore('card.clips.anchorRight', anchoredRight)
+          }
+          // Only replay a fit that was actually deferred during the pointer
+          // gesture. A plain click/move must not discard a manual resize.
+          if (mode !== 'move') {
+            fitPendingRef.current = false
+            return
+          }
+          if (fitPendingRef.current) {
+            fitPendingRef.current = false
+            setViewportVersion(value => value + 1)
+          }
+        },
+      })
+      const rootRef = useRef(null)
+      const [aspects, setAspects] = useState({})
+      const [mediaVersion, setMediaVersion] = useState(0)
+      const [viewportVersion, setViewportVersion] = useState(0)
+      const [imageHeight, setImageHeight] = useState(null)
+      const visibleClipIdsRef = useRef([])
+      const fitPendingRef = useRef(false)
+      useEffect(() => {
+        const onResize = () => setViewportVersion(value => value + 1)
+        window.addEventListener('resize', onResize)
+        return () => window.removeEventListener('resize', onResize)
+      }, [])
+      const visibleAspects = clips.slice(0, 2).map(clip => aspects[clip.id] ?? clip.aspect)
+      visibleClipIdsRef.current = clips.slice(0, 2).map(clip => clip.id)
+      const visibleAspectKey = visibleAspects.map(clipAspect).join('|')
+      const fallbackFit = clipPanelFit(visibleAspects, typeof window === 'undefined' ? 1280 : window.innerWidth)
+
+      useLayoutEffect(() => {
+        const root = rootRef.current
+        const list = root?.querySelector('.dsr-clip-list')
+        const header = root?.querySelector('.dsr-clip-head')
+        const rect = card.rect
+        if (!root || !list || !header || rect === null) return
+        if (card.draggingRef.current) {
+          fitPendingRef.current = true
+          return
+        }
+        const frame = clipPanelFrame(
+          root,
+          clips.slice(0, 2).map(clip => aspects[clip.id] ?? clip.aspect),
+          clips.length,
+          window.innerWidth,
+          window.innerHeight
+        )
+        if (frame === null) return
+        setImageHeight(previous => previous === frame.maxImageHeight ? previous : frame.maxImageHeight)
+        // The default card stays 22px from the right edge. Once the user
+        // moves it elsewhere, keep that chosen left edge across resizes.
+        const next = {
+          x: anchorRightRef.current ? window.innerWidth - frame.width - CARD_DEFAULT_RIGHT_GAP : rect.x,
+          y: rect.y,
+          width: frame.width,
+          height: frame.height,
+        }
+        if (next.x !== rect.x || next.y !== rect.y || next.width !== rect.width || next.height !== rect.height) {
+          card.updateRect(next)
+        }
+      }, [clips, visibleAspectKey, mediaVersion, viewportVersion, card.rect === null, card.updateRect])
+
+      return h('div', {
+        ref: rootRef,
+        className: 'dsr-clip-card',
+        style: { ...card.style, '--dsr-clip-image-max-height': `${imageHeight ?? fallbackFit.maxImageHeight}px` },
+        role: 'region',
+        'aria-label': t('clipsTitle'),
+      },
         h('div', { className: 'dsr-clip-head', ...card.moveProps },
           h(Icon, { name: 'crop', size: 13 }),
           h('strong', null, t('clipsTitle')),
@@ -4962,7 +6133,17 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             ? h('div', { className: 'dsr-clip-empty' }, t('clipsEmpty'))
             : clips.map(clip => h('div', { key: clip.id, className: 'dsr-clip-row' },
               h('button', { type: 'button', className: 'dsr-clip-thumb', title: t('clipsJump'), 'aria-label': t('clipsJump'), onClick: () => onJump(clip) },
-                h(ClipThumb, { docId: doc.id, clip, t })),
+                h(ClipThumb, {
+                  docId: doc.id, clip, t,
+                  onAspect: aspect => setAspects(previous => {
+                    const current = previous[clip.id] ?? clip.aspect
+                    if (Number.isFinite(current) && Math.abs(current - aspect) < 0.001) return previous
+                    return { ...previous, [clip.id]: aspect }
+                  }),
+                  onSettled: () => {
+                    if (visibleClipIdsRef.current.includes(clip.id)) setMediaVersion(value => value + 1)
+                  },
+                })),
               h('div', { className: 'dsr-clip-meta' },
                 h('button', { type: 'button', className: 'dsr-clip-page', title: t('clipsJump'), onClick: () => onJump(clip) }, tr(t, 'pdfPageLabel', { n: clip.pdfPage })),
                 h('button', { type: 'button', className: 'dsr-mini-btn', title: t('clipsRemove'), 'aria-label': t('clipsRemove'), onClick: () => onRemove(clip.id) }, h(Icon, { name: 'trash', size: 10 }), t('clipsRemove'))
@@ -6738,12 +7919,945 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       return { chapters: starts.length, nodes }
     }
 
+    const ACTIVITY_MENU_ID = 'dsr-activity-menu'
+    const ACTIVITY_PREVIEW_ID = 'dsr-activity-preview'
+    const ACTIVITY_MENU_WIDTH = 360
+    const ACTIVITY_PREVIEW_WIDTH = 320
+    const ACTIVITY_NOTICE_WIDTH = 300
+    const ACTIVITY_NOTICE_DURATION = 5000
+    const ACTIVITY_NOTICE_MIN_HEIGHT = 64
+    const ACTIVITY_NOTICE_MAX_HEIGHT = 260
+
+    /** Build the reader's Conversation activity groups from the shared Session APIs. */
+    function selectStudyActivity(sessions, statuses, archived, recent) {
+      const waiting = []
+      const working = []
+      const unread = []
+      const ids = Array.isArray(sessions?.ids) ? sessions.ids : []
+      const byId = sessions?.byId !== null && typeof sessions?.byId === 'object' ? sessions.byId : {}
+      const statusAt = id => (statuses !== null && typeof statuses?.get === 'function' ? statuses.get(id) : undefined)
+      const isArchived = id => archived !== null && typeof archived?.has === 'function' && archived.has(id)
+      const inRecent = id => recent !== null && typeof recent?.has === 'function' && recent.has(id)
+      for (const id of ids) {
+        const summary = byId[id]
+        if (summary === null || summary === undefined) continue
+        if (isArchived(id) || summary.blank === true || summary.origin === 'subagent') continue
+        const status = statusAt(id)
+        if (status === null || status === undefined) continue
+        const pending = status.pendingInteraction !== null
+          && typeof status.pendingInteraction === 'object'
+          && typeof status.pendingInteraction.kind === 'string'
+          ? status.pendingInteraction.kind
+          : ''
+        const row = {
+          id,
+          title: typeof summary.displayTitle === 'string' && summary.displayTitle !== '' ? summary.displayTitle : id,
+          cwd: typeof summary.cwd === 'string' ? summary.cwd : '',
+          updatedAt: Number.isFinite(summary.updatedAt) ? summary.updatedAt : 0,
+          running: status.running === true,
+          pending,
+          failed: status.completionFailed === true,
+          unread: status.completionUnread === true || inRecent(id),
+        }
+        if (pending !== '') waiting.push(row)
+        else if (row.running) working.push(row)
+        else if (row.unread) unread.push(row)
+      }
+      const byRecency = (left, right) => right.updatedAt - left.updatedAt
+        || left.title.localeCompare(right.title, undefined, { numeric: true, sensitivity: 'base' })
+      waiting.sort(byRecency)
+      working.sort(byRecency)
+      unread.sort(byRecency)
+      return { waiting, working, unread }
+    }
+
+    /** The status line and glyph tone for one Conversation activity row. */
+    function studyActivityStatus(row) {
+      if (row?.pending === 'approval') return { key: 'activityStatusApproval', tone: 'waiting' }
+      if (row?.pending === 'plan-review') return { key: 'activityStatusPlanReview', tone: 'waiting' }
+      if (row?.pending === 'question') return { key: 'activityStatusQuestion', tone: 'waiting' }
+      if (row?.pending !== undefined && row?.pending !== null && row?.pending !== '') {
+        return { key: 'activityStatusWaiting', tone: 'waiting' }
+      }
+      if (row?.running === true) return { key: 'activityStatusWorking', tone: 'working' }
+      if (row?.failed === true) return { key: 'activityStatusFailed', tone: 'failed' }
+      return { key: 'activityStatusEnded', tone: 'done' }
+    }
+
+    /** Session ids whose work stopped during one status-table update. */
+    function completedConversationIds(previous, next) {
+      const ids = []
+      if (previous === null || previous === undefined || typeof previous.forEach !== 'function') return ids
+      if (next === null || next === undefined || typeof next.get !== 'function') return ids
+      previous.forEach((before, id) => {
+        const after = next.get(id)
+        if (before?.running === true && after !== undefined && after.running === false) ids.push(id)
+      })
+      return ids
+    }
+
+    /** Turn one status-table update into at most two concise completion toasts. */
+    function activityCompletionToasts(t, completed) {
+      if (!Array.isArray(completed) || completed.length === 0) return []
+      const ended = completed.filter(item => item.failed !== true)
+      const failed = completed.filter(item => item.failed === true)
+      const messages = []
+      const titles = items => items.map(item => item.title).join(t('activityToastListSeparator'))
+      if (ended.length === 1) messages.push(tr(t, 'activityToastEnded', { title: ended[0].title }))
+      else if (ended.length > 1) messages.push(tr(t, 'activityToastEndedMany', { n: ended.length, titles: titles(ended) }))
+      if (failed.length === 1) messages.push(tr(t, 'activityToastFailed', { title: failed[0].title }))
+      else if (failed.length > 1) messages.push(tr(t, 'activityToastFailedMany', { n: failed.length, titles: titles(failed) }))
+      return messages
+    }
+
+    /** Anchor a completion notice just below the bell, keeping it inside the viewport. */
+    function activityNoticePlacement(anchor, viewport, width = ACTIVITY_NOTICE_WIDTH) {
+      if (anchor === null || anchor === undefined) return null
+      const viewportWidth = Number.isFinite(viewport?.width) ? viewport.width : 1024
+      const viewportHeight = Number.isFinite(viewport?.height) ? viewport.height : 768
+      const margin = 12
+      const noticeWidth = Math.max(120, Math.min(width, viewportWidth - margin * 2))
+      const right = Math.min(
+        Math.max(margin, viewportWidth - anchor.right),
+        Math.max(margin, viewportWidth - margin - noticeWidth),
+      )
+      const preferredTop = anchor.bottom + 8
+      const top = Math.min(
+        Math.max(margin, preferredTop),
+        Math.max(margin, viewportHeight - margin - ACTIVITY_NOTICE_MIN_HEIGHT),
+      )
+      const maxHeight = Math.min(
+        ACTIVITY_NOTICE_MAX_HEIGHT,
+        Math.max(ACTIVITY_NOTICE_MIN_HEIGHT, viewportHeight - margin - top),
+      )
+      return { top, right, width: noticeWidth, maxHeight }
+    }
+
+    /**
+     * Create a short completion chime using Web Audio. A missing, suspended or
+     * unavailable audio context must never interrupt the completion notice.
+     */
+    function createActivityChime(win) {
+      let context = null
+      const start = audio => {
+        const now = audio.currentTime
+        const gain = audio.createGain()
+        gain.gain.setValueAtTime(0.0001, now)
+        gain.gain.exponentialRampToValueAtTime(0.06, now + 0.02)
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34)
+        gain.connect(audio.destination)
+        const oscillator = audio.createOscillator()
+        oscillator.type = 'sine'
+        oscillator.frequency.setValueAtTime(740, now)
+        oscillator.frequency.exponentialRampToValueAtTime(988, now + 0.2)
+        oscillator.connect(gain)
+        oscillator.start(now)
+        oscillator.stop(now + 0.36)
+      }
+      const ensure = () => {
+        if (context === null) {
+          const AudioCtor = win?.AudioContext ?? win?.webkitAudioContext
+          if (typeof AudioCtor !== 'function') return null
+          context = new AudioCtor()
+        }
+        return context
+      }
+      const play = () => {
+        try {
+          const audio = ensure()
+          if (audio === null) return false
+          if (audio.state === 'suspended' && typeof audio.resume === 'function') {
+            const resumed = audio.resume()
+            if (resumed !== null && typeof resumed?.then === 'function') {
+              resumed.then(
+                () => {
+                  if (context !== audio) return
+                  try { start(audio) } catch { /* audio is best-effort */ }
+                },
+                () => {},
+              )
+              return true
+            }
+          }
+          start(audio)
+          return true
+        } catch (error) {
+          return false
+        }
+      }
+      play.warm = () => {
+        try {
+          const audio = ensure()
+          if (audio === null) return false
+          if (audio.state === 'suspended' && typeof audio.resume === 'function') {
+            const resumed = audio.resume()
+            if (resumed !== null && typeof resumed?.catch === 'function') resumed.catch(() => {})
+          }
+          return true
+        } catch (error) {
+          return false
+        }
+      }
+      play.dispose = () => {
+        const audio = context
+        context = null
+        if (audio === null) return
+        try {
+          const closed = audio.close?.()
+          if (closed !== null && typeof closed?.catch === 'function') closed.catch(() => {})
+        } catch (error) {
+          /* the audio context is already closed */
+        }
+      }
+      return play
+    }
+
+    /** Split settled mark-read requests into successfully marked and failed ids. */
+    function activityMarkSummary(ids, results) {
+      const marked = []
+      const failed = []
+      if (!Array.isArray(ids)) return { marked, failed }
+      ids.forEach((id, index) => {
+        const result = Array.isArray(results) ? results[index] : undefined
+        if (result?.status === 'fulfilled') marked.push(id)
+        else failed.push(id)
+      })
+      return { marked, failed }
+    }
+
+    /** Text parts of one message-like content value; non-text blocks are intentionally absent. */
+    function activityBlockText(content) {
+      if (typeof content === 'string') return content
+      if (!Array.isArray(content)) return ''
+      const parts = []
+      for (const block of content) {
+        if (block !== null && typeof block === 'object' && block.type === 'text' && typeof block.text === 'string') {
+          parts.push(block.text)
+        }
+      }
+      return parts.join(' ')
+    }
+
+    /** Collapse whitespace and cap one message preview. */
+    function activityClipText(text, limit = 200) {
+      const normalized = String(text ?? '').replace(/\s+/g, ' ').trim()
+      if (normalized.length <= limit) return normalized
+      return `${normalized.slice(0, Math.max(1, limit - 1)).trimEnd()}…`
+    }
+
+    /** Keep only human/assistant text for a preview, in order, capped to the newest entries. */
+    function activityPreviewMessages(records, limit = 3) {
+      if (!Array.isArray(records)) return []
+      const messages = []
+      for (const record of records) {
+        if (record === null || typeof record !== 'object') continue
+        const event = record.type === 'event' ? record.event : undefined
+        if (event === null || event === undefined || typeof event !== 'object') continue
+        if (event.type === 'user/message') {
+          if (event.data?.source?.kind !== 'user') continue
+          const text = activityClipText(activityBlockText(event.data?.content))
+          if (text !== '') messages.push({ role: 'user', text })
+        } else if (event.type === 'assistant/message') {
+          const text = activityClipText(activityBlockText(event.data?.message?.content))
+          if (text !== '') messages.push({ role: 'assistant', text })
+        }
+      }
+      return messages.slice(-Math.max(1, limit))
+    }
+
+    /** Read recent durable messages through the existing passive Session Remote. */
+    function loadActivityPreview(remote, sessionId, signal) {
+      try {
+        return Promise.resolve(remote.session.events({
+          address: { kind: 'session', sessionId },
+          maxMessages: 20,
+        }, signal)).then(result => {
+          if (result === null || result === undefined || result.ok !== true) {
+            throw new Error('conversation preview unavailable')
+          }
+          return activityPreviewMessages(result.value?.records ?? [], 3)
+        })
+      } catch (error) {
+        return Promise.reject(error)
+      }
+    }
+
+    /** Availability bridge so the Study Reader stays loadable without Session status services. */
+    function createActivityBridge() {
+      let sources = null
+      const listeners = new Set()
+      return {
+        getSnapshot: () => sources,
+        subscribe: listener => {
+          listeners.add(listener)
+          return () => { listeners.delete(listener) }
+        },
+        set: next => {
+          if (sources === next) return
+          sources = next
+          for (const listener of [...listeners]) listener()
+        },
+      }
+    }
+
+    function ActivityPreview({ t, row, status, side, top, state, previewId, onMouseEnter, onMouseLeave, onFocus }) {
+      const loading = state.id !== previewId || state.status === 'idle' || state.status === 'loading'
+      const messages = state.id === previewId ? state.messages : []
+      const style = { top: `${top}px` }
+      if (side === 'right') {
+        style.left = 'calc(100% + 10px)'
+        style.right = 'auto'
+      }
+      const content = loading
+        ? h('div', { className: 'dsr-act-preview-note', role: 'status' }, t('activityPreviewLoading'))
+        : state.status === 'error'
+          ? h('div', { className: 'dsr-act-preview-note', role: 'status' }, t('activityPreviewError'))
+          : messages.length === 0
+            ? h('div', { className: 'dsr-act-preview-note', role: 'status' }, t('activityPreviewEmpty'))
+            : h('div', { className: 'dsr-act-preview-messages', 'aria-live': 'polite' },
+              messages.map((message, index) => h('div', { key: String(index), className: 'dsr-act-preview-message' },
+                h('span', { className: 'dsr-act-preview-role' },
+                  message.role === 'user' ? t('activityPreviewUser') : t('activityPreviewAssistant')
+                ),
+                h('span', { className: 'dsr-act-preview-text' }, message.text)
+              ))
+            )
+      return h('div', {
+        id: ACTIVITY_PREVIEW_ID,
+        className: 'dsr-act-preview',
+        role: 'group',
+        'aria-label': t('activityPreviewTitle'),
+        tabIndex: 0,
+        style,
+        onMouseEnter,
+        onMouseLeave,
+        onFocus,
+      },
+        h('div', { className: 'dsr-act-preview-head' },
+          h('div', { className: 'dsr-act-preview-title' }, row.title),
+          h('div', { className: 'dsr-act-preview-status' },
+            h('span', { className: `dsr-act-glyph is-${status.tone}`, 'aria-hidden': true }),
+            t(status.key)
+          )
+        ),
+        row.cwd !== '' ? h('div', { className: 'dsr-act-preview-path' }, row.cwd) : null,
+        h('div', { className: 'dsr-act-preview-divider' }),
+        h('div', { className: 'dsr-act-preview-label' }, t('activityPreviewTitle')),
+        content
+      )
+    }
+
+    function ConversationActivity({ bridge, t, onToast }) {
+      const sources = useSyncExternalStore(bridge.subscribe, bridge.getSnapshot)
+      if (sources === null) return null
+      return h(ConversationActivityInner, { sources, t, onToast })
+    }
+
+    function ConversationActivityInner({ sources, t, onToast }) {
+      const sessions = useSyncExternalStore(sources.subscribeSessions, sources.getSessions)
+      const statuses = useSyncExternalStore(sources.subscribeStatuses, sources.getStatuses)
+      const workspaces = useSyncExternalStore(sources.subscribeWorkspaces, sources.getWorkspaces)
+      const [open, setOpen] = useState(false)
+      const [recent, setRecent] = useState(() => new Set())
+      const [anchor, setAnchor] = useState(null)
+      const [viewport, setViewport] = useState(() => ({
+        width: typeof window === 'undefined' ? 1024 : window.innerWidth,
+        height: typeof window === 'undefined' ? 768 : window.innerHeight,
+      }))
+      const [previewId, setPreviewId] = useState('')
+      const [previewState, setPreviewState] = useState({ id: '', status: 'idle', messages: [] })
+      const [previewTop, setPreviewTop] = useState(0)
+      const [markingRead, setMarkingRead] = useState(false)
+      const [completionNotices, setCompletionNotices] = useState([])
+      const [playChime] = useState(() => createActivityChime(typeof window === 'undefined' ? undefined : window))
+      const buttonRef = useRef(null)
+      const layerRef = useRef(null)
+      const noticeRef = useRef(null)
+      const menuRef = useRef(null)
+      const previewAnchorRef = useRef(null)
+      const previewTimerRef = useRef(undefined)
+      const previousStatusesRef = useRef(undefined)
+      const markingReadRef = useRef(false)
+      const noticeIdRef = useRef(0)
+      const noticeTimersRef = useRef(new Map())
+
+      const archived = useMemo(
+        () => new Set(Array.isArray(workspaces?.archivedSessionIds) ? workspaces.archivedSessionIds : []),
+        [workspaces],
+      )
+      const activity = useMemo(
+        () => selectStudyActivity(sessions, statuses, archived, recent),
+        [sessions, statuses, archived, recent],
+      )
+      const workingCount = activity.working.length
+      const waitingCount = activity.waiting.length
+      const unreadCount = activity.unread.length
+      const activeCount = workingCount + waitingCount
+      const hasAttention = activeCount + unreadCount > 0
+      const label = hasAttention
+        ? tr(t, 'activityAria', { working: workingCount, waiting: waitingCount, unread: unreadCount })
+        : t('activityTitle')
+      // Only a completed conversation is a notification; active work just
+      // changes what the bell's list contains.
+      const badgeCount = unreadCount
+      const noticeOpen = completionNotices.length > 0
+
+      const clearPreviewTimer = useCallback(() => {
+        if (previewTimerRef.current === undefined) return
+        window.clearTimeout(previewTimerRef.current)
+        previewTimerRef.current = undefined
+      }, [])
+
+      const previewAfter = useCallback((id, delay, element) => {
+        clearPreviewTimer()
+        if (element !== null && element !== undefined) previewAnchorRef.current = element
+        previewTimerRef.current = window.setTimeout(() => {
+          previewTimerRef.current = undefined
+          setPreviewId(id)
+        }, delay)
+      }, [clearPreviewTimer])
+
+      const hidePreviewAfter = useCallback((delay = 180) => {
+        clearPreviewTimer()
+        previewTimerRef.current = window.setTimeout(() => {
+          previewTimerRef.current = undefined
+          setPreviewId('')
+        }, delay)
+      }, [clearPreviewTimer])
+
+      const closeMenu = useCallback(options => {
+        clearPreviewTimer()
+        previewAnchorRef.current = null
+        setPreviewId('')
+        setOpen(false)
+        if (options?.restoreFocus === true) {
+          try { buttonRef.current?.focus({ preventScroll: true }) } catch { /* trigger may have unmounted */ }
+        }
+      }, [clearPreviewTimer])
+
+      const clearCompletionNotices = useCallback(() => {
+        for (const timer of noticeTimersRef.current.values()) window.clearTimeout(timer)
+        noticeTimersRef.current.clear()
+        setCompletionNotices([])
+      }, [])
+
+      useEffect(() => () => {
+        for (const timer of noticeTimersRef.current.values()) window.clearTimeout(timer)
+        noticeTimersRef.current.clear()
+      }, [])
+
+      const closeCompletionNotices = useCallback(() => {
+        const focused = document.activeElement
+        const restoreFocus = focused !== null && focused !== undefined
+          && noticeRef.current !== null
+          && typeof noticeRef.current.contains === 'function'
+          && noticeRef.current.contains(focused)
+        clearCompletionNotices()
+        if (restoreFocus) {
+          try { buttonRef.current?.focus({ preventScroll: true }) } catch { /* trigger may have unmounted */ }
+        }
+      }, [clearCompletionNotices])
+
+      useEffect(() => {
+        if (!noticeOpen || open) return undefined
+        const onKeyDown = event => {
+          if (event.key !== 'Escape') return
+          event.preventDefault()
+          event.stopPropagation()
+          closeCompletionNotices()
+        }
+        document.addEventListener('keydown', onKeyDown, true)
+        return () => { document.removeEventListener('keydown', onKeyDown, true) }
+      }, [noticeOpen, open, closeCompletionNotices])
+
+      useEffect(() => {
+        let active = true
+        const warm = () => {
+          if (active) playChime.warm?.()
+          window.removeEventListener('pointerdown', warm, true)
+          window.removeEventListener('keydown', warm, true)
+        }
+        window.addEventListener('pointerdown', warm, { capture: true, passive: true })
+        window.addEventListener('keydown', warm, { capture: true })
+        return () => {
+          active = false
+          window.removeEventListener('pointerdown', warm, true)
+          window.removeEventListener('keydown', warm, true)
+          playChime.dispose?.()
+        }
+      }, [playChime])
+
+      const placement = useMemo(() => {
+        if (!open || anchor === null || anchor === undefined) return null
+        const width = viewport.width
+        const height = viewport.height
+        const top = anchor.bottom + 8
+        const menuWidth = Math.min(ACTIVITY_MENU_WIDTH, width - 24)
+        const desiredRight = Math.max(12, width - anchor.right)
+        const maxRight = Math.max(12, width - 12 - menuWidth)
+        const right = Math.min(desiredRight, maxRight)
+        const maxMenuHeight = Math.max(180, Math.min(520, height - top - 16))
+        const previewWidth = Math.min(ACTIVITY_PREVIEW_WIDTH, width - 24)
+        const layerLeft = width - right - menuWidth
+        const layerRight = width - right
+        const previewSide = layerLeft - 10 - previewWidth >= 12
+          ? 'left'
+          : layerRight + 10 + previewWidth <= width - 12
+            ? 'right'
+            : ''
+        return { top, right, maxMenuHeight, previewSide }
+      }, [open, anchor, viewport])
+
+      const previewRow = useMemo(() => {
+        if (previewId === '') return null
+        return activity.waiting.find(row => row.id === previewId)
+          ?? activity.working.find(row => row.id === previewId)
+          ?? activity.unread.find(row => row.id === previewId)
+          ?? null
+      }, [previewId, activity])
+
+      useEffect(() => () => { clearPreviewTimer() }, [clearPreviewTimer])
+
+      useEffect(() => {
+        if (!open) return undefined
+        const frame = window.requestAnimationFrame(() => {
+          try { menuRef.current?.focus({ preventScroll: true }) } catch { /* the menu closed first */ }
+        })
+        return () => { window.cancelAnimationFrame(frame) }
+      }, [open])
+
+      useEffect(() => {
+        if (!open) return undefined
+        const within = (element, target) => element !== null && target instanceof Node && element.contains(target)
+        const onPointerDown = event => {
+          const target = event.target
+          if (within(buttonRef.current, target) || within(layerRef.current, target) || within(noticeRef.current, target)) return
+          closeMenu()
+        }
+        const onFocusIn = event => {
+          const target = event.target
+          if (target === document.body || target === document.documentElement) return
+          if (within(buttonRef.current, target) || within(layerRef.current, target) || within(noticeRef.current, target)) return
+          closeMenu()
+        }
+        const onKeyDown = event => {
+          if (event.key !== 'Escape') return
+          event.preventDefault()
+          event.stopPropagation()
+          closeMenu({ restoreFocus: true })
+        }
+        document.addEventListener('pointerdown', onPointerDown, true)
+        document.addEventListener('focusin', onFocusIn, true)
+        document.addEventListener('keydown', onKeyDown, true)
+        return () => {
+          document.removeEventListener('pointerdown', onPointerDown, true)
+          document.removeEventListener('focusin', onFocusIn, true)
+          document.removeEventListener('keydown', onKeyDown, true)
+        }
+      }, [open, closeMenu])
+
+      useEffect(() => {
+        if (!open && !noticeOpen) return undefined
+        const update = () => {
+          const element = buttonRef.current
+          if (element !== null) {
+            const rect = element.getBoundingClientRect()
+            setAnchor({ top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right })
+          }
+          setViewport({ width: window.innerWidth, height: window.innerHeight })
+        }
+        window.addEventListener('resize', update)
+        return () => { window.removeEventListener('resize', update) }
+      }, [open, noticeOpen])
+
+      useEffect(() => {
+        const previous = previousStatusesRef.current
+        previousStatusesRef.current = statuses
+        if (previous === undefined || previous === statuses) return
+        const ended = completedConversationIds(previous, statuses)
+        if (ended.length === 0) return
+        const completed = []
+        for (const id of ended) {
+          if (archived.has(id)) continue
+          if (!Array.isArray(sessions.ids) || !sessions.ids.includes(id)) continue
+          const summary = sessions.byId?.[id]
+          if (summary === null || summary === undefined || summary.blank === true || summary.origin === 'subagent') continue
+          const status = statuses.get(id)
+          if (status === null || status === undefined || status.pendingInteraction != null) continue
+          completed.push({
+            id,
+            title: typeof summary.displayTitle === 'string' && summary.displayTitle !== '' ? summary.displayTitle : id,
+            failed: status.completionFailed === true,
+          })
+        }
+        if (completed.length === 0) return
+        setRecent(current => {
+          let changed = false
+          const next = new Set(current)
+          for (const item of completed) {
+            if (!next.has(item.id)) {
+              next.add(item.id)
+              changed = true
+            }
+          }
+          return changed ? next : current
+        })
+        const messages = activityCompletionToasts(t, completed)
+        if (messages.length === 0) return
+        const element = buttonRef.current
+        if (element !== null) {
+          const rect = element.getBoundingClientRect()
+          setAnchor({ top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right })
+        }
+        setViewport({ width: window.innerWidth, height: window.innerHeight })
+        const entries = messages.map(message => {
+          noticeIdRef.current += 1
+          return { id: noticeIdRef.current, message }
+        })
+        setCompletionNotices(current => [...current, ...entries])
+        for (const entry of entries) {
+          const timer = window.setTimeout(() => {
+            const notice = noticeRef.current
+            const focused = document.activeElement
+            const restoreFocus = notice !== null
+              && focused !== null
+              && typeof notice.contains === 'function'
+              && notice.contains(focused)
+            const remaining = notice === null
+              ? 0
+              : notice.querySelectorAll('.dsr-act-notice-line').length - 1
+            noticeTimersRef.current.delete(entry.id)
+            setCompletionNotices(current => current.filter(item => item.id !== entry.id))
+            if (restoreFocus && remaining <= 0) {
+              try { buttonRef.current?.focus({ preventScroll: true }) } catch { /* trigger may have unmounted */ }
+            }
+          }, ACTIVITY_NOTICE_DURATION)
+          noticeTimersRef.current.set(entry.id, timer)
+        }
+        playChime()
+      }, [statuses, sessions, archived, t, playChime])
+
+      useEffect(() => {
+        if (recent.size === 0) return
+        let changed = false
+        for (const id of recent) {
+          if (archived.has(id)) {
+            changed = true
+            break
+          }
+        }
+        if (!changed) return
+        setRecent(current => {
+          const next = new Set(current)
+          for (const id of current) if (archived.has(id)) next.delete(id)
+          return next
+        })
+      }, [archived, recent])
+
+      useEffect(() => {
+        if (previewId !== '' && previewRow === null) setPreviewId('')
+      }, [previewId, previewRow])
+
+      useEffect(() => {
+        if (previewId === '' || previewRow === null) return undefined
+        const controller = new AbortController()
+        let cancelled = false
+        setPreviewState({ id: previewId, status: 'loading', messages: [] })
+        sources.loadPreview(previewId, controller.signal).then(
+          messages => {
+            if (cancelled || controller.signal.aborted) return
+            setPreviewState({ id: previewId, status: 'ready', messages })
+          },
+          () => {
+            if (cancelled || controller.signal.aborted) return
+            setPreviewState({ id: previewId, status: 'error', messages: [] })
+          },
+        )
+        return () => {
+          cancelled = true
+          controller.abort()
+        }
+      }, [previewId, previewRow === null, sources])
+
+      const syncPreviewTop = useCallback(() => {
+        if (placement === null || previewRow === null || previewId === '' || placement.previewSide === '') return
+        const row = previewAnchorRef.current
+        const layer = layerRef.current
+        if (row === null || row === undefined || layer === null || layer === undefined) return
+        const rowRect = row.getBoundingClientRect()
+        const layerRect = layer.getBoundingClientRect()
+        const maxPreviewHeight = Math.min(460, viewport.height - 24)
+        const maxTop = Math.max(0, viewport.height - layerRect.top - maxPreviewHeight - 12)
+        const nextTop = Math.max(0, Math.min(rowRect.top - layerRect.top, maxTop))
+        setPreviewTop(previous => previous === nextTop ? previous : nextTop)
+      }, [placement, previewId, previewRow, viewport.height])
+
+      useLayoutEffect(() => {
+        syncPreviewTop()
+      }, [syncPreviewTop])
+
+      const openConversation = useCallback(id => {
+        closeMenu()
+        try {
+          sources.openSession(id)
+          setRecent(current => {
+            if (!current.has(id)) return current
+            const next = new Set(current)
+            next.delete(id)
+            return next
+          })
+        } catch (error) {
+          console.error('[study-reader] could not open conversation:', error)
+          onToast(t('activityOpenFailed'))
+        }
+      }, [closeMenu, onToast, sources, t])
+
+      const markAllRead = useCallback(() => {
+        if (markingReadRef.current) return
+        const ids = activity.unread.map(row => row.id)
+        if (ids.length === 0 || typeof sources.markRead !== 'function') return
+        markingReadRef.current = true
+        setMarkingRead(true)
+        const tasks = ids.map(id => {
+          try {
+            return Promise.resolve(sources.markRead(id))
+          } catch (error) {
+            return Promise.reject(error)
+          }
+        })
+        Promise.allSettled(tasks).then(results => {
+          const outcome = activityMarkSummary(ids, results)
+          if (outcome.marked.length > 0) {
+            setRecent(current => {
+              let changed = false
+              const next = new Set(current)
+              for (const id of outcome.marked) if (next.delete(id)) changed = true
+              return changed ? next : current
+            })
+          }
+          if (outcome.failed.length === 0) onToast(tr(t, 'activityMarkAllDone', { done: outcome.marked.length }))
+          else if (outcome.marked.length === 0) onToast(t('activityMarkAllFailed'))
+          else onToast(tr(t, 'activityMarkAllPartial', {
+            done: outcome.marked.length,
+            failed: outcome.failed.length,
+          }))
+        }).finally(() => {
+          markingReadRef.current = false
+          setMarkingRead(false)
+        })
+      }, [activity.unread, onToast, sources, t])
+
+      const toggleMenu = useCallback(() => {
+        if (open) {
+          closeMenu()
+          return
+        }
+        const element = buttonRef.current
+        if (element === null) return
+        const rect = element.getBoundingClientRect()
+        setAnchor({ top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right })
+        setViewport({ width: window.innerWidth, height: window.innerHeight })
+        clearCompletionNotices()
+        setOpen(true)
+      }, [open, closeMenu, clearCompletionNotices])
+
+      const renderRow = row => {
+        const status = studyActivityStatus(row)
+        const statusText = t(status.key)
+        return h('button', {
+          key: row.id,
+          type: 'button',
+          className: 'dsr-act-row',
+          'aria-label': `${tr(t, 'activityOpen', { title: row.title })} ${statusText}`,
+          'aria-describedby': previewId === row.id && placement !== null && placement.previewSide !== ''
+            ? ACTIVITY_PREVIEW_ID
+            : undefined,
+          onClick: () => openConversation(row.id),
+          onMouseEnter: event => previewAfter(row.id, 180, event.currentTarget),
+          onMouseLeave: () => hidePreviewAfter(180),
+          onFocus: event => previewAfter(row.id, 0, event.currentTarget),
+          onBlur: () => hidePreviewAfter(180),
+        },
+          h('span', { className: `dsr-act-glyph is-${status.tone}`, 'aria-hidden': true }),
+          h('span', { className: 'dsr-act-row-body' },
+            h('span', { className: 'dsr-act-row-title' }, row.title),
+            h('span', { className: 'dsr-act-row-meta' }, statusText)
+          )
+        )
+      }
+
+      const renderSection = (labelKey, rows) => rows.length === 0 ? null : h('div', { className: 'dsr-act-section' },
+        h('div', { className: 'dsr-act-section-head' },
+          h('span', null, t(labelKey)),
+          h('span', { className: 'dsr-act-count' }, String(rows.length))
+        ),
+        h('div', { className: 'dsr-act-rows' }, rows.map(renderRow))
+      )
+
+      const body = activity.waiting.length + activity.working.length + activity.unread.length === 0
+        ? h('div', { className: 'dsr-act-empty', role: 'status' },
+          sessions?.phase === 'ready' ? t('activityEmpty') : t('activityLoading')
+        )
+        : h(React.Fragment, null,
+          renderSection('activityWaiting', activity.waiting),
+          renderSection('activityWorking', activity.working),
+          renderSection('activityUnread', activity.unread)
+        )
+
+      const previewStatus = previewRow === null ? null : studyActivityStatus(previewRow)
+      const markAllAvailable = typeof sources.markRead === 'function'
+      const markAllLabel = markingRead ? t('activityMarkAllBusy') : t('activityMarkAll')
+      const noticeContent = completionNotices.length === 0 ? null : [
+        h('span', { key: 'icon', className: 'dsr-act-notice-icon', 'aria-hidden': true },
+          h(Icon, { name: 'bell', size: 14 })
+        ),
+        h('div', {
+          key: 'body',
+          className: 'dsr-act-notice-body',
+          role: 'status',
+          'aria-live': 'polite',
+        }, completionNotices.map(entry => h('div', {
+          key: String(entry.id),
+          className: 'dsr-act-notice-line',
+        }, entry.message))),
+        h('button', {
+          key: 'close',
+          type: 'button',
+          className: 'dsr-act-notice-close',
+          title: t('close'),
+          'aria-label': t('close'),
+          onClick: closeCompletionNotices,
+        }, h(Icon, { name: 'close', size: 13 })),
+      ]
+      const button = h('button', {
+        ref: buttonRef,
+        type: 'button',
+        className: cls('dsr-icon-btn dsr-activity-btn', open && 'is-active'),
+        title: label,
+        'aria-label': label,
+        'aria-haspopup': 'dialog',
+        'aria-expanded': open,
+        'aria-controls': open ? ACTIVITY_MENU_ID : undefined,
+        onClick: toggleMenu,
+      },
+        h(Icon, { name: 'bell', size: 15 }),
+        badgeCount > 0
+          ? h('span', { className: 'dsr-icon-count', 'aria-hidden': true }, badgeCount > 99 ? '99+' : String(badgeCount))
+          : null
+      )
+
+      const layer = placement === null ? null : createPortal(
+        h('div', {
+          ref: layerRef,
+          className: 'dsr-act-layer',
+          style: {
+            top: `${placement.top}px`,
+            right: `${placement.right}px`,
+            '--dsr-act-menu-width': `${ACTIVITY_MENU_WIDTH}px`,
+            '--dsr-act-preview-width': `${ACTIVITY_PREVIEW_WIDTH}px`,
+          },
+        },
+          h('div', {
+            ref: menuRef,
+            id: ACTIVITY_MENU_ID,
+            className: 'dsr-act-menu',
+            role: 'dialog',
+            'aria-label': t('activityTitle'),
+            tabIndex: -1,
+            style: { maxHeight: `${placement.maxMenuHeight}px` },
+            onScroll: syncPreviewTop,
+            onKeyDown: event => {
+              if (event.key === 'Escape') {
+                event.preventDefault()
+                event.stopPropagation()
+                closeMenu({ restoreFocus: true })
+                return
+              }
+              event.stopPropagation()
+            },
+          },
+            h('div', { className: 'dsr-act-head' },
+              h('div', { className: 'dsr-act-title' }, t('activityTitle')),
+              h('div', { className: 'dsr-act-head-actions' },
+                markAllAvailable
+                  ? h('button', {
+                    type: 'button',
+                    className: 'dsr-act-mark-all',
+                    title: markAllLabel,
+                    'aria-label': markAllLabel,
+                    disabled: unreadCount === 0 && !markingRead,
+                    'aria-disabled': markingRead || unreadCount === 0,
+                    'aria-busy': markingRead,
+                    onClick: markAllRead,
+                  }, h(Icon, { name: 'check', size: 13 }), h('span', null, markAllLabel))
+                  : null,
+                h('button', {
+                  type: 'button',
+                  className: 'dsr-icon-btn dsr-act-close',
+                  title: t('activityClose'),
+                  'aria-label': t('activityClose'),
+                  onClick: () => closeMenu({ restoreFocus: true }),
+                }, h(Icon, { name: 'close', size: 14 }))
+              )
+            ),
+            noticeContent !== null
+              ? h('div', {
+                ref: noticeRef,
+                className: 'dsr-act-notice is-inline',
+                role: 'region',
+                'aria-label': t('activityTitle'),
+              }, noticeContent)
+              : null,
+            body
+          ),
+          previewRow !== null && previewId !== '' && placement.previewSide !== '' && previewStatus !== null
+            ? h(ActivityPreview, {
+              t,
+              row: previewRow,
+              status: previewStatus,
+              side: placement.previewSide,
+              top: previewTop,
+              state: previewState,
+              previewId,
+              onMouseEnter: clearPreviewTimer,
+              onMouseLeave: () => hidePreviewAfter(180),
+              onFocus: clearPreviewTimer,
+            })
+            : null
+        ),
+        document.body
+      )
+
+      const noticePlacement = completionNotices.length === 0 || open
+        ? null
+        : activityNoticePlacement(anchor, viewport)
+      const notice = noticePlacement === null ? null : createPortal(
+        h('div', {
+          ref: noticeRef,
+          className: 'dsr-act-notice',
+          role: 'region',
+          'aria-label': t('activityTitle'),
+          style: {
+            top: `${noticePlacement.top}px`,
+            right: `${noticePlacement.right}px`,
+            width: `${noticePlacement.width}px`,
+            maxHeight: `${noticePlacement.maxHeight}px`,
+          },
+        },
+          noticeContent
+        ),
+        document.body
+      )
+
+      return h(React.Fragment, null, button, layer, notice)
+    }
+
     function StudyShell(props) {
       const { t } = useI18n(props.ctx)
       return h(StudyBoundary, { t }, h(StudyPage, props))
     }
 
-    function StudyPage({ ctx }) {
+    function StudyPage({ ctx, activityBridge }) {
       const { t, lang } = useI18n(ctx)
       const [boot, setBoot] = useState(null)
       const [bootError, setBootError] = useState('')
@@ -6815,13 +8929,16 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         setEvidenceRef({ reference, path: typeof extra?.path === 'string' ? extra.path : '' })
       }, [])
       const [engine, setEngine] = useState('')
-      const [toast, setToast] = useState('')
+      const [toasts, setToasts] = useState([])
+      const toastIdRef = useRef(0)
+      const toastTimersRef = useRef(new Map())
       const askAbortRef = useRef(null)
       const translationAbortRef = useRef(null)
       const restoredRef = useRef(false)
       const chatSaveAtRef = useRef(0)
       const translationDocRef = useRef(null)
       const openingRef = useRef(null)
+      const browserDismissedRef = useRef(false)
       const docRef = useRef(null)
       const tocRef = useRef(null)
       liveChatRef.current = { messages, draft: questionDraft, quote: quoteStoreValue(pendingQuotes), modelSelection, mode, activeId: activeConversationId }
@@ -6959,9 +9076,19 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         [doc?.toc, expandedToc],
       )
 
-      const showToast = useCallback(message => {
-        setToast(message)
-        window.setTimeout(() => setToast(current => current === message ? '' : current), 2400)
+      const showToast = useCallback((message, duration = 2400) => {
+        const id = ++toastIdRef.current
+        setToasts(current => [...current.slice(-2), { id, message }])
+        const timer = window.setTimeout(() => {
+          toastTimersRef.current.delete(id)
+          setToasts(current => current.filter(item => item.id !== id))
+        }, duration)
+        toastTimersRef.current.set(id, timer)
+      }, [])
+
+      useEffect(() => () => {
+        for (const timer of toastTimersRef.current.values()) window.clearTimeout(timer)
+        toastTimersRef.current.clear()
       }, [])
 
       const closeImagePreview = useCallback(() => setImagePreview(null), [])
@@ -7000,10 +9127,17 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         return cut >= 0 ? path.slice(0, cut + 1) : ''
       }, [doc?.path])
 
+      const openBrowser = useCallback(() => {
+        browserDismissedRef.current = false
+        setOpenError('')
+        setBrowserOpen(true)
+      }, [])
+
       const openPath = useCallback(async (path, options = {}) => {
         if (openingRef.current !== null) return
         readerControlsRef.current?.('flush-position')
         saveCurrentConversation(true)
+        browserDismissedRef.current = false
         openingRef.current = path
         setOpeningPath(path)
         setOpenError('')
@@ -7067,6 +9201,10 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             setOpenError('')
             showToast(t('restoreFailed'))
             removeStore('current')
+          } else if (browserDismissedRef.current) {
+            // The user closed the picker while this open was still running.
+            // Report the failure without popping the picker back up.
+            showToast(message)
           } else {
             setOpenError(message)
             setBrowserOpen(true)
@@ -7301,9 +9439,12 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           showToast(t('clipsNeedsRegion'))
           return false
         }
+        const aspect = selected.rect && selected.rect.width > 0 && selected.rect.height > 0
+          ? selected.rect.width / selected.rect.height
+          : undefined
         setClips(previous => [{
           id: uid(), pdfPage: selected.pdfPage, page: selected.page,
-          blockId: selected.blockId, crop: selected.crop, at: Date.now(),
+          blockId: selected.blockId, crop: selected.crop, aspect, at: Date.now(),
         }, ...previous].slice(0, 60))
         setClipsOpen(true)
         setSelection(null)
@@ -7387,6 +9528,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           .map(message => ({
             role: message.role,
             content: message.text,
+            mode: message.mode,
             quote: message.quote ?? '',
             page: message.page ?? message.pdfPage ?? null,
             blockId: message.blockId ?? null,
@@ -7543,7 +9685,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             } else if (frame.type === 'ahead') {
               stopFlush()
               updateRequestMessages(previous => previous.map(message => message.id === assistantId
-                ? { ...message, ahead: { blockId: frame.blockId, page: frame.page, label: frame.label } }
+                ? { ...message, ahead: { blockId: frame.blockId, page: frame.page, pageLabel: frame.pageLabel } }
                 : message))
             } else if (frame.type === 'done') {
               stopFlush()
@@ -7988,7 +10130,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           t,
           chatOpen,
           setChatOpen: setChatOpenPersisted,
-          onOpen: () => { setOpenError(''); setBrowserOpen(true) },
+          onOpen: openBrowser,
           onBack: () => {
             saveCurrentConversation(true)
             askAbortRef.current?.abort()
@@ -8023,6 +10165,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           progress,
           activePage,
           pages: pdfPageCount,
+          activityButton: h(ConversationActivity, { bridge: activityBridge, t, onToast: showToast }),
         }),
         h('div', { className: 'dsr-body' },
           bootError !== ''
@@ -8031,7 +10174,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           doc === null
             ? h(Hero, {
               t,
-              onOpen: () => { setOpenError(''); setBrowserOpen(true) },
+              onOpen: openBrowser,
               recent,
               onOpenRecent: path => void openPath(path),
               loadingPath: openingPath,
@@ -8064,7 +10207,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
               : h(OriginalUnavailable, {
                 doc,
                 t,
-                onOpen: () => { setOpenError(''); setBrowserOpen(true) },
+                onOpen: openBrowser,
               }),
           chatVisible
             ? h(SidePanel, {
@@ -8243,21 +10386,67 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             defaultDir: boot?.defaultDir ?? '',
             homeDir: boot?.homeDir ?? '',
             workspaces: boot?.workspaces ?? [],
+            places: boot?.places ?? [],
             recent,
-            onClose: () => { setBrowserOpen(false); setOpenError('') },
+            onClose: () => {
+              browserDismissedRef.current = true
+              setBrowserOpen(false)
+              setOpenError('')
+            },
             onOpenPath: path => void openPath(path),
             openingPath,
             openError,
           })
           : null,
-        toast !== '' ? h('div', { className: 'dsr-toast', role: 'status', 'aria-live': 'polite' }, toast) : null,
-        selection?.truncated ? h('div', { className: 'dsr-toast', role: 'status', 'aria-live': 'polite' }, t('selectionTooLong')) : null
+        toasts.length > 0 || selection?.truncated
+          ? h('div', { className: 'dsr-toast-stack' },
+            selection?.truncated ? h('div', { className: 'dsr-toast', role: 'status', 'aria-live': 'polite' }, t('selectionTooLong')) : null,
+            toasts.map(item => h('div', {
+              key: String(item.id),
+              className: 'dsr-toast',
+              role: 'status',
+              'aria-live': 'polite',
+            }, item.message))
+          )
+          : null
       ))
     }
 
     return {
       inject: ['slots', 'locale', 'theme'],
       apply(ctx) {
+        const activityBridge = createActivityBridge()
+        // The reader remains loadable without the Session status stack. The
+        // activity button appears only while all of these optional services are
+        // available; its cleanup removes the button when any dependency unloads.
+        ctx.inject([
+          'sessions',
+          'workspaces',
+          'uiWorkspace',
+          'remote',
+          'remote.session',
+          'uiSession',
+          'uiSession.sessionStatus',
+        ], scope => {
+          scope.effect(() => {
+            const sessionList = scope.sessions.list
+            const workspaceList = scope.workspaces.list
+            const statusTable = scope.uiSession.sessionStatus
+            activityBridge.set({
+              subscribeSessions: listener => sessionList.subscribe(listener),
+              getSessions: () => sessionList.getSnapshot(),
+              subscribeWorkspaces: listener => workspaceList.subscribe(listener),
+              getWorkspaces: () => workspaceList.getSnapshot(),
+              subscribeStatuses: listener => statusTable.subscribe(listener),
+              getStatuses: () => statusTable.getSnapshot(),
+              openSession: id => scope.uiWorkspace.openSession(id),
+              markRead: typeof statusTable.mark === 'function' ? id => statusTable.mark(id, false) : undefined,
+              loadPreview: (id, signal) => loadActivityPreview(scope.remote, id, signal),
+            })
+            return () => { activityBridge.set(null) }
+          }, 'study-reader: conversation activity sources')
+        })
+
         // The stylesheet lives for the plugin lifetime, not for one selected
         // main panel. This avoids a large style node being inserted/removed
         // while the host switches between main panels.
@@ -8297,10 +10486,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           name: 'main',
           key: PANEL_ID,
           inject: () => ({}),
-        }, props => h(StudyBoundary, { ctx }, h(StudyShell, { ...props, ctx }))))
+        }, props => h(StudyBoundary, { ctx }, h(StudyShell, { ...props, ctx, activityBridge }))))
       },
     }
   },
 })
-
-
