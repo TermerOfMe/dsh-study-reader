@@ -32,6 +32,38 @@ test('PDF block rectangles are forwarded for highlighted previews', () => {
   assert.equal(resolveEvidence(word, '[B0]', { pageCount: 9 }).canPreview, false)
 })
 
+test('HTML citations carry only anchored blocks for their sandboxed preview', () => {
+  const doc = {
+    kind: 'html', id: 'html-1', canPreview: true,
+    pages: [{ label: '第 1 节' }],
+    blocks: [
+      { id: 0, page: 0, text: '普通段落' },
+      { id: 1, page: 0, text: '带原貌锚点的重点段落' },
+      { id: 2, page: 0, text: '另一个带锚点段落' },
+    ],
+    htmlAnchors: [{ blockId: 1, offset: 20 }, { blockId: 2, offset: 40 }, { blockId: 99, offset: 10 }],
+  }
+  const value = resolveEvidence(doc, '[B1–B2]', { pageCount: 8 })
+  assert.equal(value.previewKind, 'html')
+  assert.equal(value.documentKind, 'html')
+  assert.equal(value.documentId, 'html-1')
+  assert.deepEqual(value.htmlBlockIds, [1, 2])
+  assert.equal(value.canPreview, false, 'HTML does not invent a physical PDF page')
+  assert.equal(value.pdfPage, null)
+  assert.equal(value.quote, '带原貌锚点的重点段落\n\n另一个带锚点段落')
+
+  const partial = resolveEvidence(doc, '[B0–B1]')
+  assert.equal(partial.previewKind, 'html')
+  assert.deepEqual(partial.htmlBlockIds, [1], 'only blocks with an injected source anchor are highlighted')
+  const unanchored = { ...doc, htmlAnchors: [] }
+  assert.equal(resolveEvidence(unanchored, '[B0]').previewKind, null)
+  assert.deepEqual(resolveEvidence(unanchored, '[B0]').htmlBlockIds, [])
+  assert.equal(resolveEvidence(unanchored, '[B0]').documentKind, 'html')
+  const notPreviewable = { ...doc, canPreview: false }
+  assert.equal(resolveEvidence(notPreviewable, '[B1]').previewKind, null)
+  assert.equal(doc.blocks[0].text, '普通段落', 'the resolver does not mutate extracted source blocks')
+})
+
 test('block references resolve the actual physical page after empty pages were dropped', () => {
   const doc = pdf(), original = structuredClone(doc)
   const value = resolveEvidence(doc, '[B1]', { pageCount: 8 })

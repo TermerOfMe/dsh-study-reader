@@ -32,6 +32,7 @@ globalThis.__ModuleLoader__.load({
       }
     })()
     const STORE_PREFIX = 'dsh.study-reader.v1.'
+    const HTML_CHANNEL = 'study-reader-html-v1'
     const MAX_SELECTION = 8000
     const TARGET_LANGUAGES = [
       ['zh-CN', '简体中文', 'Simplified Chinese'],
@@ -75,16 +76,16 @@ globalThis.__ModuleLoader__.load({
         folder: '文件夹',
         file: '文件',
         welcomeTitle: '把阅读变成一场对话',
-        welcomeSub: '在主页面读 PDF、Word、PowerPoint。框选一句话，就能结合上下文翻译；打开侧边问答，在第一次学习和重读之间切换。',
+        welcomeSub: '在主页面读 PDF、Word、PowerPoint 和单文件 HTML。选中一句话，就能结合上下文翻译；打开侧边问答，在第一次学习和重读之间切换。',
         getStarted: '开始阅读',
         restoreLast: '继续上次阅读',
         featureReadTitle: '原貌阅读',
-        featureReadDesc: 'PDF、Word 和 PowerPoint 都按原版式显示，可直接在页面上框选文字。',
+        featureReadDesc: 'PDF、Word、PowerPoint 按原版式显示；HTML 保留内嵌样式、公式和交互，可直接选字引用或提问。',
         featureTranslateTitle: '带上下文的翻译',
         featureTranslateDesc: '不只翻译选中的一句，还会参考所在段落、前后文和小节标题。',
         featureModesTitle: '两种问答模式',
         featureModesDesc: '学习模式只依赖已读内容，并提醒你“后面马上会讲”；重读模式调用全文，建立跨章节联系。',
-        supported: '支持 PDF · DOCX · PPTX · DOC · PPT',
+        supported: '支持 PDF · DOCX · PPTX · DOC · PPT · HTML',
         modelMissing: '请选择可用模型，或在 DSH 设置中配置模型。',
         settings: '设置',
         toc: '目录',
@@ -105,6 +106,11 @@ globalThis.__ModuleLoader__.load({
         searchBrowseKeys: 'A/D 或 ←/→：上/下一个；W/S 或 ↑/↓ 同样可用；F 修改关键词；Esc 返回阅读',
         shortcutNeedsSelection: '请先选择文字或框选页面区域',
         shortcutQuestion: 'Q 聚焦提问',
+        immersive: '沉浸阅读',
+        immersiveHint: '沉浸阅读（全屏，仅保留原貌与问答；按 · 进入/退出，Esc 退出）',
+        immersiveUnsupported: '当前窗口无法进入全屏，无法开启沉浸阅读。',
+        immersiveFailed: '进入沉浸阅读失败：{message}',
+        immersiveExitFailed: '无法退出沉浸阅读：{message}',
         searchPlaceholder: '搜索正文关键词…',
         searchCaseSensitive: '区分大小写',
         searchWholeWord: '整词匹配',
@@ -117,10 +123,14 @@ globalThis.__ModuleLoader__.load({
         clips: '摘录',
         clipsTitle: '框选摘录',
         clipsHint: '按住 Ctrl/⌘ 框选区域后按 Z 保存到这里',
+        clipsTitleHtml: '文字与区域摘录',
+        clipsHintHtml: '拖选文字或按住 Ctrl/⌘ 框选区域后按 Z 保存；按 E 高亮，再按 E 取消高亮',
         clipsEmpty: '还没有摘录。按住 Ctrl/⌘ 在页面上拖出一个区域，再按 Z 保存。',
+        clipsEmptyHtml: '还没有摘录。拖选 HTML 原貌中的文字，或按住 Ctrl/⌘ 框选区域，再按 Z 保存；按 E 高亮或取消高亮。',
         clipsSaved: '已保存到摘录',
         clipsNeedsRegion: '请先按住 Ctrl/⌘ 在页面上框选区域，再按 Z 保存',
         clipsJump: '回到框选位置',
+        clipsJumpHtml: '回到摘录位置',
         clipsRemove: '删除这条摘录',
         clipsClear: '清空摘录',
         clipsCount: '{n} 条',
@@ -144,6 +154,7 @@ globalThis.__ModuleLoader__.load({
         diagNoPdfium: 'PDFium 未生效，已回退到 PDF.js',
         pdfPassword: '这个 PDF 有密码保护，暂时无法在阅读器中打开。请用系统 PDF 阅读器打开。',
         originalLoading: '正在准备原貌，Office 文档可能需要几秒…',
+        htmlLoading: '正在加载 HTML 原貌…',
         extractingText: '正在建立目录与问答上下文…',
         extractFailed: '文字提取失败：',
         pdfiumEngine: 'Host PDFium 页面渲染',
@@ -349,6 +360,7 @@ globalThis.__ModuleLoader__.load({
         typePdf: 'PDF 文档',
         typeWord: 'Word 文档',
         typePowerpoint: 'PowerPoint 文档',
+        typeHtml: 'HTML 文档',
         searchFolderPlaceholder: '筛选已列出的项目…',
         clearSearch: '清除筛选',
         noMatches: '没有匹配的文件或文件夹。',
@@ -386,14 +398,31 @@ globalThis.__ModuleLoader__.load({
         numberingReset: '清除校准', numberingSaved: '书页设置已保存', numberingRetry: '重试读取书页设置',
         printedJumpInvalid: '此书页超出当前文档范围。',
         pdfSelectionHint: '直接拖选文字；按住 Ctrl（Mac 为 ⌘）拖动框选页面区域，按 Z 存入摘录或作为截图引用。',
+        htmlSelectionHint: 'HTML 原貌在隔离沙箱中显示；拖选文字，或按住 Ctrl/⌘ 拖动框选区域，再按 E 高亮（再次按 E 取消高亮）、R 写批注、Z 保存文字摘录或区域截图。内嵌脚本可交互，外部资源不会加载。',
+        htmlHighlightUnavailable: '这段选区不在可定位的 HTML 原文块内，无法添加高亮或批注；仍可复制文字或按 Z 保存摘录。',
+        htmlClipNeedsText: '请先拖选要保存的 HTML 文字，再按 Z 摘录',
+        htmlRegionUnavailable: '无法定位这个 HTML 区域，请重新按住 Ctrl/⌘ 框选。',
+        htmlRegionNoText: '所选区域没有可提取的 HTML 文字；仍可保存区域截图、高亮或批注，或扩大区域后翻译、追问。',
+        htmlRegionImagePending: '正在生成区域截图，请稍候再按 Z',
+        htmlRegionImageUnavailable: '未能生成区域截图，请重新按住 Ctrl/⌘ 框选区域',
+        htmlRegionLabel: '区域',
+        htmlRegionClip: '区域摘录',
+        removeHighlight: '取消高亮',
+        highlightRemoved: '已取消高亮',
+        annotationTitleHtml: '高亮与批注',
+        notesEmptyHtml: '还没有高亮或批注。拖选 HTML 文字或按住 Ctrl/⌘ 框选区域后，按 E 添加高亮，按 R 写批注。',
+        htmlOriginalLabel: 'HTML 原貌',
         originalNewTab: '新标签页打开原文件',
         annotations: '书签与批注', bookmark: '添加书签', highlight: '高亮', addNote: '批注', editNote: '编辑批注', saveNote: '保存', deleteNote: '删除', noteText: '笔记', noteTags: '标签（逗号分隔）', noteFilter: '搜索原文、笔记或标签', notesEmpty: '还没有书签或批注。选中文字或框选区域即可添加。', notesSaved: '已保存到本机', notesFailed: '批注操作失败', noteDeleteConfirm: '删除这条书签或批注？', annotationType: '类型', allNotes: '全部', noQuote: '页面书签', pageBookmark: '本页书签', onePageOnly: '请在同一页内选择要高亮的文字。', evidenceTitle: '引用依据', evidenceReferenceHint: '这条引用来自你用 @ 引用的其他文档；下方内容属于该文档，不是当前文档。', evidenceHint: '引用原文已在下方页面中高亮；需结合上下文核对回答，定位成功不代表结论已被自动验证。', evidenceHighlight: '高亮处为引用原文', evidenceNoHighlight: '这一页没有可定位的文字，已显示整页。', evidenceFit: '适应宽度', evidenceNoText: '此位置没有可提取文字，请核对页面图片。', evidenceTruncated: '预览已截取，请打开原文阅读完整上下文。', evidenceNoMapping: '这条引用对应原文文字单元，暂无法准确映射到转换后的 PDF 页。', evidenceJump: '跳到原文', evidenceFailed: '无法定位这条引用', evidenceImageFailed: '页面图片加载失败，可跳到原文查看。', noteLoading: '正在读取批注…',
+        evidenceHtmlHint: '引用原文已在下方 HTML 预览中高亮；需结合上下文核对回答，定位成功不代表结论已被自动验证。',
+        evidenceHtmlNoAnchor: '这段引用所在段落没有可定位的 HTML 原貌元素，已显示提取文字；仍在阅读区跳到对应段落核对上下文。',
         zoomWidth: '适合页宽', zoomPage: '适合整页', zoomLabel: '缩放', zoomWheelIn: 'Ctrl+滚轮向上', zoomWheelOut: 'Ctrl+滚轮向下', navBack: '返回阅读位置（Alt+←）', navForward: '前进（Alt+→）',
         pdfPageOf: '第 {current} / {total} 页',
         pdfPageLabel: '第 {n} 页',
         pdfPages: '{n} 页',
         originalOnlyTitle: '没有可用的原貌',
-        originalOnlyDesc: '当前只显示原貌页面，需要 PDF 或可转换为 PDF 的 Word / PowerPoint 文档。',
+        originalOnlyDesc: '当前只显示原貌页面，需要 PDF、可转换为 PDF 的 Word / PowerPoint，或单文件 HTML 文档。',
+        searchPositionHtml: '已定位到 HTML 原貌中的对应段落；查找命中暂不自动高亮。',
         pageMode: '翻页方式',
         singlePage: '单页',
         continuousPages: '连续页',
@@ -458,16 +487,16 @@ globalThis.__ModuleLoader__.load({
         folder: 'Folder',
         file: 'File',
         welcomeTitle: 'Turn reading into a conversation',
-        welcomeSub: 'Read PDF, Word and PowerPoint in the main panel. Select a sentence to translate it with context, then discuss it in Learning or Re-reading mode.',
+        welcomeSub: 'Read PDF, Word, PowerPoint and self-contained HTML in the main panel. Select a sentence to translate it with context, then discuss it in Learning or Re-reading mode.',
         getStarted: 'Start reading',
         restoreLast: 'Continue last document',
         featureReadTitle: 'Original page layout',
-        featureReadDesc: 'PDF, Word and PowerPoint open in their original layout, with selectable text directly on the page.',
+        featureReadDesc: 'PDF, Word and PowerPoint keep their original layout; HTML keeps inline styles, formulas and scripts, with selectable text for quotes and questions.',
         featureTranslateTitle: 'Translation with context',
         featureTranslateDesc: 'The selected sentence is translated using its paragraph, neighbours and section heading.',
         featureModesTitle: 'Two Q&A modes',
         featureModesDesc: 'Learning relies on what you have read and flags explanations that are just ahead. Re-reading uses the whole document to connect ideas.',
-        supported: 'PDF · DOCX · PPTX · DOC · PPT',
+        supported: 'PDF · DOCX · PPTX · DOC · PPT · HTML',
         modelMissing: 'Select an available model, or configure one in DSH settings.',
         settings: 'Settings',
         toc: 'Contents',
@@ -488,6 +517,11 @@ globalThis.__ModuleLoader__.load({
         searchBrowseKeys: 'A/D or ←/→: previous/next; W/S or ↑/↓ also work; F edits the query; Esc returns to reading',
         shortcutNeedsSelection: 'Select text or a page region first',
         shortcutQuestion: 'Q focuses the question box',
+        immersive: 'Immersive reading',
+        immersiveHint: 'Immersive reading (full screen with only the original and Q&A; · toggles, Esc exits)',
+        immersiveUnsupported: 'This window cannot enter full screen, so immersive reading could not start.',
+        immersiveFailed: 'Could not start immersive reading: {message}',
+        immersiveExitFailed: 'Could not leave immersive reading: {message}',
         searchPlaceholder: 'Search the document…',
         searchCaseSensitive: 'Match case',
         searchWholeWord: 'Whole word',
@@ -500,10 +534,14 @@ globalThis.__ModuleLoader__.load({
         clips: 'Excerpts',
         clipsTitle: 'Region excerpts',
         clipsHint: 'Hold Ctrl/⌘, drag a page region, then press Z to save it here',
+        clipsTitleHtml: 'Text & region excerpts',
+        clipsHintHtml: 'Select text or hold Ctrl/⌘ and drag a region, then press Z; press E to highlight and E again to remove the highlight',
         clipsEmpty: 'No excerpts yet. Hold Ctrl/⌘ and drag a page region, then press Z to save it.',
+        clipsEmptyHtml: 'No excerpts yet. Select HTML text or hold Ctrl/⌘ and drag a region, then press Z; press E to highlight or remove a highlight.',
         clipsSaved: 'Saved to excerpts',
         clipsNeedsRegion: 'Hold Ctrl/⌘ and drag a page region first',
         clipsJump: 'Return to the selection',
+        clipsJumpHtml: 'Return to the excerpt',
         clipsRemove: 'Remove this excerpt',
         clipsClear: 'Clear excerpts',
         clipsCount: '{n} saved',
@@ -527,6 +565,7 @@ globalThis.__ModuleLoader__.load({
         diagNoPdfium: 'PDFium is unavailable; PDF.js fallback is active',
         pdfPassword: 'This PDF is password-protected and cannot be opened in the reader yet. Open it in your system PDF viewer.',
         originalLoading: 'Preparing the original view; Office files can take a few seconds…',
+        htmlLoading: 'Loading the HTML original…',
         extractingText: 'Preparing contents and Q&A context…',
         extractFailed: 'Text extraction failed: ',
         pdfiumEngine: 'Host PDFium page rendering',
@@ -732,6 +771,7 @@ globalThis.__ModuleLoader__.load({
         typePdf: 'PDF documents',
         typeWord: 'Word documents',
         typePowerpoint: 'PowerPoint documents',
+        typeHtml: 'HTML documents',
         searchFolderPlaceholder: 'Filter listed items…',
         clearSearch: 'Clear filter',
         noMatches: 'No matching files or folders.',
@@ -769,14 +809,31 @@ globalThis.__ModuleLoader__.load({
         numberingReset: 'Clear calibration', numberingSaved: 'Book page settings saved', numberingRetry: 'Retry book page settings',
         printedJumpInvalid: 'This book page is outside the document.',
         pdfSelectionHint: 'Drag to select text; hold Ctrl (⌘ on Mac) and drag to quote or excerpt a page region.',
+        htmlSelectionHint: 'HTML is rendered in an isolated sandbox. Select text, or hold Ctrl/⌘ and drag to select a region, then press E to highlight (press E again to remove it), R to annotate or Z to save text or a region screenshot. Inline scripts work; external resources are blocked.',
+        htmlHighlightUnavailable: 'This selection is outside a locatable HTML source block, so it cannot be highlighted or annotated. You can still copy it or press Z to save an excerpt.',
+        htmlClipNeedsText: 'Select HTML text first, then press Z to save an excerpt',
+        htmlRegionUnavailable: 'This HTML region could not be located. Hold Ctrl/⌘ and drag it again.',
+        htmlRegionNoText: 'This region has no extractable HTML text. You can still save a region screenshot, highlight or annotate it, or enlarge the region to translate or ask about it.',
+        htmlRegionImagePending: 'Creating the region screenshot; press Z again in a moment',
+        htmlRegionImageUnavailable: 'Could not create the region screenshot. Hold Ctrl/⌘ and drag the region again.',
+        htmlRegionLabel: 'Region',
+        htmlRegionClip: 'Region excerpt',
+        removeHighlight: 'Remove highlight',
+        highlightRemoved: 'Highlight removed',
+        annotationTitleHtml: 'HTML highlights & notes',
+        notesEmptyHtml: 'No highlights or notes yet. Select HTML text or hold Ctrl/⌘ and drag a region, then press E to highlight or R to annotate.',
+        htmlOriginalLabel: 'HTML original',
         originalNewTab: 'Open original in a new tab',
         annotations: 'Bookmarks & notes', bookmark: 'Add bookmark', highlight: 'Highlight', addNote: 'Add note', editNote: 'Edit annotation', saveNote: 'Save', deleteNote: 'Delete', noteText: 'Note', noteTags: 'Tags (comma separated)', noteFilter: 'Search quote, note or tags', notesEmpty: 'No bookmarks or annotations yet. Select text or a region to add one.', notesSaved: 'Saved on this computer', notesFailed: 'Annotation operation failed', noteDeleteConfirm: 'Delete this bookmark or annotation?', annotationType: 'Type', allNotes: 'All', noQuote: 'Page bookmark', pageBookmark: 'Bookmark this page', onePageOnly: 'Select text within one page to highlight.', evidenceTitle: 'Source evidence', evidenceReferenceHint: 'This citation comes from a document you cited with @; what follows belongs to that document, not to this one.', evidenceHint: 'The cited source is highlighted on the page below. Check its context; locating a source does not automatically verify the answer.', evidenceHighlight: 'Highlighted text is the cited source', evidenceNoHighlight: 'This page has no locatable text; the whole page is shown.', evidenceFit: 'Fit width', evidenceNoText: 'No extractable text here. Check the page image.', evidenceTruncated: 'Preview is shortened. Open the source for full context.', evidenceNoMapping: 'This source text unit has no exact page mapping in the converted PDF.', evidenceJump: 'Go to source', evidenceFailed: 'Cannot locate this reference', evidenceImageFailed: 'Page image unavailable. Open the source page to check.', noteLoading: 'Loading annotations…',
+        evidenceHtmlHint: 'The cited text is highlighted in the HTML preview below. Check its context; locating a source does not automatically verify the answer.',
+        evidenceHtmlNoAnchor: 'The cited paragraph has no locatable HTML source element, so its extracted text is shown. Use “Go to source” to check the surrounding paragraph in the reader.',
         zoomWidth: 'Fit width', zoomPage: 'Fit page', zoomLabel: 'Zoom', zoomWheelIn: 'Ctrl+Wheel up', zoomWheelOut: 'Ctrl+Wheel down', navBack: 'Reading back (Alt+Left)', navForward: 'Reading forward (Alt+Right)',
         pdfPageOf: 'Page {current} / {total}',
         pdfPageLabel: 'Page {n}',
         pdfPages: '{n} pages',
         originalOnlyTitle: 'No original view available',
-        originalOnlyDesc: 'This reader shows original page layout only. Open a PDF, or a Word / PowerPoint file that can be converted to PDF.',
+        originalOnlyDesc: 'This reader shows original layout only. Open a PDF, a Word / PowerPoint file that can be converted to PDF, or a self-contained HTML document.',
+        searchPositionHtml: 'Located the matching paragraph in the HTML original. Search hits are not automatically highlighted.',
         pageMode: 'Page mode',
         singlePage: 'Single page',
         continuousPages: 'Continuous',
@@ -825,6 +882,20 @@ body[data-ds-dark-theme] .dsr-root{color-scheme:dark}
 .dsr-root :where(button,input,textarea,select){font:inherit;color:inherit}
 .dsr-root ::selection{background:var(--dsw-alias-bg-document-selection,rgba(59,130,246,.38))}
 .dsr-root :focus-visible{outline:2px solid var(--dsw-alias-brand-primary);outline-offset:2px}
+.dsr-root:fullscreen{width:100vw;height:100vh;max-width:none;max-height:none;background:var(--dsw-alias-bg-base)}
+.dsr-root.dsr-immersive{width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none}
+.dsr-root.dsr-immersive .dsr-header,
+.dsr-root.dsr-immersive .dsr-original-warnings,
+.dsr-root.dsr-immersive .dsr-original-bar,
+.dsr-root.dsr-immersive .dsr-original > .dsr-warning,
+.dsr-root.dsr-immersive .dsr-side-head,
+.dsr-root.dsr-immersive .dsr-side-tabs,
+.dsr-root.dsr-immersive .dsr-mode-box,
+.dsr-root.dsr-immersive .dsr-usage-bar,
+.dsr-root.dsr-immersive .dsr-translate-head,
+.dsr-root.dsr-immersive .dsr-translate-clear{display:none}
+.dsr-root.dsr-immersive .dsr-side{position:relative;top:auto;right:auto;bottom:auto;box-shadow:none}
+.dsr-root.dsr-immersive .dsr-scrim{display:none}
 .dsr-header{flex:none;position:relative;display:flex;align-items:center;gap:18px;height:62px;padding:0 22px;border-bottom:1px solid var(--dsw-alias-border-l1);background:var(--dsw-alias-bg-layer-1);z-index:8}
 .dsr-brand{display:flex;align-items:center;gap:10px;flex:none;min-width:0}
 .dsr-brand-mark{width:30px;height:30px;border-radius:9px;display:flex;align-items:center;justify-content:center;background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground,var(--dsw-alias-bg-base));flex:none;box-shadow:0 4px 14px color-mix(in srgb,var(--dsw-alias-brand-primary) 25%,transparent)}
@@ -1124,6 +1195,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-selection-btn:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent)}
 .dsr-selection-btn.primary{background:var(--dsw-alias-brand-primary);color:var(--dsw-alias-label-primary-foreground,var(--dsw-alias-bg-base))}
 .dsr-selection-btn.primary:hover{filter:brightness(.93)}
+.dsr-selection-btn:disabled{opacity:.42;cursor:not-allowed}
+.dsr-selection-btn:disabled:hover{background:transparent}
 .dsr-selection-sep{width:1px;height:17px;background:var(--dsw-alias-border-l1);margin:0 2px}
 .dsr-selection select{appearance:none;height:26px;border:0;border-radius:6px;background:transparent;font-size:10.5px;color:var(--dsw-alias-label-primary);max-width:82px;padding:0 4px;cursor:pointer}
 .dsr-selection select:hover{background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent);color:var(--dsw-alias-label-primary)}
@@ -1140,6 +1213,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-file-icon.pdf{color:var(--dsw-alias-state-error-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-error-primary) 28%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-state-error-primary) 7%,transparent)}
 .dsr-file-icon.word{color:var(--dsw-alias-brand-primary);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 28%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-brand-primary) 7%,transparent)}
 .dsr-file-icon.ppt{color:var(--dsw-alias-state-warn-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 28%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-state-warn-primary) 7%,transparent)}
+.dsr-file-icon.html{color:var(--dsw-alias-brand-primary);border-color:color-mix(in srgb,var(--dsw-alias-brand-primary) 28%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-brand-primary) 7%,transparent)}
 .dsr-file-icon.md{color:var(--dsw-alias-state-success-primary);border-color:color-mix(in srgb,var(--dsw-alias-state-success-primary) 28%,var(--dsw-alias-border-l1));background:color-mix(in srgb,var(--dsw-alias-state-success-primary) 7%,transparent)}
 .dsr-file-main{flex:1;min-width:0}
 .dsr-file-name{display:block;font-size:11.5px;font-weight:520;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1315,10 +1389,15 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-clip-empty{padding:22px 12px;text-align:center;font-size:10.5px;line-height:1.65;color:var(--dsw-alias-label-secondary)}
 .dsr-clip-row{display:flex;flex-direction:column;gap:6px;padding:7px;border:1px solid var(--dsw-alias-border-l1);border-radius:8px;margin-bottom:7px;background:var(--dsw-alias-bg-layer-1)}
 .dsr-clip-row:last-child{margin-bottom:0}
+.dsr-clip-row.is-text{padding:9px}
+.dsr-clip-text{appearance:none;display:block;width:100%;max-height:154px;overflow:auto;padding:0;border:0;background:transparent;color:var(--dsw-alias-label-primary);font:inherit;font-size:11px;line-height:1.65;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;cursor:pointer;scrollbar-width:thin}
+.dsr-clip-text:hover,.dsr-clip-text:focus-visible{color:var(--dsw-alias-brand-primary);outline:none}
+.dsr-clip-row.is-text .dsr-clip-meta{font-size:10px}
 .dsr-clip-thumb{width:100%;padding:0;border:0;border-radius:5px;background:var(--dsw-alias-bg-base);cursor:pointer;overflow:hidden;display:block}
 .dsr-clip-thumb:hover{box-shadow:0 0 0 1px var(--dsw-alias-brand-primary)}
 .dsr-clip-crop{display:block;position:relative;width:100%;overflow:hidden;background:var(--dsw-alias-bg-layer-2)}
 .dsr-clip-canvas{display:block;width:auto;height:auto;max-width:100%;max-height:var(--dsr-clip-image-max-height,220px);margin:0 auto}
+.dsr-clip-html-canvas{width:100%;height:auto}
 .dsr-clip-canvas.is-loading{min-height:32px;background:color-mix(in srgb,var(--dsw-alias-label-primary) 7%,transparent)}
 .dsr-clip-failed{display:flex;align-items:center;justify-content:center;height:72px;color:var(--dsw-alias-label-secondary)}
 .dsr-clip-meta{width:100%;min-width:0;display:flex;flex-direction:row;gap:8px;align-items:center;justify-content:space-between}
@@ -1371,6 +1450,13 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 .dsr-pdf-fallback .dsr-btn{height:29px;font-size:11px}
 .dsr-original-loading{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:9px;color:var(--dsw-alias-label-secondary);font-size:11.5px;text-align:center;padding:30px}
 .dsr-native-frame{flex:1;min-height:0;width:100%;border:0;background:var(--dsw-alias-bg-layer-2)}
+.dsr-html-original{background:var(--dsw-alias-bg-layer-2)}
+.dsr-html-frame{flex:1;min-height:0;width:100%;border:0;background:#fff;color-scheme:light}
+.dsr-html-stage{position:relative;flex:1;min-height:0;display:flex}
+.dsr-html-stage .dsr-original-loading{position:absolute;inset:0;background:var(--dsw-alias-bg-layer-1)}
+.dsr-evidence-html{position:relative;display:flex;min-height:320px;height:min(62vh,640px);border:1px solid var(--dsw-alias-border-l1);border-radius:8px;overflow:hidden;background:#fff}
+.dsr-evidence-frame{flex:1;width:100%;min-height:0;border:0;background:#fff;color-scheme:light}
+.dsr-evidence-html-loading{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:color-mix(in srgb,var(--dsw-alias-bg-base) 80%,transparent);color:var(--dsw-alias-label-secondary);font-size:11px;pointer-events:none}
 .dsr-toast-stack{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);z-index:1600;display:flex;flex-direction:column;align-items:center;gap:6px;max-width:calc(100vw - 32px);pointer-events:none}
 .dsr-toast{max-width:100%;padding:8px 14px;border-radius:8px;border:1px solid var(--dsw-alias-border-l2);background:var(--dsw-alias-bg-overlay);color:var(--dsw-alias-label-primary);font-size:11.5px;box-shadow:0 8px 26px color-mix(in srgb,var(--dsw-alias-label-primary) 20%,transparent);animation:dsr-toast-in .16s ease both}
 .dsr-crash{max-width:560px;margin:14vh auto 0;padding:26px;border:1px solid var(--dsw-alias-border-l1);border-radius:12px;background:var(--dsw-alias-bg-layer-1);text-align:center}
@@ -1551,9 +1637,21 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       }
       if (literal === '+' || (literal === '=' && !event.shiftKey)) return scope === 'reader' ? 'zoom-in' : null
       if (literal === '-' && !event.shiftKey) return scope === 'reader' ? 'zoom-out' : null
+      // The middle-dot key is the backquote key above Tab on the Chinese
+      // keyboard. Match its physical code too so it works across layouts and
+      // when Shift produces "~" instead of "·".
+      if ((scope === 'page' || scope === 'reader') &&
+          (event.code === 'Backquote' || literal === '·' || literal === '`' || literal === '~')) return 'immersive'
       if (event.shiftKey) return null
       if (scope === 'reader') return ({ arrowleft: 'previous-page', arrowright: 'next-page', arrowup: 'scroll-up', arrowdown: 'scroll-down', g: 'page-number' })[key] ?? null
       return ({ f: 'search', o: 'toc', q: 'ask', x: 'new-chat', c: 'explain', t: 'translate', e: 'highlight', r: 'note', z: 'clip' })[literal] ?? null
+    }
+
+    // Z only manages excerpts. E owns the highlight toggle (including removal).
+    // Without a selection Z opens or closes the excerpt window.
+    function clipShortcutIntent(selection) {
+      if (selection === null || selection === undefined) return 'toggle'
+      return 'save'
     }
 
     function bindReaderWheel(root, dispatch) {
@@ -1643,7 +1741,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
     }
 
     function focusPdf(root) {
-      root?.querySelector('.dsr-pdf-scroll')?.focus({ preventScroll: true })
+      const target = root?.querySelector('.dsr-pdf-scroll') ?? root?.querySelector('.dsr-html-frame')
+      target?.focus({ preventScroll: true })
     }
 
     /** Keep keyboard focus inside an open dialog and close it on Escape. */
@@ -2459,6 +2558,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       if (extension === 'pdf') return { label: 'PDF', cls: 'pdf' }
       if (extension === 'doc' || extension === 'docx') return { label: 'W', cls: 'word' }
       if (extension === 'ppt' || extension === 'pptx') return { label: 'P', cls: 'ppt' }
+      if (extension === 'html' || extension === 'htm') return { label: 'HTML', cls: 'html' }
       if (extension === 'md' || extension === 'markdown') return { label: 'MD', cls: 'md' }
       return { label: 'TXT', cls: '' }
     }
@@ -2481,11 +2581,143 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       return at === -1 ? '' : name.slice(at + 1).toLowerCase()
     }
 
-    const SUPPORTED_DOC_EXTENSIONS = new Set(['pdf', 'docx', 'pptx', 'doc', 'ppt'])
+    const HTML_DOC_EXTENSIONS = new Set(['html', 'htm'])
+    const SUPPORTED_DOC_EXTENSIONS = new Set(['pdf', 'docx', 'pptx', 'doc', 'ppt', ...HTML_DOC_EXTENSIONS])
     const MAX_REFERENCE_DOCS = 4
 
     function supportedDocument(path) {
       return SUPPORTED_DOC_EXTENSIONS.has(extensionOf(path))
+    }
+
+    /** A selection in the opaque iframe loses its DOM Range; recover a text block if the source anchor was absent. */
+    function blockForHtmlSelection(doc, selectedText) {
+      const needle = String(selectedText ?? '').replace(/\s+/g, ' ').trim()
+      if (doc === null || doc === undefined || needle === '' || !Array.isArray(doc.blocks)) return null
+      let best = null
+      let bestLength = Infinity
+      for (const block of doc.blocks) {
+        if (block === null || typeof block !== 'object' || typeof block.text !== 'string') continue
+        const haystack = block.text.replace(/\s+/g, ' ').trim()
+        if (haystack === needle || haystack.includes(needle)) {
+          if (haystack.length < bestLength) {
+            best = block
+            bestLength = haystack.length
+          }
+        }
+      }
+      return Number.isInteger(best?.id) ? best.id : null
+    }
+
+    /**
+     * The iframe is untrusted input. Accept only an ordered pair of anchored
+     * text offsets that point at blocks from the current document; discard any
+     * other fields from its postMessage payload before it reaches Host storage.
+     */
+    function normalizeHtmlAnchor(raw, doc = null) {
+      if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null
+      const validPoint = point => point !== null && typeof point === 'object' &&
+        Number.isSafeInteger(point.blockId) && point.blockId >= 0 &&
+        Number.isSafeInteger(point.offset) && point.offset >= 0
+      if (!validPoint(raw.start) || !validPoint(raw.end)) return null
+      if (raw.end.blockId < raw.start.blockId ||
+          (raw.end.blockId === raw.start.blockId && raw.end.offset <= raw.start.offset)) return null
+      if (Array.isArray(doc?.blocks)) {
+        if (!doc.blocks.some(block => block?.id === raw.start.blockId) ||
+            !doc.blocks.some(block => block?.id === raw.end.blockId)) return null
+      }
+      return {
+        start: { blockId: raw.start.blockId, offset: raw.start.offset },
+        end: { blockId: raw.end.blockId, offset: raw.end.offset },
+      }
+    }
+
+    /**
+     * An HTML region is normalized to the whole scrollable document, never to
+     * screen pixels. The iframe bridge uses the same shape; both sides reject
+     * malformed or out-of-bounds rectangles before one is painted or saved.
+     */
+    function normalizeHtmlRegion(raw) {
+      if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) return null
+      const x = Number(raw.x), y = Number(raw.y), width = Number(raw.width), height = Number(raw.height)
+      if (![x, y, width, height].every(Number.isFinite)) return null
+      if (x < 0 || y < 0 || width <= 0 || height <= 0 || x + width > 1 + 1e-6 || y + height > 1 + 1e-6) return null
+      const round = value => Math.round(Math.min(1, Math.max(0, value)) * 1e6) / 1e6
+      const floor = value => Math.floor(Math.min(1, Math.max(0, value)) * 1e6) / 1e6
+      let nx = round(x), ny = round(y), nw = round(width), nh = round(height)
+      if (nx + nw > 1) nw = floor(1 - nx)
+      if (ny + nh > 1) nh = floor(1 - ny)
+      const region = { x: nx, y: ny, width: nw, height: nh }
+      return region.width > 0 && region.height > 0 && region.x + region.width <= 1 && region.y + region.height <= 1
+        ? region
+        : null
+    }
+
+    /** Accept only a bounded raster produced by the sandboxed HTML bridge. */
+    function normalizeHtmlImage(raw) {
+      if (typeof raw !== 'string' || raw.length < 32 || raw.length > 2_000_000) return null
+      if (!/^data:image\/(?:png|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(raw)) return null
+      return raw
+    }
+
+    function htmlImageSize(raw) {
+      const value = Number(raw)
+      return Number.isSafeInteger(value) && value > 0 && value <= 4096 ? value : null
+    }
+
+    function sameHtmlAnchor(left, right) {
+      return Boolean(left && right &&
+        left.start?.blockId === right.start?.blockId && left.start?.offset === right.start?.offset &&
+        left.end?.blockId === right.end?.blockId && left.end?.offset === right.end?.offset)
+    }
+
+    function htmlAnchorContains(outer, inner) {
+      if (!outer || !inner) return false
+      const atOrAfter = (left, right) => left.blockId > right.blockId ||
+        (left.blockId === right.blockId && left.offset >= right.offset)
+      const atOrBefore = (left, right) => left.blockId < right.blockId ||
+        (left.blockId === right.blockId && left.offset <= right.offset)
+      return atOrAfter(inner.start, outer.start) && atOrBefore(inner.end, outer.end)
+    }
+
+    function htmlRegionOverlap(left, right) {
+      const one = normalizeHtmlRegion(left)
+      const two = normalizeHtmlRegion(right)
+      if (one === null || two === null) return 0
+      const width = Math.max(0, Math.min(one.x + one.width, two.x + two.width) - Math.max(one.x, two.x))
+      const height = Math.max(0, Math.min(one.y + one.height, two.y + two.height) - Math.max(one.y, two.y))
+      const intersection = width * height
+      const union = one.width * one.height + two.width * two.height - intersection
+      return union > 0 ? intersection / union : 0
+    }
+
+    function htmlRegionCovers(outer, inner) {
+      const one = normalizeHtmlRegion(outer)
+      const two = normalizeHtmlRegion(inner)
+      if (one === null || two === null) return 0
+      const width = Math.max(0, Math.min(one.x + one.width, two.x + two.width) - Math.max(one.x, two.x))
+      const height = Math.max(0, Math.min(one.y + one.height, two.y + two.height) - Math.max(one.y, two.y))
+      const area = two.width * two.height
+      return area > 0 ? width * height / area : 0
+    }
+
+    /** Existing highlights that the current selection would switch off. */
+    function matchingHighlights(annotations, selection) {
+      if (!Array.isArray(annotations) || selection === null || selection === undefined) return []
+      const highlights = annotations.filter(item => item?.type === 'highlight')
+      if (selection.htmlRegion) {
+        const selected = normalizeHtmlRegion(selection.htmlRegion)
+        if (selected === null) return []
+        return highlights.filter(item => item.htmlRegion &&
+          (htmlRegionOverlap(selected, item.htmlRegion) >= 0.85 || htmlRegionCovers(item.htmlRegion, selected) >= 0.85))
+      }
+      if (selection.source === 'html' && selection.htmlAnchor) {
+        return highlights.filter(item => item.htmlAnchor && htmlAnchorContains(item.htmlAnchor, selection.htmlAnchor))
+      }
+      if (selection.source === 'region' && selection.crop && Number.isInteger(selection.pdfPage)) {
+        return highlights.filter(item => !item.htmlAnchor && !item.htmlRegion && item.pdfPage === selection.pdfPage &&
+          item.crop && (htmlRegionOverlap(item.crop, selection.crop) >= 0.85 || htmlRegionCovers(item.crop, selection.crop) >= 0.85))
+      }
+      return []
     }
 
     /** A freshly typed "@" (or full-width ＠) opens the picker at a word boundary. */
@@ -2695,6 +2927,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       return { quotes: [{
         id: uid(), text, blockId: message.blockId ?? null, page: message.page ?? null,
         pdfPage: message.pdfPage ?? null, crop: message.crop ?? null,
+        ...(normalizeHtmlRegion(message.htmlRegion) ? { htmlRegion: normalizeHtmlRegion(message.htmlRegion) } : {}),
         source: text === '' ? 'region' : 'text',
       }] }
     }
@@ -2711,14 +2944,19 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
     function quoteFromSelection(selected) {
       const text = typeof selected.text === 'string' ? selected.text : ''
       const crop = selected.crop !== null && typeof selected.crop === 'object' ? selected.crop : null
+      const htmlRegion = normalizeHtmlRegion(selected.htmlRegion)
       return {
         id: uid(), text, blockId: selected.blockId ?? null,
         page: selected.page ?? null, pdfPage: selected.pdfPage ?? null, crop,
-        source: selected.source === 'region' || (text === '' && crop !== null) ? 'region' : 'text',
+        ...(htmlRegion ? { htmlRegion } : {}),
+        source: selected.source === 'region' || htmlRegion !== null || (text === '' && crop !== null) ? 'region' : 'text',
       }
     }
     function sameQuote(a, b) {
       if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') return false
+      if (a.htmlRegion != null || b.htmlRegion != null) {
+        return a.htmlRegion != null && b.htmlRegion != null && htmlRegionOverlap(a.htmlRegion, b.htmlRegion) >= 0.85
+      }
       if ((a.pdfPage ?? null) !== (b.pdfPage ?? null)) return false
       const left = String(a.text ?? '').trim()
       const right = String(b.text ?? '').trim()
@@ -3111,6 +3349,11 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           return [h('path', { key: 'a', d: 'M14 4h6v6M20 4l-8 8M19 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1h5' })]
         case 'panel':
           return [h('rect', { key: 'a', x: '3', y: '4', width: '18', height: '16', rx: '2' }), h('path', { key: 'b', d: 'M14 4v16' })]
+        case 'immersive':
+          return [
+            h('path', { key: 'a', d: 'M8 4H4v4M16 4h4v4M20 16v4h-4M8 20H4v-4' }),
+            h('path', { key: 'b', d: 'M8 9h8v6H8z' }),
+          ]
         case 'file':
           return [h('path', { key: 'a', d: 'M6 3h8l4 4v14H6V3Z' }), h('path', { key: 'b', d: 'M14 3v5h4' })]
         case 'search':
@@ -3577,6 +3820,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       { id: 'pdf', label: 'typePdf', extensions: ['pdf'] },
       { id: 'word', label: 'typeWord', extensions: ['doc', 'docx'] },
       { id: 'powerpoint', label: 'typePowerpoint', extensions: ['ppt', 'pptx'] },
+      { id: 'html', label: 'typeHtml', extensions: ['html', 'htm'] },
     ]
     const FILE_BROWSER_PLACES = {
       desktop: { label: 'placeDesktop', icon: 'desktop' },
@@ -5546,7 +5790,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         ),
         translations.length > 0
           ? h('div', { style: { padding: '0 12px 10px', display: 'flex', justifyContent: 'flex-end' } },
-            h('button', { type: 'button', className: 'dsr-mini-btn', onClick: onClear }, t('clearTranslations'))
+            h('button', { type: 'button', className: 'dsr-mini-btn dsr-translate-clear', onClick: onClear }, t('clearTranslations'))
           )
           : null
       )
@@ -5736,7 +5980,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     // ── top bar / hero ───────────────────────────────────────────────────────
 
-    function TopBar({ doc, t, chatOpen, setChatOpen, onOpen, onToc, onBack, progress, activePage, pages, onSearch, onClips, clipsOpen, clipsCount, onDiagnostics, activityButton }) {
+    function TopBar({ doc, t, chatOpen, setChatOpen, onOpen, onToc, onBack, progress, activePage, pages, onSearch, onClips, clipsOpen, clipsCount, onDiagnostics, activityButton, onImmersive }) {
       const searchable = doc !== null && ((doc.blocks?.length ?? 0) > 0 || (doc.toc?.length ?? 0) > 0)
       const tocAvailable = (doc?.toc?.length ?? 0) > 0
       const tocPending = doc !== null && doc.canPreview && !tocAvailable && doc.extraction === 'pending'
@@ -5768,12 +6012,12 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             ? h('button', {
               type: 'button',
               className: cls('dsr-icon-btn', clipsOpen && 'is-active'),
-              title: t('clipsHint'),
+              title: t(HTML_DOC_EXTENSIONS.has(doc.extension) ? 'clipsHintHtml' : 'clipsHint'),
               'aria-label': t('clips'),
               'aria-expanded': clipsOpen,
               onClick: onClips,
             },
-              h(Icon, { name: 'crop', size: 15 }),
+              h(Icon, { name: HTML_DOC_EXTENSIONS.has(doc.extension) ? 'document' : 'crop', size: 15 }),
               clipsCount > 0 ? h('span', { className: 'dsr-icon-count' }, clipsCount > 99 ? '99+' : clipsCount) : null)
             : null,
           doc !== null
@@ -5805,6 +6049,15 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
               onClick: () => setChatOpen(value => !value),
             }, h(Icon, { name: 'chat', size: 15 }))
             : null,
+          doc !== null && doc.canPreview
+            ? h('button', {
+              type: 'button',
+              className: 'dsr-icon-btn',
+              title: t('immersiveHint'),
+              'aria-label': t('immersive'),
+              onClick: onImmersive,
+            }, h(Icon, { name: 'immersive', size: 15 }))
+            : null,
           activityButton,
           h('button', { type: 'button', className: 'dsr-icon-btn', onClick: onDiagnostics, title: t('diagnostics'), 'aria-label': t('diagnostics') },
             h(Icon, { name: 'info', size: 15 })
@@ -5829,6 +6082,10 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
     const CLIP_PANEL_MIN_HEIGHT = 80
     const CLIP_SINGLE_IMAGE_MAX_HEIGHT = 320
     const CLIP_MULTI_IMAGE_MAX_HEIGHT = 220
+    const HTML_CLIP_PANEL_MIN_WIDTH = 280
+    const HTML_CLIP_PANEL_MAX_WIDTH = 720
+    const HTML_CLIP_SINGLE_IMAGE_MAX_HEIGHT = 480
+    const HTML_CLIP_MULTI_IMAGE_MAX_HEIGHT = 300
     const CLIP_MIN_IMAGE_HEIGHT = 32
     const CLIP_IMAGE_TARGET_WIDTH = 1280
     const CLIP_IMAGE_CANVAS_MAX_WIDTH = 1600
@@ -5844,26 +6101,30 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
      * Size the excerpt card to its content. Only the newest two excerpts
      * determine the visible frame; older ones stay in the scroll area.
      */
-    function clipPanelFit(aspects, viewportWidth = 1280, maxImageHeight) {
+    function clipPanelFit(aspects, viewportWidth = 1280, maxImageHeight, htmlImages = false) {
       const visible = Array.isArray(aspects) ? aspects.slice(0, 2) : []
-      const heightCeiling = visible.length <= 1
-        ? CLIP_SINGLE_IMAGE_MAX_HEIGHT
-        : CLIP_MULTI_IMAGE_MAX_HEIGHT
+      const heightCeiling = htmlImages
+        ? (visible.length <= 1 ? HTML_CLIP_SINGLE_IMAGE_MAX_HEIGHT : HTML_CLIP_MULTI_IMAGE_MAX_HEIGHT)
+        : (visible.length <= 1 ? CLIP_SINGLE_IMAGE_MAX_HEIGHT : CLIP_MULTI_IMAGE_MAX_HEIGHT)
       const heightCap = Number.isFinite(maxImageHeight) && maxImageHeight > 0
         ? Math.min(heightCeiling, Math.max(1, maxImageHeight))
         : heightCeiling
-      const viewportMax = Math.max(CLIP_PANEL_MIN_WIDTH, viewportWidth - CARD_MARGIN * 2)
+      const maxPanelWidth = htmlImages ? HTML_CLIP_PANEL_MAX_WIDTH : CLIP_PANEL_MAX_WIDTH
+      const minPanelWidth = htmlImages
+        ? Math.min(HTML_CLIP_PANEL_MIN_WIDTH, Math.max(CLIP_PANEL_MIN_WIDTH, viewportWidth - CARD_MARGIN * 2))
+        : CLIP_PANEL_MIN_WIDTH
+      const viewportMax = Math.max(minPanelWidth, viewportWidth - CARD_MARGIN * 2)
       if (visible.length === 0) {
         return { width: Math.min(CLIP_PANEL_EMPTY_WIDTH, viewportMax), maxImageHeight: heightCap }
       }
-      const maxImageWidth = CLIP_PANEL_MAX_WIDTH - CLIP_PANEL_FRAME_WIDTH
+      const maxImageWidth = maxPanelWidth - CLIP_PANEL_FRAME_WIDTH
       // Use the narrowest visible image's ideal width. With a shared frame,
       // both images can then fill the same column width (instead of making
       // the narrower one look lost inside a wide blank row).
       const imageWidth = Math.min(...visible.map(aspect => Math.min(maxImageWidth, heightCap * clipAspect(aspect))))
-      const maxWidth = Math.min(CLIP_PANEL_MAX_WIDTH, viewportMax)
+      const maxWidth = Math.min(maxPanelWidth, viewportMax)
       return {
-        width: Math.min(maxWidth, Math.max(CLIP_PANEL_MIN_WIDTH, Math.round(imageWidth + CLIP_PANEL_FRAME_WIDTH))),
+        width: Math.min(maxWidth, Math.max(minPanelWidth, Math.round(imageWidth + CLIP_PANEL_FRAME_WIDTH))),
         maxImageHeight: heightCap,
       }
     }
@@ -5881,7 +6142,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
      * The inline width/overflow overrides are restored before returning; the
      * caller commits the returned geometry through its floating-card state.
      */
-    function clipPanelFrame(root, aspects, clipCount, viewportWidth = 1280, viewportHeight = 800) {
+    function clipPanelFrame(root, aspects, clipCount, viewportWidth = 1280, viewportHeight = 800, htmlImages = false) {
       const list = root?.querySelector?.('.dsr-clip-list')
       const header = root?.querySelector?.('.dsr-clip-head')
       if (!root || !list || !header) return null
@@ -5894,13 +6155,16 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const rootStyle = getComputedStyle(root)
       const borderHeight = (parseFloat(rootStyle.borderTopWidth) || 0) + (parseFloat(rootStyle.borderBottomWidth) || 0)
       const measure = heightCap => {
-        const fitted = clipPanelFit(aspects, viewportWidth, heightCap)
+        const fitted = clipPanelFit(aspects, viewportWidth, heightCap, htmlImages)
         root.style.width = `${fitted.width}px`
         root.style.setProperty('--dsr-clip-image-max-height', `${fitted.maxImageHeight}px`)
         const scrollbarWidth = clipCount > 2 ? Math.max(0, list.offsetWidth - list.clientWidth) : 0
+        const minWidth = htmlImages
+          ? Math.min(HTML_CLIP_PANEL_MIN_WIDTH, Math.max(CLIP_PANEL_MIN_WIDTH, viewportWidth - CARD_MARGIN * 2))
+          : CLIP_PANEL_MIN_WIDTH
         const width = Math.min(
           fitted.width + scrollbarWidth,
-          Math.max(CLIP_PANEL_MIN_WIDTH, viewportWidth - CARD_MARGIN * 2)
+          Math.max(minWidth, viewportWidth - CARD_MARGIN * 2)
         )
         root.style.width = `${width}px`
         const listRect = list.getBoundingClientRect()
@@ -5926,7 +6190,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         const height = clipCount > 2 ? Math.floor(measuredHeight) : Math.ceil(measuredHeight)
         return { width, height, maxImageHeight: fitted.maxImageHeight }
       }
-      let frame = measure(clipPanelFit(aspects, viewportWidth).maxImageHeight)
+      let frame = measure(clipPanelFit(aspects, viewportWidth, undefined, htmlImages).maxImageHeight)
       const availableHeight = Math.max(1, viewportHeight - CARD_MARGIN * 2)
       if (clipCount > 0 && frame.height > availableHeight) {
         // Short windows must still show all current images (up to two) in
@@ -6023,6 +6287,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
     }
 
     function ClipPanel({ doc, t, clips, onClose, onJump, onRemove, onClear }) {
+      const htmlClips = HTML_DOC_EXTENSIONS.has(doc.extension)
       const anchorRightRef = useRef(null)
       const anchorNeedsSaveRef = useRef(false)
       if (anchorRightRef.current === null) {
@@ -6041,9 +6306,15 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         writeStore('card.clips.anchorRight', anchorRightRef.current)
         anchorNeedsSaveRef.current = false
       }, [])
-      const initialWidth = clipPanelFit(clips.slice(0, 2).map(clip => clip.aspect), typeof window === 'undefined' ? 1280 : window.innerWidth).width
+      const initialFit = clipPanelFit(
+        clips.slice(0, 2).map(clip => clip.aspect),
+        typeof window === 'undefined' ? 1280 : window.innerWidth,
+        undefined,
+        htmlClips
+      )
+      const initialWidth = initialFit.width
       const card = useFloatingCard('clips', {
-        initial: () => defaultCardRect(initialWidth, clips.length > 0 ? 420 : 160),
+        initial: () => defaultCardRect(initialWidth, clips.length > 0 ? (htmlClips ? 520 : 420) : (htmlClips ? 190 : 160)),
         minWidth: CLIP_PANEL_MIN_WIDTH,
         minHeight: CLIP_PANEL_MIN_HEIGHT,
         onUserChange: (nextRect, mode, moved) => {
@@ -6079,7 +6350,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const visibleAspects = clips.slice(0, 2).map(clip => aspects[clip.id] ?? clip.aspect)
       visibleClipIdsRef.current = clips.slice(0, 2).map(clip => clip.id)
       const visibleAspectKey = visibleAspects.map(clipAspect).join('|')
-      const fallbackFit = clipPanelFit(visibleAspects, typeof window === 'undefined' ? 1280 : window.innerWidth)
+      const fallbackFit = clipPanelFit(visibleAspects, typeof window === 'undefined' ? 1280 : window.innerWidth, undefined, htmlClips)
 
       useLayoutEffect(() => {
         const root = rootRef.current
@@ -6096,7 +6367,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           clips.slice(0, 2).map(clip => aspects[clip.id] ?? clip.aspect),
           clips.length,
           window.innerWidth,
-          window.innerHeight
+          window.innerHeight,
+          htmlClips
         )
         if (frame === null) return
         setImageHeight(previous => previous === frame.maxImageHeight ? previous : frame.maxImageHeight)
@@ -6111,18 +6383,18 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         if (next.x !== rect.x || next.y !== rect.y || next.width !== rect.width || next.height !== rect.height) {
           card.updateRect(next)
         }
-      }, [clips, visibleAspectKey, mediaVersion, viewportVersion, card.rect === null, card.updateRect])
+      }, [htmlClips, clips, visibleAspectKey, mediaVersion, viewportVersion, card.rect === null, card.updateRect])
 
       return h('div', {
         ref: rootRef,
         className: 'dsr-clip-card',
         style: { ...card.style, '--dsr-clip-image-max-height': `${imageHeight ?? fallbackFit.maxImageHeight}px` },
         role: 'region',
-        'aria-label': t('clipsTitle'),
+        'aria-label': t(htmlClips ? 'clipsTitleHtml' : 'clipsTitle'),
       },
         h('div', { className: 'dsr-clip-head', ...card.moveProps },
           h(Icon, { name: 'crop', size: 13 }),
-          h('strong', null, t('clipsTitle')),
+          h('strong', null, t(htmlClips ? 'clipsTitleHtml' : 'clipsTitle')),
           clips.length > 0 ? h('span', { className: 'dsr-clip-count' }, tr(t, 'clipsCount', { n: clips.length })) : null,
           h('button', { type: 'button', className: 'dsr-icon-btn', disabled: clips.length === 0, title: t('clipsClear'), 'aria-label': t('clipsClear'), onClick: onClear }, h(Icon, { name: 'trash', size: 12 })),
           h('button', { type: 'button', className: 'dsr-icon-btn', title: t('close'), 'aria-label': t('close'), onClick: onClose }, h(Icon, { name: 'close', size: 13 })),
@@ -6130,8 +6402,35 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         ),
         h('div', { className: 'dsr-clip-list' },
           clips.length === 0
-            ? h('div', { className: 'dsr-clip-empty' }, t('clipsEmpty'))
-            : clips.map(clip => h('div', { key: clip.id, className: 'dsr-clip-row' },
+            ? h('div', { className: 'dsr-clip-empty' }, t(HTML_DOC_EXTENSIONS.has(doc.extension) ? 'clipsEmptyHtml' : 'clipsEmpty'))
+            : htmlClips
+              ? clips.map(clip => {
+                const image = clip.kind === 'html-region' ? normalizeHtmlImage(clip.htmlImage) : null
+                const meta = h('div', { className: 'dsr-clip-meta' },
+                  h('button', { type: 'button', className: 'dsr-clip-page', title: t('clipsJumpHtml'), onClick: () => onJump(clip) },
+                    (doc.pages?.[clip.page]?.label || t('htmlOriginalLabel')) + (clip.htmlRegion ? ' · ' + t('htmlRegionLabel') : '')),
+                  h('button', { type: 'button', className: 'dsr-mini-btn', title: t('clipsRemove'), 'aria-label': t('clipsRemove'), onClick: () => onRemove(clip.id) }, h(Icon, { name: 'trash', size: 10 }), t('clipsRemove'))
+                )
+                if (image !== null) {
+                  const imageWidth = htmlImageSize(clip.imageWidth)
+                  const imageHeight = htmlImageSize(clip.imageHeight)
+                  const aspect = clipAspect(imageWidth !== null && imageHeight !== null ? imageWidth / imageHeight : clip.aspect)
+                  return h('div', { key: clip.id, className: 'dsr-clip-row is-image is-html-region' },
+                    h('button', { type: 'button', className: 'dsr-clip-thumb', title: t('clipsJumpHtml'), 'aria-label': t('quoteRegionOnly'), onClick: () => onJump(clip) },
+                      h('img', {
+                        className: 'dsr-clip-canvas dsr-clip-html-canvas', src: image, alt: t('quoteRegionOnly'), draggable: false,
+                        width: imageWidth ?? undefined, height: imageHeight ?? undefined,
+                        style: { maxWidth: `calc(var(--dsr-clip-image-max-height, 320px) * ${aspect.toFixed(4)})` },
+                      })),
+                    meta
+                  )
+                }
+                return h('div', { key: clip.id, className: cls('dsr-clip-row', 'is-text', clip.htmlRegion && 'is-html-region') },
+                  h('button', { type: 'button', className: 'dsr-clip-text', title: clip.text || t('htmlRegionClip'), onClick: () => onJump(clip) }, clip.text || t('htmlRegionClip')),
+                  meta
+                )
+              })
+              : clips.map(clip => h('div', { key: clip.id, className: 'dsr-clip-row' },
               h('button', { type: 'button', className: 'dsr-clip-thumb', title: t('clipsJump'), 'aria-label': t('clipsJump'), onClick: () => onJump(clip) },
                 h(ClipThumb, {
                   docId: doc.id, clip, t,
@@ -6376,38 +6675,44 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     // ── selection toolbar ────────────────────────────────────────────────────
 
-    function SelectionBar({ selection, t, targetLanguage, setTargetLanguage, onTranslate, onAsk, onExplain, onHighlight, onNote, onClip }) {
+    function SelectionBar({ selection, t, targetLanguage, setTargetLanguage, onTranslate, onAsk, onExplain, onHighlight, onNote, onClip, highlighted = false }) {
       const [lang, setLang] = useState(targetLanguage)
       useEffect(() => { setLang(targetLanguage) }, [targetLanguage])
       const top = selection.rect.top > 82 ? selection.rect.top - 44 : selection.rect.bottom + 10
       const left = Math.min(Math.max(selection.rect.left + selection.rect.width / 2, 150), window.innerWidth - 150)
       const keepSelection = event => event.preventDefault()
+      const html = selection.source === 'html'
+      const anchorUnavailable = html && selection.htmlAnchor === null
+      const unavailableTitle = anchorUnavailable ? t('htmlHighlightUnavailable') : undefined
+      const regionNoText = Boolean(selection.htmlRegion) && String(selection.text ?? '').trim() === ''
+      const regionTitle = regionNoText ? t('htmlRegionNoText') : undefined
       return h('div', {
         className: 'dsr-selection',
         style: { top, left, transform: 'translateX(-50%)' },
         role: 'toolbar',
         'aria-label': t('selectionTranslate'),
       },
-        h('button', { type: 'button', className: 'dsr-selection-btn primary', title: t('selectionTranslate') + ' (T)', onMouseDown: keepSelection, onClick: () => onTranslate(lang) },
+        h('button', { type: 'button', className: 'dsr-selection-btn primary', disabled: regionNoText, title: regionTitle || t('selectionTranslate') + ' (T)', onMouseDown: keepSelection, onClick: () => onTranslate(lang) },
           h(Icon, { name: 'translate', size: 13 }), t('selectionTranslate')),
         h('select', {
           value: lang,
           'aria-label': t('targetLanguage'),
+          disabled: regionNoText,
           onChange: event => {
             setLang(event.target.value)
             setTargetLanguage(event.target.value)
           },
         }, TARGET_LANGUAGES.map(([value, zhLabel, enLabel]) => h('option', { key: value, value }, t('source') === 'Source' ? enLabel : zhLabel))),
-        selection.source === 'region'
+        selection.source === 'region' || html
           ? h('button', { type: 'button', className: 'dsr-selection-btn', title: t('selectionClip') + ' (Z)', onMouseDown: keepSelection, onClick: onClip },
             h(Icon, { name: 'crop', size: 13 }), t('selectionClip'))
           : null,
-        h('button', { type: 'button', className: 'dsr-selection-btn', title: t('highlight') + ' (E)', onMouseDown: keepSelection, onClick: onHighlight }, t('highlight')),
-        h('button', { type: 'button', className: 'dsr-selection-btn', title: t('addNote') + ' (R)', onMouseDown: keepSelection, onClick: onNote }, t('addNote')),
+        h('button', { type: 'button', className: 'dsr-selection-btn', disabled: anchorUnavailable, title: unavailableTitle || (highlighted ? t('removeHighlight') : t('highlight')) + ' (E)', onMouseDown: keepSelection, onClick: onHighlight }, highlighted ? t('removeHighlight') : t('highlight')),
+        h('button', { type: 'button', className: 'dsr-selection-btn', disabled: anchorUnavailable, title: unavailableTitle || t('addNote') + ' (R)', onMouseDown: keepSelection, onClick: onNote }, t('addNote')),
         h('span', { className: 'dsr-selection-sep', 'aria-hidden': true }),
-        h('button', { type: 'button', className: 'dsr-selection-btn', title: t('selectionAsk') + ' (Q)', onMouseDown: keepSelection, onClick: onAsk },
+        h('button', { type: 'button', className: 'dsr-selection-btn', disabled: regionNoText, title: regionTitle || t('selectionAsk') + ' (Q)', onMouseDown: keepSelection, onClick: onAsk },
           h(Icon, { name: 'chat', size: 13 }), t('selectionAsk')),
-        h('button', { type: 'button', className: 'dsr-selection-btn', title: t('selectionExplain') + ' (C)', onMouseDown: keepSelection, onClick: onExplain },
+        h('button', { type: 'button', className: 'dsr-selection-btn', disabled: regionNoText, title: regionTitle || t('selectionExplain') + ' (C)', onMouseDown: keepSelection, onClick: onExplain },
           h(Icon, { name: 'spark', size: 13 }), t('selectionExplain'))
       )
     }
@@ -6912,6 +7217,238 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
               numbering ? h('button', { type: 'button', className: 'dsr-btn', disabled: saving, onClick: () => void save(true) }, t('numberingReset')) : null,
               h('button', { type: 'button', className: 'dsr-btn', disabled: saving, onClick: close }, t('cancel'))))
         ))
+    }
+
+    function HtmlOriginalView({ doc, t, annotations, onNotes, onSelect, onPositionBlock, onProgress, controlsRef, jumpRequest, onShortcutRelease, clearSelectionToken }) {
+      const frameRef = useRef(null)
+      const bridgeCapabilityRef = useRef('')
+      const annotationsRef = useRef(annotations)
+      annotationsRef.current = annotations
+      const loadedRef = useRef(false)
+      const restoredRef = useRef(false)
+      const pendingJumpRef = useRef(null)
+      const pendingRestoreRef = useRef(readingPosition(doc.readerPosition, 1) ?? loadReadingPosition(doc.path))
+      const [loaded, setLoaded] = useState(false)
+      const [positionWarning, setPositionWarning] = useState(doc.readerPositionWarning === true)
+      const positionWriterRef = useRef(null)
+      if (positionWriterRef.current === null) {
+        positionWriterRef.current = readingPositionWriter(position => {
+          persistReadingPosition(doc.id, doc.path, position, warning => setPositionWarning(warning))
+        }, 220)
+      }
+      const postToFrame = useCallback(message => {
+        try { frameRef.current?.contentWindow?.postMessage({ channel: HTML_CHANNEL, ...message }, '*') } catch { /* frame not ready */ }
+      }, [])
+      const postAnnotations = useCallback(() => {
+        const items = (Array.isArray(annotationsRef.current) ? annotationsRef.current : [])
+          .filter(item => item?.htmlAnchor || item?.htmlRegion)
+          .map(item => ({ id: item.id, anchor: item.htmlAnchor ?? null, region: item.htmlRegion ?? null }))
+        postToFrame({ type: 'annotations', items })
+      }, [postToFrame])
+
+      const restoreAndJump = useCallback(() => {
+        if (!restoredRef.current) {
+          restoredRef.current = true
+          const saved = pendingRestoreRef.current
+          if (saved !== null && saved.y > 0) postToFrame({ type: 'restore', y: saved.y })
+        }
+        const pending = pendingJumpRef.current
+        if (pending !== null && (Number.isInteger(pending.blockId) || pending.htmlAnchor !== null || pending.htmlRegion !== null)) {
+          postToFrame({
+            type: 'jump', blockId: pending.blockId,
+            anchor: normalizeHtmlAnchor(pending.htmlAnchor, doc),
+            region: normalizeHtmlRegion(pending.htmlRegion),
+          })
+        }
+        postToFrame({ type: 'snapshot' })
+      }, [doc, postToFrame])
+
+      useEffect(() => {
+        const onMessage = event => {
+          const frame = frameRef.current
+          if (frame === null || event.source !== frame.contentWindow) return
+          const data = event.data
+          if (data === null || typeof data !== 'object' || data.channel !== HTML_CHANNEL) return
+          if (data.type === 'ready') {
+            if (typeof data.capability !== 'string' || data.capability.length < 16) return
+            // A same-frame navigation or reload creates a new bridge and a new
+            // capability. Adopt the latest ready value; this value correlates
+            // messages with one bridge instance, not a security boundary
+            // against scripts already running inside the document.
+            bridgeCapabilityRef.current = data.capability
+            loadedRef.current = true
+            setLoaded(true)
+            restoreAndJump()
+            postAnnotations()
+            return
+          }
+          if (bridgeCapabilityRef.current === '' || data.capability !== bridgeCapabilityRef.current) return
+          if (data.type === 'shortcut') {
+            if (data.phase === 'keyup') {
+              onShortcutRelease?.(
+                typeof data.code === 'string' ? data.code : '',
+                typeof data.key === 'string' ? data.key : '',
+              )
+              return
+            }
+            if (data.phase !== 'keydown' || typeof data.key !== 'string' || data.key.length > 32) return
+            // Re-enter the reader's ordinary keyboard path with a synthetic
+            // event on the iframe element. The actual keyboard focus remains
+            // inside the sandboxed document; only its allowed command is
+            // carried across the postMessage boundary.
+            try {
+              frame.dispatchEvent(new KeyboardEvent('keydown', {
+                key: data.key,
+                code: typeof data.code === 'string' ? data.code.slice(0, 32) : '',
+                altKey: data.altKey === true,
+                ctrlKey: data.ctrlKey === true,
+                metaKey: data.metaKey === true,
+                shiftKey: data.shiftKey === true,
+                repeat: data.repeat === true,
+                bubbles: true,
+                cancelable: true,
+              }))
+            } catch { /* an old browser without KeyboardEvent construction */ }
+            return
+          }
+          if (data.type === 'position') {
+            const y = Number(data.y)
+            if (Number.isFinite(y)) {
+              const fraction = Math.min(1, Math.max(0, y))
+              onProgress?.(Math.round(fraction * 100))
+              positionWriterRef.current?.record({ version: 1, pageNumber: 1, x: 0, y: fraction })
+            }
+            const blockId = Number(data.blockId)
+            if (Number.isInteger(blockId) && blockId >= 0 && blockId < doc.blocks.length) onPositionBlock?.(blockId)
+            return
+          }
+          if (data.type === 'selection') {
+            const raw = data.selection
+            if (raw === null || typeof raw !== 'object' || Array.isArray(raw)) { onSelect?.(null); return }
+            const htmlRegion = normalizeHtmlRegion(raw.region)
+            if (typeof raw.text !== 'string' && htmlRegion === null) { onSelect?.(null); return }
+            const text = typeof raw.text === 'string' ? raw.text.replace(/\u00a0/g, ' ').trim().slice(0, MAX_SELECTION) : ''
+            const frameRect = frame.getBoundingClientRect()
+            const sourceRect = raw.rect !== null && typeof raw.rect === 'object' ? raw.rect : {}
+            const width = Math.max(0, Math.min(frameRect.width, Number(sourceRect.width) || 0))
+            const height = Math.max(0, Math.min(frameRect.height, Number(sourceRect.height) || 0))
+            if (!(width > 0 && height > 0)) { onSelect?.(null); return }
+            const sourceTop = Math.min(frameRect.height - height, Math.max(0, Number(sourceRect.top) || 0))
+            const sourceLeft = Math.min(frameRect.width - width, Math.max(0, Number(sourceRect.left) || 0))
+            const top = frameRect.top + sourceTop
+            const left = frameRect.left + sourceLeft
+            const rect = { top, left, width, height, bottom: top + height }
+            if (htmlRegion !== null) {
+              const htmlImage = normalizeHtmlImage(raw.image)
+              const imageInvalid = raw.image !== undefined && raw.image !== null && htmlImage === null
+              let blockId = Number(raw.blockId)
+              if (!Number.isInteger(blockId) || blockId < 0 || blockId >= doc.blocks.length) {
+                blockId = blockForHtmlSelection(doc, text) ?? 0
+              }
+              const block = doc.blocks[blockId] ?? doc.blocks[0]
+              onSelect?.({
+                text, blockId: block?.id ?? 0, page: block?.page ?? 0, pdfPage: null, crop: undefined,
+                htmlAnchor: null, htmlRegion, rect, source: 'region',
+                htmlImage, htmlImagePending: raw.imagePending === true && htmlImage === null,
+                htmlImageError: raw.imageError === true || imageInvalid,
+                htmlImageWidth: htmlImageSize(raw.imageWidth), htmlImageHeight: htmlImageSize(raw.imageHeight),
+                truncated: raw.truncated === true || String(raw.text ?? '').length > MAX_SELECTION,
+              })
+              return
+            }
+            if (text.length < 2) { onSelect?.(null); return }
+            const htmlAnchor = normalizeHtmlAnchor(raw.anchor, doc)
+            let blockId = htmlAnchor ? htmlAnchor.start.blockId : Number(raw.blockId)
+            if (!Number.isInteger(blockId) || blockId < 0 || blockId >= doc.blocks.length) {
+              blockId = htmlAnchor?.start.blockId ?? blockForHtmlSelection(doc, text) ?? 0
+            }
+            const block = doc.blocks[blockId] ?? doc.blocks[0]
+            onSelect?.({
+              text, blockId: block?.id ?? 0, page: block?.page ?? 0, pdfPage: null, crop: undefined,
+              htmlAnchor, rect, source: 'html',
+              truncated: raw.truncated === true || raw.text.length > MAX_SELECTION,
+            })
+          }
+        }
+        window.addEventListener('message', onMessage)
+        return () => window.removeEventListener('message', onMessage)
+      }, [doc.blocks, onPositionBlock, onProgress, onSelect, onShortcutRelease, postAnnotations, restoreAndJump])
+
+      useEffect(() => {
+        if (jumpRequest === null || jumpRequest === undefined ||
+            (!Number.isInteger(jumpRequest.blockId) && jumpRequest.htmlAnchor === undefined && jumpRequest.htmlRegion === undefined)) return
+        const pending = {
+          ...jumpRequest,
+          htmlAnchor: normalizeHtmlAnchor(jumpRequest.htmlAnchor, doc),
+          htmlRegion: normalizeHtmlRegion(jumpRequest.htmlRegion),
+        }
+        pendingJumpRef.current = pending
+        if (loadedRef.current) postToFrame({ type: 'jump', blockId: pending.blockId, anchor: pending.htmlAnchor, region: pending.htmlRegion })
+      }, [jumpRequest?.token, jumpRequest?.blockId, jumpRequest?.htmlAnchor, jumpRequest?.htmlRegion, postToFrame, doc])
+
+      useEffect(() => {
+        if (!loadedRef.current) return
+        postAnnotations()
+      }, [annotations, postAnnotations])
+
+      useEffect(() => {
+        if (clearSelectionToken > 0) postToFrame({ type: 'clear-selection' })
+      }, [clearSelectionToken, postToFrame])
+
+      useEffect(() => {
+        const control = command => {
+          if (command === 'flush-position') {
+            positionWriterRef.current?.flush()
+            return true
+          }
+          if (command === 'scroll-up' || command === 'scroll-down') {
+            const height = frameRef.current?.clientHeight || window.innerHeight
+            postToFrame({ type: 'scroll', delta: (command === 'scroll-down' ? 1 : -1) * Math.max(240, Math.round(height * 0.8)) })
+            return true
+          }
+          return false
+        }
+        controlsRef.current = control
+        return () => { if (controlsRef.current === control) controlsRef.current = null }
+      }, [controlsRef, postToFrame])
+
+      useEffect(() => () => {
+        positionWriterRef.current?.flush()
+        onSelect?.(null)
+      }, [])
+
+      const handleLoad = () => {
+        loadedRef.current = true
+        setLoaded(true)
+        restoreAndJump()
+        // The bridge usually announces ready before load; ask again so a slow
+        // parent effect can never miss the capability and annotation handshake.
+        postToFrame({ type: 'hello' })
+      }
+      const previewUrl = `${APP_BASE}/preview?id=${encodeURIComponent(doc.id)}`
+      return h('div', { className: 'dsr-original dsr-html-original' },
+        h('div', { className: 'dsr-original-bar' },
+          h(Icon, { name: 'file', size: 12 }),
+          h('span', { className: 'dsr-original-hint' }, t('htmlSelectionHint')),
+          h('button', { type: 'button', className: 'dsr-btn', title: t('annotationTitleHtml'), onClick: onNotes },
+            h(Icon, { name: 'edit', size: 12 }), t('annotationTitleHtml')),
+          h('span', { className: 'dsr-engine', title: 'sandbox allow-scripts; opaque origin' }, 'HTML'),
+          h('a', { className: 'dsr-btn', href: previewUrl, target: '_blank', rel: 'noreferrer noopener' }, t('originalNewTab'))
+        ),
+        positionWarning ? h('div', { className: 'dsr-warning', role: 'status', style: { padding: '7px 12px' } }, t('readingPositionFallback')) : null,
+        h('div', { className: 'dsr-html-stage' },
+          h('iframe', {
+            ref: frameRef,
+            className: 'dsr-html-frame',
+            src: previewUrl,
+            title: doc.title || doc.name,
+            sandbox: 'allow-scripts',
+            referrerPolicy: 'no-referrer',
+            onLoad: handleLoad,
+          }),
+          !loaded ? h('div', { className: 'dsr-original-loading' }, h(Spinner, null), h('span', null, t('htmlLoading'))) : null
+        )
+      )
     }
 
     function OriginalView({ doc, t, pdfjsInfo, onSelect, onPositionBlock, onPageChange, jumpRequest, onEngine, annotations, onEditNote, onBookmark, onNotes, controlsRef, searchHit, onSearchStatus }) {
@@ -7760,6 +8297,70 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       return boxes.map(box => [box.left, box.top, box.right - box.left, box.bottom - box.top])
     }
 
+    /**
+     * Sandboxed citation preview for HTML. It shares the reader's opaque-origin
+     * bridge but has its own capability listener because this iframe is a
+     * separate document from the reading pane. Highlighting happens inside the
+     * iframe with CSS Custom Highlight ranges built from the cited block ids.
+     */
+    function HtmlEvidencePreview({ documentId, blockIds, focusBlockId, title, t, onClose }) {
+      const frameRef = useRef(null)
+      const capabilityRef = useRef('')
+      const loadedRef = useRef(false)
+      const [loaded, setLoaded] = useState(false)
+      const latestRef = useRef({ blockIds, focusBlockId })
+      latestRef.current = { blockIds, focusBlockId }
+      const postFrame = useCallback(message => {
+        try { frameRef.current?.contentWindow?.postMessage({ channel: HTML_CHANNEL, ...message }, '*') } catch { /* frame not ready */ }
+      }, [])
+      const sendEvidence = useCallback(() => {
+        const current = latestRef.current
+        postFrame({ type: 'evidence', blockIds: Array.isArray(current.blockIds) ? current.blockIds : [], focusBlockId: current.focusBlockId })
+      }, [postFrame])
+      useEffect(() => {
+        const onMessage = event => {
+          const frame = frameRef.current
+          if (!frame || event.source !== frame.contentWindow) return
+          const data = event.data
+          if (!data || typeof data !== 'object' || data.channel !== HTML_CHANNEL) return
+          if (data.type === 'ready') {
+            if (typeof data.capability !== 'string' || data.capability.length < 16) return
+            capabilityRef.current = data.capability
+            loadedRef.current = true
+            setLoaded(true)
+            sendEvidence()
+            return
+          }
+          if (capabilityRef.current === '' || data.capability !== capabilityRef.current) return
+          if (data.type === 'shortcut' && data.phase === 'keydown' && data.key === 'Escape' && !data.repeat) onClose?.()
+        }
+        window.addEventListener('message', onMessage)
+        return () => window.removeEventListener('message', onMessage)
+      }, [documentId, onClose, sendEvidence])
+      const blockKey = (Array.isArray(blockIds) ? blockIds : []).join(',')
+      useEffect(() => {
+        capabilityRef.current = ''
+        loadedRef.current = false
+        setLoaded(false)
+      }, [documentId])
+      useEffect(() => {
+        if (loadedRef.current) sendEvidence()
+      }, [documentId, blockKey, focusBlockId, loaded, sendEvidence])
+      return h('div', { className: 'dsr-evidence-html' },
+        h('iframe', {
+          key: documentId,
+          ref: frameRef,
+          className: 'dsr-evidence-frame',
+          src: APP_BASE + '/preview?id=' + encodeURIComponent(documentId),
+          title: title || documentId,
+          sandbox: 'allow-scripts',
+          referrerPolicy: 'no-referrer',
+          onLoad: () => postFrame({ type: 'hello' }),
+        }),
+        !loaded ? h('div', { className: 'dsr-evidence-html-loading' }, h(Spinner, null), h('span', null, t('loading'))) : null
+      )
+    }
+
     function EvidenceDialog({ doc, reference, referencePath = '', pageCount, t, onClose, onJump }) {
       const ref = useRef(null)
       const viewportRef = useRef(null)
@@ -7780,6 +8381,10 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       },[doc.id,reference,referencePath,external,pageCount,t])
       // Prefer the source page itself: the cited lines are highlighted on it, so
       // the dialog does not repeat the excerpt as text.
+      const showHtmlPreview = data !== null && data.previewKind === 'html' && Array.isArray(data.htmlBlockIds) &&
+        data.htmlBlockIds.length > 0 && typeof data.documentId === 'string' && data.documentId !== ''
+      const htmlBlockIds = showHtmlPreview ? data.htmlBlockIds.filter(id => Number.isSafeInteger(id)) : []
+      const sourceIsHtml = data?.documentKind === 'html'
       const shotPage = data !== null && !imageError && Number.isInteger(data.pdfPage) && data.canPreview === true ? data.pdfPage : null
       const shotId = shotPage === null ? '' : (typeof data.documentId === 'string' && data.documentId !== '' ? data.documentId : doc.id)
       const rawHits = []
@@ -7814,11 +8419,22 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         h('div',{className:'dsr-study-dialog dsr-evidence-dialog',ref,role:'dialog','aria-modal':true,'aria-label':t('evidenceTitle'),tabIndex:-1},
           h('div',{className:'dsr-study-dialog-head'},h('strong',null,t('evidenceTitle')+' · '+reference),h('button',{type:'button',className:'dsr-icon-btn',onClick:onClose,'aria-label':t('close')},h(Icon,{name:'close',size:14}))),
           h('div',{className:'dsr-study-dialog-body'},
-            h('p',{className:'dsr-note-meta'}, external ? t('evidenceReferenceHint') : t('evidenceHint')),
+            external ? h('p',{className:'dsr-note-meta'},t('evidenceReferenceHint')) : null,
+            data === null && !external && !HTML_DOC_EXTENSIONS.has(doc.extension)
+              ? h('p',{className:'dsr-note-meta'},t('evidenceHint')) : null,
+            data !== null && showHtmlPreview ? h('p',{className:'dsr-note-meta'},t('evidenceHtmlHint')) : null,
+            data !== null && sourceIsHtml && !showHtmlPreview ? h('p',{className:'dsr-note-meta'},t('evidenceHtmlNoAnchor')) : null,
             error ? h('div',{className:'dsr-error-box'},error) : !data ? h(Spinner) : h(React.Fragment,null,
               data.documentTitle ? h('p',{className:'dsr-note-meta'}, t('referenceLabel')+' · '+data.documentTitle) : null,
               data.label ? h('p',{className:'dsr-note-meta'}, data.label) : null,
-              shotPage !== null ? h(React.Fragment,null,
+              showHtmlPreview ? h(HtmlEvidencePreview, {
+                documentId: data.documentId,
+                blockIds: htmlBlockIds,
+                focusBlockId: Number.isInteger(data.blockId) ? data.blockId : htmlBlockIds[0],
+                title: data.label || reference,
+                t,
+                onClose,
+              }) : shotPage !== null ? h(React.Fragment,null,
                 h('div',{className:'dsr-evidence-bar'},
                   h('span',{className:'dsr-evidence-hint'}, hits.length > 0 ? t('evidenceHighlight') : t('evidenceNoHighlight')),
                   h('div',{className:'dsr-zoom',role:'group','aria-label':t('zoomLabel')},
@@ -7838,11 +8454,11 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
               ) : h(React.Fragment,null,
                 imageError ? h('p',{className:'dsr-note-meta'},t('evidenceImageFailed')) : null,
                 data.quote ? h('blockquote',{className:'dsr-evidence-quote'},data.quote) : h('p',null,t('evidenceNoText')),
-                data.truncated ? h('p',{className:'dsr-note-meta'},t('evidenceTruncated')) : null,
-                !external && !Number.isInteger(data.pdfPage) ? h('p',{className:'dsr-note-meta'},t('evidenceNoMapping')) : null
+                !external && !sourceIsHtml && !Number.isInteger(data.pdfPage) ? h('p',{className:'dsr-note-meta'},t('evidenceNoMapping')) : null
               ),
-              !external && Number.isInteger(data.pdfPage) ? h('div',{className:'dsr-evidence-actions'},
-                h('button',{type:'button',className:'dsr-btn dsr-btn-primary',onClick:()=>{onJump(data.pdfPage,data.blockId);onClose()}},t('evidenceJump'))
+              shotPage === null && data.truncated ? h('p',{className:'dsr-note-meta'},t('evidenceTruncated')) : null,
+              !external && (Number.isInteger(data.pdfPage) || (sourceIsHtml && Number.isInteger(data.blockId))) ? h('div',{className:'dsr-evidence-actions'},
+                h('button',{type:'button',className:'dsr-btn dsr-btn-primary',onClick:()=>{onJump(data.pdfPage ?? undefined,data.blockId);onClose()}},t('evidenceJump'))
               ) : null
             )
           )
@@ -7852,6 +8468,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
     function AnnotationDialog({ doc, items, loading, loadError, initial, t, onSave, onRemove, onJump, onClose }) {
       const ref=useRef(null), [editing,setEditing]=useState(initial ?? null), [filter,setFilter]=useState(''), [kind,setKind]=useState('all'), [saving,setSaving]=useState(false), [error,setError]=useState('')
       const noteInputRef = useRef(null)
+      const htmlDoc = HTML_DOC_EXTENSIONS.has(doc.extension)
       useModalFocus(true,()=>{if(saving)return;if(editing)setEditing(null);else onClose()},ref,noteInputRef)
       useEffect(() => {
         const target = editing ? ref.current?.querySelector('textarea') : ref.current?.querySelector(FOCUSABLE)
@@ -7861,23 +8478,33 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const save=async()=>{if(!editing || saving)return;setSaving(true);setError('');try{await onSave({...editing,tags:typeof editing.tags==='string'?editing.tags.split(/[,，]/).map(x=>x.trim()).filter(Boolean):editing.tags??[]});setEditing(null)}catch(err){setError(err.message)}finally{setSaving(false)}}
       const remove=async item=>{if(!window.confirm(t('noteDeleteConfirm')))return;setSaving(true);setError('');try{await onRemove(item.id);if(editing?.id===item.id)setEditing(null)}catch(err){setError(err.message)}finally{setSaving(false)}}
       const needle=filter.trim().toLocaleLowerCase()
-      const filtered=items.filter(item=>(kind==='all'||item.type===kind)&&(!needle||[item.quote,item.note,...(item.tags??[]),String(item.pdfPage)].join(' ').toLocaleLowerCase().includes(needle))).sort((a,b)=>a.pdfPage-b.pdfPage||a.createdAt.localeCompare(b.createdAt))
+      const labelFor=item=>{
+        if(Number.isInteger(item.pdfPage)) return tr(t,'pdfPageLabel',{n:item.pdfPage})
+        const block=Array.isArray(doc.blocks)?doc.blocks.find(candidate=>candidate.id===item.blockId):null
+        const label=doc.pages?.[block?.page]?.label||t('htmlOriginalLabel')
+        return item.htmlRegion?label+' · '+t('htmlRegionLabel'):label
+      }
+      const order=item=>Number.isInteger(item.pdfPage)?item.pdfPage:100000+(Number(item.blockId)||0)
+      const filtered=items.filter(item=>(kind==='all'||item.type===kind)&&(!needle||[item.quote,item.note,...(item.tags??[]),labelFor(item)].join(' ').toLocaleLowerCase().includes(needle))).sort((a,b)=>order(a)-order(b)||a.createdAt.localeCompare(b.createdAt))
+      const editingTypes=editing?.htmlAnchor||editing?.htmlRegion?[['highlight','highlight'],['note','addNote']]:[['bookmark','bookmark'],['highlight','highlight'],['note','addNote']]
+      const kinds=htmlDoc?[['all','allNotes'],['highlight','highlight'],['note','addNote']]:[['all','allNotes'],['bookmark','bookmark'],['highlight','highlight'],['note','addNote']]
+      const title=editing?t('editNote'):t(htmlDoc?'annotationTitleHtml':'annotations')
       return h('div',{className:'dsr-modal-layer',onMouseDown:event=>{if(event.target===event.currentTarget&&!saving)onClose()}},
-        h('div',{className:'dsr-study-dialog',ref,role:'dialog','aria-modal':true,'aria-label':t('annotations'),tabIndex:-1},
-          h('div',{className:'dsr-study-dialog-head'},h('strong',null,editing?t('editNote'):t('annotations')),h('button',{type:'button',className:'dsr-icon-btn',disabled:saving,onClick:onClose,'aria-label':t('close')},h(Icon,{name:'close',size:14}))),
+        h('div',{className:'dsr-study-dialog',ref,role:'dialog','aria-modal':true,'aria-label':t(htmlDoc?'annotationTitleHtml':'annotations'),tabIndex:-1},
+          h('div',{className:'dsr-study-dialog-head'},h('strong',null,title),h('button',{type:'button',className:'dsr-icon-btn',disabled:saving,onClick:onClose,'aria-label':t('close')},h(Icon,{name:'close',size:14}))),
           h('div',{className:'dsr-study-dialog-body'},
             error||loadError?h('div',{className:'dsr-error-box'},error||loadError):null,
             editing ? h(React.Fragment,null,
-              h('div',{className:'dsr-note-meta'},tr(t,'pdfPageLabel',{n:editing.pdfPage})),
+              h('div',{className:'dsr-note-meta'},labelFor(editing)),
               editing.quote?h('blockquote',{className:'dsr-evidence-quote'},editing.quote):null,
-              h('label',null,t('annotationType'),h('select',{className:'dsr-select',value:editing.type,onChange:e=>update('type',e.target.value)},[['bookmark','bookmark'],['highlight','highlight'],['note','addNote']].map(([value,key])=>h('option',{key:value,value},t(key))))),
+              h('label',null,t('annotationType'),h('select',{className:'dsr-select',value:editing.type,onChange:e=>update('type',e.target.value)},editingTypes.map(([value,key])=>h('option',{key:value,value},t(key))))),
               h('label',null,t('noteText'),h('textarea',{ref:noteInputRef,value:editing.note??'',maxLength:20000,onChange:e=>update('note',e.target.value)})),
               h('label',null,t('noteTags'),h('input',{value:Array.isArray(editing.tags)?editing.tags.join(', '):editing.tags??'',onChange:e=>update('tags',e.target.value)})),
               h('div',{className:'dsr-note-actions'},h('button',{type:'button',className:'dsr-btn dsr-btn-primary',disabled:saving||loading,onClick:()=>void save()},saving?t('loading'):t('saveNote')),h('button',{type:'button',className:'dsr-btn',disabled:saving,onClick:()=>setEditing(null)},t('cancel')),editing.id?h('button',{type:'button',className:'dsr-btn',disabled:saving,onClick:()=>void remove(editing)},t('deleteNote')):null)
             ) : h(React.Fragment,null,
-              h('div',{className:'dsr-note-filter'},h('input',{value:filter,placeholder:t('noteFilter'),'aria-label':t('noteFilter'),onChange:e=>setFilter(e.target.value)}),h('select',{className:'dsr-select',value:kind,'aria-label':t('annotationType'),onChange:e=>setKind(e.target.value)},[['all','allNotes'],['bookmark','bookmark'],['highlight','highlight'],['note','addNote']].map(([value,key])=>h('option',{key:value,value},t(key))))),
-              loading?h('p',null,t('noteLoading')):filtered.length===0?h('p',null,t('notesEmpty')):filtered.map(item=>h('div',{key:item.id,className:'dsr-note-row'},
-                h('div',{className:'dsr-note-meta'},tr(t,'pdfPageLabel',{n:item.pdfPage})+' · '+t({bookmark:'bookmark',highlight:'highlight',note:'addNote'}[item.type])+(item.tags?.length?' · '+item.tags.join(' · '):'')),
+              h('div',{className:'dsr-note-filter'},h('input',{value:filter,placeholder:t('noteFilter'),'aria-label':t('noteFilter'),onChange:e=>setFilter(e.target.value)}),h('select',{className:'dsr-select',value:kind,'aria-label':t('annotationType'),onChange:e=>setKind(e.target.value)},kinds.map(([value,key])=>h('option',{key:value,value},t(key))))),
+              loading?h('p',null,t('noteLoading')):filtered.length===0?h('p',null,t(htmlDoc?'notesEmptyHtml':'notesEmpty')):filtered.map(item=>h('div',{key:item.id,className:'dsr-note-row'},
+                h('div',{className:'dsr-note-meta'},labelFor(item)+' · '+t({bookmark:'bookmark',highlight:'highlight',note:'addNote'}[item.type])+(item.tags?.length?' · '+item.tags.join(' · '):'')),
                 item.quote?h('blockquote',null,item.quote):null,item.note?h('div',{style:{whiteSpace:'pre-wrap'}},item.note):null,
                 h('div',{className:'dsr-note-actions'},h('button',{type:'button',className:'dsr-mini-btn',onClick:()=>{onJump(item);onClose()}},t('jumpTo')),h('button',{type:'button',className:'dsr-mini-btn',disabled:saving,onClick:()=>setEditing(item)},t('editNote')),h('button',{type:'button',className:'dsr-mini-btn',disabled:saving,onClick:()=>void remove(item)},t('deleteNote')))
               ))
@@ -8882,6 +9509,11 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const rootRef = useRef(null)
       const readerControlsRef = useRef(null)
       const heldActivationRef = useRef(null)
+      const immersiveRef = useRef(false)
+      const immersiveChatRestoreRef = useRef(null)
+      const releaseHeldActivation = useCallback((code, key) => {
+        if ((code || key) === heldActivationRef.current) heldActivationRef.current = null
+      }, [])
       const [messages, setMessages] = useState([])
       const [conversations, setConversations] = useState([])
       const [activeConversationId, setActiveConversationId] = useState(null)
@@ -8905,6 +9537,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const [translations, setTranslations] = useState([])
       const [translationBusy, setTranslationBusy] = useState(false)
       const [selection, setSelection] = useState(null)
+      const [htmlSelectionClearToken, setHtmlSelectionClearToken] = useState(0)
+      const htmlSelectionActiveRef = useRef(false)
       const [activePage, setActivePage] = useState(0)
       const [pdfPageCount, setPdfPageCount] = useState(0)
       const [jumpRequest, setJumpRequest] = useState(null)
@@ -8918,6 +9552,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       const [searchPositionStatus, setSearchPositionStatus] = useState('')
       const [clips, setClips] = useState([])
       const [clipsOpen, setClipsOpen] = useState(false)
+      const [immersive, setImmersive] = useState(false)
       const [diagnosticsOpen, setDiagnosticsOpen] = useState(false)
       const [annotations, setAnnotations] = useState([])
       const annotationsRevisionRef = useRef(0)
@@ -9425,16 +10060,83 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         annotationsRevisionRef.current += 1
         if(docRef.current?.id===docId)setAnnotations(old=>old.filter(item=>item.id!==id))
       }
+      const removeHighlightMatches = matches => {
+        if (!Array.isArray(matches) || matches.length === 0) return
+        void Promise.all(matches.map(item => removeAnnotation(item.id))).then(() => {
+          setSelection(null)
+          showToast(t('highlightRemoved'))
+        }).catch(error => showToast(error.message))
+      }
       const annotationFromSelection = type => {
         if(!selection || selection.crossPage) {showToast(t('onePageOnly'));return}
+        if(type==='highlight') {
+          const matches=matchingHighlights(annotations,selection)
+          if(matches.length>0) {removeHighlightMatches(matches);return}
+        }
+        if(selection.htmlRegion) {
+          const region=normalizeHtmlRegion(selection.htmlRegion)
+          if(region===null) {showToast(t('htmlRegionUnavailable'));return}
+          const value={type,blockId:selection.blockId,htmlRegion:region,quote:selection.text??'',note:'',tags:[]}
+          if(type==='highlight')void saveAnnotation(value).then(()=>setSelection(null)).catch(error=>showToast(error.message))
+          else {setNotesDialog({initial:value});setSelection(null)}
+          return
+        }
+        if(selection.source==='html') {
+          const anchor=normalizeHtmlAnchor(selection.htmlAnchor,doc)
+          if(anchor===null) {showToast(t('htmlHighlightUnavailable'));return}
+          const value={type,blockId:anchor.start.blockId,htmlAnchor:anchor,quote:selection.text??'',note:'',tags:[]}
+          if(type==='highlight')void saveAnnotation(value).then(()=>setSelection(null)).catch(error=>showToast(error.message))
+          else {setNotesDialog({initial:value});setSelection(null)}
+          return
+        }
         const value={type,pdfPage:selection.pdfPage,blockId:selection.blockId,crop:selection.crop,rects:selection.rects??[],quote:selection.text??'',note:'',tags:[]}
         if(type==='highlight')void saveAnnotation(value).then(()=>setSelection(null)).catch(error=>showToast(error.message))
         else {setNotesDialog({initial:value});setSelection(null)}
       }
 
-      // Region excerpts are deliberately session-only: they are quick visual
-      // bookmarks, not durable annotations.
+      // Excerpts are deliberately session-only. PDF and HTML regions keep the
+      // same visual form: a crop or a real raster screenshot. HTML text keeps
+      // its text/anchor, and durable highlights live in annotations above.
       const saveClip = selected => {
+        if (selected?.source === 'region' && selected.htmlRegion) {
+          const region = normalizeHtmlRegion(selected.htmlRegion)
+          if (region === null) {
+            showToast(t('htmlRegionUnavailable'))
+            return false
+          }
+          const image = normalizeHtmlImage(selected.htmlImage)
+          if (image === null) {
+            showToast(t(selected.htmlImagePending ? 'htmlRegionImagePending' : 'htmlRegionImageUnavailable'))
+            return false
+          }
+          const imageWidth = htmlImageSize(selected.htmlImageWidth)
+          const imageHeight = htmlImageSize(selected.htmlImageHeight)
+          setClips(previous => [{
+            id: uid(), kind: 'html-region', htmlImage: image, pdfPage: null,
+            page: selected.page, blockId: selected.blockId, htmlRegion: region,
+            imageWidth, imageHeight, aspect: imageWidth !== null && imageHeight !== null ? imageWidth / imageHeight : undefined,
+            at: Date.now(),
+          }, ...previous].slice(0, 60))
+          setClipsOpen(true)
+          setSelection(null)
+          showToast(t('clipsSaved'))
+          return true
+        }
+        if (selected?.source === 'html') {
+          const text = String(selected.text ?? '').trim()
+          if (text === '') {
+            showToast(t('htmlClipNeedsText'))
+            return false
+          }
+          setClips(previous => [{
+            id: uid(), kind: 'html', text, pdfPage: null, page: selected.page,
+            blockId: selected.blockId, htmlAnchor: normalizeHtmlAnchor(selected.htmlAnchor, doc), at: Date.now(),
+          }, ...previous].slice(0, 60))
+          setClipsOpen(true)
+          setSelection(null)
+          showToast(t('clipsSaved'))
+          return true
+        }
         if (!selected || selected.source !== 'region' || !selected.crop) {
           showToast(t('clipsNeedsRegion'))
           return false
@@ -9458,6 +10160,21 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           setPositionBlock(selection.blockId)
         }
       }, [])
+
+      // The sandboxed selection lives in the iframe, not in window.getSelection().
+      // Whenever the parent dismisses an HTML selection (E/Z/R, Esc, clicking
+      // elsewhere), explicitly clear its native highlight too; otherwise the
+      // next scroll snapshot would resurrect the old toolbar.
+      useEffect(() => {
+        if (selection?.source === 'html' || (selection?.source === 'region' && selection.htmlRegion)) {
+          htmlSelectionActiveRef.current = true
+          return
+        }
+        if (selection === null && htmlSelectionActiveRef.current) {
+          htmlSelectionActiveRef.current = false
+          setHtmlSelectionClearToken(value => value + 1)
+        }
+      }, [selection])
 
       const onPdfPosition = useCallback(blockId => {
         setPositionBlock(blockId)
@@ -9508,6 +10225,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           pdfPage: item.pdfPage ?? null,
           page: item.page ?? null,
           blockId: item.blockId ?? null,
+          ...(normalizeHtmlRegion(item.htmlRegion) ? { htmlRegion: normalizeHtmlRegion(item.htmlRegion) } : {}),
           source: item.source === 'region' ? 'region' : 'text',
         }))
         const cropQuote = quoted.find(item => item.crop !== null && item.crop !== undefined && Number.isInteger(Number(item.pdfPage))) ?? null
@@ -9773,6 +10491,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           page: selection.page,
           pdfPage: selection.pdfPage,
           crop: selection.crop,
+          ...(selection.htmlRegion && normalizeHtmlRegion(selection.htmlRegion) ? { htmlRegion: normalizeHtmlRegion(selection.htmlRegion) } : {}),
         }
         setSelection(null)
         void sendQuestion(lang === 'en'
@@ -10015,6 +10734,14 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       }, [])
 
       const jumpToSearch = useCallback(result => {
+        if (HTML_DOC_EXTENSIONS.has(doc?.extension)) {
+          setSelection(null)
+          setSearchHit(null)
+          setSearchPositionStatus('searchPositionHtml')
+          setPositionBlock(result.blockId)
+          setJumpRequest(previous => ({ blockId: result.blockId, token: (previous?.token ?? 0) + 1 }))
+          return
+        }
         const physical = doc?.pages[result.page]?.pdfPage
         const pageNumber = Number.isInteger(physical) && physical >= 1 && physical <= pdfPageCount ? physical : pdfPageForBlock(doc, result.blockId, pdfPageCount)
         if (!pageNumber) return
@@ -10038,6 +10765,126 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         if (Number.isInteger(blockId)) setPositionBlock(blockId)
         setJumpRequest(previous => ({ pageNumber, blockId, token: (previous?.token ?? 0) + 1 }))
       }, [doc?.extension, scrollToBlock])
+
+      const exitImmersive = useCallback(() => {
+        const root = rootRef.current
+        if (!root || document.fullscreenElement !== root) {
+          if (immersiveRef.current) {
+            immersiveRef.current = false
+            setImmersive(false)
+          }
+          return
+        }
+        if (typeof document.exitFullscreen !== 'function') {
+          immersiveRef.current = false
+          setImmersive(false)
+          return
+        }
+        const fail = error => {
+          console.error('[study-reader] could not leave full screen:', error)
+          showToast(tr(t, 'immersiveExitFailed', { message: error instanceof Error ? error.message : String(error) }))
+        }
+        try {
+          const pending = document.exitFullscreen()
+          if (pending && typeof pending.catch === 'function') pending.catch(fail)
+        } catch (error) {
+          fail(error)
+        }
+      }, [showToast, t])
+
+      const enterImmersive = useCallback(async () => {
+        const root = rootRef.current
+        if (!root || doc === null || !doc.canPreview || document.fullscreenElement === root) return
+        if (document.fullscreenEnabled === false || typeof root.requestFullscreen !== 'function') {
+          showToast(t('immersiveUnsupported'))
+          return
+        }
+        let pending
+        try {
+          // Keep this call synchronous inside the click so the browser can see
+          // the user gesture required by the Fullscreen API.
+          pending = root.requestFullscreen()
+        } catch (error) {
+          console.error('[study-reader] could not enter full screen:', error)
+          showToast(tr(t, 'immersiveFailed', { message: error instanceof Error ? error.message : String(error) }))
+          return
+        }
+        try {
+          await pending
+        } catch (error) {
+          console.error('[study-reader] could not enter full screen:', error)
+          showToast(tr(t, 'immersiveFailed', { message: error instanceof Error ? error.message : String(error) }))
+          return
+        }
+        if (rootRef.current !== root || document.fullscreenElement !== root) {
+          showToast(t('immersiveUnsupported'))
+          return
+        }
+        // The request may resolve before or after fullscreenchange. Confirm
+        // both the browser state and React state here.
+        immersiveRef.current = true
+        setImmersive(true)
+        setTocOpen(false)
+        setSearchOpen(false)
+        setClipsOpen(false)
+        setDiagnosticsOpen(false)
+        setSelection(null)
+        setNotesDialog(null)
+        setEvidenceRef(null)
+        setImagePreview(null)
+        setBrowserOpen(false)
+        if (immersiveChatRestoreRef.current === null) immersiveChatRestoreRef.current = chatOpen
+        setChatOpen(true)
+        setPanelTab('chat')
+      }, [chatOpen, doc, showToast, t])
+
+      // The browser can leave full screen without sending a key event to the
+      // page (for example the native Esc accelerator). Always derive the
+      // immersive UI from the real fullscreen element, never from our intent.
+      useEffect(() => {
+        const root = rootRef.current
+        const onFullscreenChange = () => {
+          const active = root !== null && document.fullscreenElement === root
+          immersiveRef.current = active
+          setImmersive(active)
+          if (!active) {
+            heldActivationRef.current = null
+            if (immersiveChatRestoreRef.current !== null) {
+              setChatOpen(immersiveChatRestoreRef.current)
+              immersiveChatRestoreRef.current = null
+            }
+          }
+        }
+        document.addEventListener('fullscreenchange', onFullscreenChange)
+        return () => {
+          document.removeEventListener('fullscreenchange', onFullscreenChange)
+          if (root && document.fullscreenElement === root && typeof document.exitFullscreen === 'function') {
+            try { void document.exitFullscreen().catch(() => {}) } catch {}
+          }
+        }
+      }, [])
+
+      useEffect(() => {
+        if (!immersive) return undefined
+        const onEscape = event => {
+          if (event.key !== 'Escape' || event.isComposing || event.keyCode === 229) return
+          event.preventDefault()
+          event.stopPropagation()
+          event.stopImmediatePropagation?.()
+          if (!event.repeat) exitImmersive()
+        }
+        // Capture before dialogs and the HTML iframe bridge. Esc is the one
+        // universal way out of immersive reading, so it must not be consumed
+        // first by a search field, selection toolbar or context menu.
+        window.addEventListener('keydown', onEscape, true)
+        return () => window.removeEventListener('keydown', onEscape, true)
+      }, [immersive, exitImmersive])
+
+      useEffect(() => {
+        if (!immersive) return undefined
+        const frame = window.requestAnimationFrame(() => focusPdf(rootRef.current))
+        return () => window.cancelAnimationFrame(frame)
+      }, [immersive])
 
       // F/Q/X/R/G may move focus to an editor. Do not let the same held key
       // start typing there before its matching keyup or window blur.
@@ -10082,13 +10929,31 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         event.preventDefault(); event.stopPropagation()
         if (['previous-page','next-page','scroll-up','scroll-down','zoom-in','zoom-out'].includes(command)) { readerControlsRef.current?.(command, event); return }
         if (event.repeat) return
-        if (command === 'search') { setSelection(null); setTocOpen(false); setSearchOpen(true) }
+        if (command === 'immersive') {
+          if (immersiveRef.current) exitImmersive()
+          else void enterImmersive()
+        }
+        else if (command === 'search') { setSelection(null); setTocOpen(false); setSearchOpen(true) }
         else if (command === 'toc') { setSelection(null); setSearchOpen(false); setTocOpen(true) }
-        else if (command === 'ask') askFromSelection()
-        else if (command === 'clip') saveClip(selection)
+        else if (command === 'ask') {
+          if (selection?.htmlRegion && String(selection.text ?? '').trim() === '') { showToast(t('htmlRegionNoText')); return }
+          askFromSelection()
+        }
+        else if (command === 'clip') {
+          const intent = clipShortcutIntent(selection)
+          if (intent === 'save') saveClip(selection)
+          else {
+            setSearchOpen(false)
+            setTocOpen(false)
+            setClipsOpen(value => !value)
+          }
+        }
         else if (command === 'new-chat') clearChat(true)
         else if (command === 'translate' || command === 'explain' || command === 'highlight' || command === 'note') {
           if (!selection) { showToast(t('shortcutNeedsSelection')); return }
+          if ((command === 'translate' || command === 'explain') && selection.htmlRegion && String(selection.text ?? '').trim() === '') {
+            showToast(t('htmlRegionNoText')); return
+          }
           if (command === 'explain') explainSelection()
           else if (command === 'translate') void translateSelection(targetLanguage || boot?.defaults?.defaultTargetLanguage || 'zh-CN')
           else annotationFromSelection(command === 'highlight' ? 'highlight' : 'note')
@@ -10124,7 +10989,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       if (doc?.extractionError) problems.push(doc.extractionError)
       if (engine === 'pdfjs') problems.push(t('diagNoPdfium'))
 
-      return h(CitationContext.Provider, { value: openEvidence }, h('div', { className: 'dsr-root', ref: rootRef, tabIndex: -1, onKeyDownCapture: onReaderKeyCapture, onKeyDown: onReaderKeyDown },
+      return h(CitationContext.Provider, { value: openEvidence }, h('div', { className: cls('dsr-root', immersive && 'dsr-immersive'), ref: rootRef, tabIndex: -1, onKeyDownCapture: onReaderKeyCapture, onKeyDown: onReaderKeyDown },
         h(TopBar, {
           doc,
           t,
@@ -10166,6 +11031,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           activePage,
           pages: pdfPageCount,
           activityButton: h(ConversationActivity, { bridge: activityBridge, t, onToast: showToast }),
+          onImmersive: () => { void enterImmersive() },
         }),
         h('div', { className: 'dsr-body' },
           bootError !== ''
@@ -10189,20 +11055,35 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
                 doc.warnings?.length > 0
                   ? h('div', { className: 'dsr-original-warnings' }, doc.warnings.map((warning, index) => h('div', { key: index, className: 'dsr-warning' }, h(Icon, { name: 'alert', size: 12 }), h('span', null, warning))))
                   : null,
-                h(OriginalView, {
-                  key: doc.id,
-                  doc,
-                  t,
-                  pdfjsInfo: boot?.pdfjs,
-                  onEngine: setEngine,
-                  onSelect: onPdfSelection,
-                  onPositionBlock: onPdfPosition,
-                  onPageChange: onPdfPage,
-                  jumpRequest,
-                  annotations, onEditNote: editAnnotation, controlsRef: readerControlsRef, searchHit, onSearchStatus: setSearchPositionStatus,
-                  onBookmark: page => setNotesDialog({initial:{type:"bookmark",pdfPage:page,note:"",tags:[],quote:""}}),
-                  onNotes: () => setNotesDialog({initial:null}),
-                })
+                HTML_DOC_EXTENSIONS.has(doc.extension)
+                  ? h(HtmlOriginalView, {
+                    key: doc.id,
+                    doc,
+                    t,
+                    annotations,
+                    onNotes: () => setNotesDialog({initial:null}),
+                    onSelect: onPdfSelection,
+                    onPositionBlock: onPdfPosition,
+                    onProgress: setProgress,
+                    jumpRequest,
+                    controlsRef: readerControlsRef,
+                    onShortcutRelease: releaseHeldActivation,
+                    clearSelectionToken: htmlSelectionClearToken,
+                  })
+                  : h(OriginalView, {
+                    key: doc.id,
+                    doc,
+                    t,
+                    pdfjsInfo: boot?.pdfjs,
+                    onEngine: setEngine,
+                    onSelect: onPdfSelection,
+                    onPositionBlock: onPdfPosition,
+                    onPageChange: onPdfPage,
+                    jumpRequest,
+                    annotations, onEditNote: editAnnotation, controlsRef: readerControlsRef, searchHit, onSearchStatus: setSearchPositionStatus,
+                    onBookmark: page => setNotesDialog({initial:{type:"bookmark",pdfPage:page,note:"",tags:[],quote:""}}),
+                    onNotes: () => setNotesDialog({initial:null}),
+                  })
               )
               : h(OriginalUnavailable, {
                 doc,
@@ -10325,7 +11206,10 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           setSelection(null);setJumpRequest(previous => ({pageNumber:page,blockId,token:(previous?.token??0)+1}))
         } }) : null,
         notesDialog && doc ? h(AnnotationDialog, { key: doc.id, doc, items: annotations, loading: annotationsLoading, loadError: annotationsError, initial: notesDialog.initial, t, onClose: () => setNotesDialog(null), onSave: saveAnnotation, onRemove: removeAnnotation, onJump: item => {
-          setSelection(null);setJumpRequest(previous => ({pageNumber:item.pdfPage,crop:item.crop,token:(previous?.token??0)+1}))
+          setSelection(null)
+          setJumpRequest(previous => HTML_DOC_EXTENSIONS.has(doc.extension)
+            ? {blockId:item.blockId,htmlAnchor:item.htmlAnchor??null,htmlRegion:item.htmlRegion??null,token:(previous?.token??0)+1}
+            : {pageNumber:item.pdfPage,crop:item.crop,htmlAnchor:item.htmlAnchor??null,token:(previous?.token??0)+1})
         } }) : null,
         searchOpen && doc !== null
           ? h(SearchDialog, { doc, t, onJump: jumpToSearch, onQuery: () => { setSearchHit(null); setSearchPositionStatus('') }, positionStatus: searchPositionStatus, onClose: () => setSearchOpen(false) })
@@ -10336,7 +11220,9 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             onClose: () => setClipsOpen(false),
             onJump: clip => {
               setSelection(null)
-              setJumpRequest(previous => ({ pageNumber: clip.pdfPage, crop: clip.crop, token: (previous?.token ?? 0) + 1 }))
+              setJumpRequest(previous => HTML_DOC_EXTENSIONS.has(doc.extension)
+                ? { blockId: clip.blockId, htmlAnchor: clip.htmlAnchor ?? null, htmlRegion: clip.htmlRegion ?? null, token: (previous?.token ?? 0) + 1 }
+                : { pageNumber: clip.pdfPage, crop: clip.crop, htmlAnchor: clip.htmlAnchor ?? null, token: (previous?.token ?? 0) + 1 })
             },
             onRemove: id => setClips(previous => previous.filter(clip => clip.id !== id)),
             onClear: () => setClips([]),
@@ -10377,6 +11263,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             onExplain: explainSelection,
             onHighlight: () => annotationFromSelection('highlight'),
             onNote: () => annotationFromSelection('note'),
+            highlighted: matchingHighlights(annotations, selection).length > 0,
             onClip: () => saveClip(selection),
           })
           : null,

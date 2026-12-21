@@ -136,6 +136,20 @@ test('F inside search edits the query rather than reopening search', () => {
   expectKeys('search', ['o', 'q', 'x', 'c', 't', 'e', 'r', 'g'].map(key => [key, null]))
 })
 
+test('the key left of 1 (dot/backquote, Shift+~) toggles immersive reading outside inputs', () => {
+  for (const scope of ['page', 'reader']) {
+    assert.equal(command('·', scope), 'immersive')
+    assert.equal(command('`', scope, { code: 'Backquote' }), 'immersive')
+    assert.equal(command('~', scope, { code: 'Backquote', shiftKey: true }), 'immersive')
+    for (const extra of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { ctrlKey: true, shiftKey: true }]) {
+      assert.equal(command('`', scope, { code: 'Backquote', ...extra }), null)
+    }
+  }
+  assert.equal(command('·', 'search'), null)
+  assert.equal(command('`', 'search', { code: 'Backquote' }), null)
+  assert.equal(command('~', 'search', { code: 'Backquote', shiftKey: true }), null)
+})
+
 test('search Enter and Shift+Enter move next and previous', () => {
   assert.equal(command('Enter', 'search'), 'next-result')
   assert.equal(command('Enter', 'search', { shiftKey: true }), 'previous-result')

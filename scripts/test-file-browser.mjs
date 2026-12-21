@@ -45,25 +45,28 @@ const entries = [
   { name: 'outline.docx', type: 'file', path: '/outline.docx', extension: 'docx', supported: true },
   { name: 'slides.ppt', type: 'file', path: '/slides.ppt', extension: 'ppt', supported: true },
   { name: 'deck.pptx', type: 'file', path: '/deck.pptx', extension: 'pptx', supported: true },
+  { name: 'guide.html', type: 'file', path: '/guide.html', extension: 'html', supported: true },
+  { name: 'notes.htm', type: 'file', path: '/notes.htm', extension: 'htm', supported: true },
   { name: 'notes.txt', type: 'file', path: '/notes.txt', extension: 'txt', supported: false },
   { name: 'photo.jpg', type: 'file', path: '/photo.jpg', extension: 'jpg', supported: false },
 ]
 const names = (query, filter) => Array.from(filterFileBrowserEntries(entries, query, filter), entry => entry.name)
 
 test('folders remain visible under every type filter', () => {
-  for (const filter of ['documents', 'all', 'pdf', 'word', 'powerpoint']) {
+  for (const filter of ['documents', 'all', 'pdf', 'word', 'powerpoint', 'html']) {
     assert.ok(names('', filter).includes('chapters'), `${filter} must keep folders navigable`)
   }
 })
 
 test('the readable-documents filter trusts the Host capability flag', () => {
-  assert.deepEqual(names('', 'documents'), ['chapters', 'book.pdf', 'paper.doc', 'outline.docx', 'slides.ppt', 'deck.pptx'])
+  assert.deepEqual(names('', 'documents'), ['chapters', 'book.pdf', 'paper.doc', 'outline.docx', 'slides.ppt', 'deck.pptx', 'guide.html', 'notes.htm'])
 })
 
 test('type groups match only their own extensions, while All files keeps everything', () => {
   assert.deepEqual(names('', 'pdf'), ['chapters', 'book.pdf'])
   assert.deepEqual(names('', 'word'), ['chapters', 'paper.doc', 'outline.docx'])
   assert.deepEqual(names('', 'powerpoint'), ['chapters', 'slides.ppt', 'deck.pptx'])
+  assert.deepEqual(names('', 'html'), ['chapters', 'guide.html', 'notes.htm'])
   assert.deepEqual(names('', 'all'), entries.map(entry => entry.name))
 })
 
@@ -71,6 +74,7 @@ test('search is trimmed, case-insensitive substring matching inside the chosen f
   assert.deepEqual(names('  PDF ', 'documents'), ['book.pdf'])
   assert.deepEqual(names('OUTLINE', 'word'), ['outline.docx'])
   assert.deepEqual(names('o', 'pdf'), ['book.pdf'])
+  assert.deepEqual(names('notes', 'html'), ['notes.htm'])
   assert.deepEqual(names('photo', 'documents'), [])
   assert.deepEqual(names('photo', 'all'), ['photo.jpg'])
   assert.deepEqual(names('nothing', 'all'), [])
@@ -166,6 +170,8 @@ test('the document picker exposes the explorer layout and uses the shared filter
   assert.ok(source.includes("sideOpen && 'is-side-open'"))
   assert.ok(source.includes('refocusAddressRef.current = true'))
   assert.ok(source.includes('searchRef.current?.focus()'))
+  assert.ok(source.includes("sandbox: 'allow-scripts'"))
+  assert.ok(!source.includes("sandbox: 'allow-scripts allow-same-origin'"))
   assert.ok(source.includes('.dsr-fb-grid{'))
   assert.ok(source.includes('.dsr-fb-list{'))
   assert.ok(source.includes('.dsr-fb-foot{'))

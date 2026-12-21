@@ -1,5 +1,171 @@
 # 验收记录
 
+## 1.36.1：修正 HTML 区域截图错位并放大摘录
+
+用户反馈两处问题：有时蓝色框选位置与按 `Z` 后显示的图片不是同一处；区域截图在摘录卡片里太小。本轮只修正 HTML 区域截图的渲染/裁剪与摘录展示，不改动文本或区域选区的数据、高亮/批注和问答语义。
+
+- **错位根因**：旧快照把 HTML 放进 `width=选区宽度` 的 SVG `foreignObject` 中。选区通常只有 200–500 CSS px，原页面的 `@media (max-width:…)` 因此命中窄屏规则，字体、表格和公式重新排版；即使随后按原滚动位置平移和裁剪，位置也已经改变。用用户样例复现：900×600 视口中框选 300×60 的绿色公式行，旧代码生成 300×60 图片却显示下方表格的 `Ez=0`、`ωμ/β=η/s` 等另一处内容。
+- **先按原视口渲染，再裁剪**：`captureRegionImage` 现在让 SVG/`foreignObject` 保持 iframe 的原始 `innerWidth × innerHeight` 视口（媒体查询看到的宽度），内部页面使用原 `documentElement.clientWidth`（扣除滚动条的内容宽度），按 `scrollX/scrollY` 平移整页，`onload` 后从这张真实画面 `drawImage(image, left, top, width, height, …)` 裁出所选矩形。300×60 选区在相同样例上得到 600×120 的 2× 位图，内容正是拖选的 `v = 1/√(με) = c/√(μr εr)`、`η`、`λ`、`k` 公式行，不再触发移动端重排或截到下方表格。
+- **粘性/固定元素**：静态 SVG 没有滚动位置，`position:sticky` 的顶栏原本会回到文档流顶部而从视图消失。快照克隆遍历计算样式，把当前可见的 sticky/fixed 元素按其真实 `getBoundingClientRect()`（加上当前滚动偏移）固定到 SVG 变换前的文档坐标；sticky 的元素保留一个 `visibility:hidden` 占位以维持下方内容位置，嵌套时逆序处理。用户样例的深蓝导航栏因此仍在屏幕顶部，而下方正文不会上移。脚本和阅读器区域/高亮样式继续从快照剔除。
+- **清晰的 2× 位图**：`regionCaptureScale`/`regionCaptureSize` 按设备像素比在 2×–3× 中取比例（最小 2×），长边不超过 4096px，`drawImage` 直接按目标像素尺寸栅格化 SVG，选区放大后仍清晰；PNG 仍超过父页面上限时回退 JPEG，失败仍不回退成文字摘录。
+- **摘录卡片放大**：HTML 摘录继续使用同一张卡片，但 HTML 图片档单独设置 280–720px 面板宽度，单张最高 480px、两张及以上每张最高 300px（原 PDF 图片保持 210–360px、单张 320px、多张 220px 不变）。HTML 图片用 `width:100%` 铺到内容宽度，并用 `calc(var(--dsr-clip-image-max-height) * 图片宽高比)` 限制最大宽度，竖图不会被横向拉伸；`<img>` 的 `width/height` 属性使用截图真实像素尺寸，加载前就能按比例占位。`ClipPanel` 不再对 HTML 跳过 `clipPanelFrame`，会随图片、数量和窗口高度自动调整；矮窗口仍二分降低高度上限。样例中 300px 宽的公式区域由旧 300px 图/340px 卡片放大到约 720 CSS px 的面板与约 680px 宽的清晰图片，约为原来的两倍多。
+- **回归**：新增 `scripts/test-html-capture.mjs` 并接入 `npm test`，用真实无头 Chromium 构造 900px 级响应式页面（窄屏媒体查询会改变绿色引导区高度和红色目标区颜色）、固定顶栏和 400×90 框选区域；断言生成 800×180 的 2× 图片、粘性顶栏像素仍为蓝色、目标区像素仍为红色。`test-html.mjs` 补充原视口宽度与裁剪/固定条源码断言；`test-clips.mjs` 新增 HTML 面板 720/480/300 及窄视口适配断言。最终 `npm test` 为 **pass 348 / fail 0**；`npm run check`、`node --check client.js lib/html-preview.js`、`git diff --check` 和打包检查均通过。
+
+**运行中 DSH 实机验收（Windows、DSH 0.3.0-rc.1，用户样例）：**
+
+- 重新启用 `include:study-reader` 加载 1.36.1 后打开用户样例，桌面 CUA 的窗口级 `drag(..., {modifiers:['ctrl']})` 本轮成功把 Ctrl 修饰键传入 iframe。在可见的绿色公式行上拖选得到蓝色选区框和“翻译 / 简体中文 / 摘录 / 高亮 / 批注 / 追问 / 解释”工具栏；按 `Z` 底部提示“已保存到摘录”，右上角“文字与区域摘录 · 1 条”卡片显示与蓝色框完全对应的公式截图：`v = 1/√(με) = c/√(μrεr)`、`η = √(μ/ε)`，右侧在选区边界处截断，未显示上方导航以外的另一处内容或下方表格。图片在约 1680px 宽的截图中清晰可读，卡片占窗口宽度近一半（约 720 CSS px）。
+- 随后通过卡片内的“删除这条摘录”按钮删除测试图片，再关闭空摘录面板；未改动任何批注。`study_annotations list` 对样例仍返回原 **6 条**高亮，界面两组蓝色高亮仍可见；测试只产生会话内摘录，没有生成持久记录。
+- 自动回归的响应式/粘性像素用例与本轮 DSH 实机结果共同覆盖了本次两个问题；真实模型请求、跨平台和其它 HTML 文档未逐项手测，动态脚本状态、shadow DOM、实时媒体等 DOM 快照边界仍同 1.36.0。
+
+## 1.36.0：E 切换高亮，以及 HTML 的 Ctrl/⌘ 区域选择
+
+本轮把 HTML 原貌的选区从文字扩展到区域，并让 `E` 成为高亮/取消高亮开关；`Z` 只管理摘录，与选区是否已高亮无关。**HTML 的区域指页面画面：按 Z 后必须保存为并在摘录面板中显示为图片，而不是把框内文字当作摘录。** 其余文字/区域操作继续共用同一套选区路径；问答可以发送框内 HTML 原文。
+
+- **HTML 区域拖拽**：桥接在 iframe 内监听指针事件；Ctrl/⌘ + 主键拖动时阻止原页面默认选择，绘制临时选区框，松开后发送 `region`（按整篇可滚动文档归一化的 `x/y/width/height`）、视口定位 `rect`、所在 `blockId`、框内 `text` 和截图状态。普通拖动仍是原生文字选择。选区会阻止在输入框/可编辑控件上误抢，指针取消、Esc、普通点击、iframe 滚动或父页面关闭选区时清除。
+- **统一的文字/区域工具栏**：HTML 区域的选区对象 `source:'region'`、带 `htmlRegion`，和 PDF 区域同样出现“翻译 / 摘录 / 高亮 / 批注 / 追问 / 解释”。区域含可提取文字时，问答、翻译与解释继续发送框内 HTML 原文（用户已确认问答可使用原文或图片）；完全无文字的区域禁用这些文字操作并提示原因，但仍可保存截图、高亮、批注。
+- **HTML 区域摘录是图片**：`Z` / “摘录”只把区域位图、`htmlRegion` 和定位信息保存到原有浮动摘录卡片（会话内内存，刷新清空），面板标题为“文字与区域摘录”，条目用 `<img>` 显示真实截图，不再显示可提取文字。截图尚在生成时提示稍候再按；截图失败时提示重选且**不会回退为文字摘录**。不写 PDF `crop` 或伪造页码；原有 PDF/Office 截图摘录与 HTML 文字摘录保持不变。
+- **沙箱内截图**：截图在 iframe 内完成。把原始 `<style>` 和干净的 `body` 副本放入 SVG `foreignObject`，将视口坐标换算到整篇 HTML 的已滚动位置，通过 2D canvas 栅格化为 PNG（超过 200 万字符时改试 JPEG）；快照排除 `<script>`、阅读器区域叠加层和高亮样式，不把蓝色选区/高亮画进图片。父页面 `normalizeHtmlImage` 只接受 `data:image/png|jpeg;base64` 且长度有界的字符串，`htmlImageSize` 只接受 1–4096 的整数像素尺寸。截图不持久化，也不发送给模型作为问答附件。
+- **HTML 区域持久高亮/批注**：`E` 保存高亮、`R` 保存批注，字段为 `{htmlRegion, blockId?, quote?, scope:'html-region'}`，不写 `pdfPage`、`crop`、`rects` 或 `htmlAnchor`。`lib/annotations.js` 接受且只接受归一化矩形；与 PDF/文本锚点字段或 `bookmark` 混用会被拒绝，`study_annotations` 工具 schema 同步增加 `htmlRegion`。`HtmlOriginalView` 把区域发送给桥接，桥接用独立的固定定位叠加层绘制，滚动/缩放时按当前文档尺寸重算，跳转时滚动并短暂蓝色提示；文字仍用 CSS Custom Highlight，引用预览路径不变。
+- **E 是高亮/取消高亮开关**：`annotationFromSelection('highlight')` 先调用 `matchingHighlights(annotations, selection)` 识别 HTML 文字锚点（选区完全落在某个高亮内）、HTML 区域（重合或完全被已有高亮覆盖）和 PDF 区域（重合或被覆盖）。有匹配时按 `E`（或点击已显示“取消高亮”的高亮按钮）删除所有匹配的重复高亮并提示“已取消高亮”；没有匹配时按原路径保存高亮。选区栏的高亮按钮在匹配时文案变为“取消高亮”并保留 `E` 快捷键；摘录按钮（`Z`）始终显示“摘录”。**`Z` 不与高亮交互**：`clipShortcutIntent(selection)` 只返回 `toggle` / `save`，有选区时始终保存摘录（即使已高亮），无选区时开关摘录窗口。
+- **入口文案与数据**：HTML 工具条、空摘录提示、文件类型和快捷键说明改成同时包含文字与区域，并说明区域摘录是截图；HTML 选中空白区域时说明仍可保存截图、高亮或批注。区域截图仍是临时数据；区域高亮/批注按文档路径落盘，与旧 `htmlAnchor`、PDF/Office 数据混存。区域高亮按比例重绘，不随屏幕坐标；原文大幅重排后位置可能变化，文件替换后无效矩形会被跳过。
+
+**自动回归：**
+
+- `scripts/test-html.mjs` 在最小浏览器全局中运行真实桥接：Ctrl + 拖动产生区域消息，坐标为文档归一化值与正确视口矩形；框内只提取相交原文；标注消息绘制区域叠加层、滚动后按文档计算位置，无效/零面积矩形被跳过，jump 滚到区域并短暂高亮。选区先报告 `imagePending:true`，没有截图 API 的 VM 环境会结算为 `imagePending:false,imageError:true,image:null`，但保留原文供问答；测试还断言 Z 不会保存文字回退。另在 VM 中校验 `normalizeHtmlRegion`、包含/覆盖匹配和非法矩形拒绝，以及父页面只接受有界的 PNG/JPEG data URL 和 1–4096 的整数尺寸。桥接源码断言覆盖 `foreignObject`/canvas 截图，以及从快照排除脚本、阅读器叠加层和高亮样式。
+- `scripts/test-annotations.mjs` 新增 HTML 区域持久化/编辑/新 store 读取测试，并拒绝 `bookmark`、`pdfPage`、`crop`、`rects`、`htmlAnchor` 混用及越界、零面积、非数字字段；`scripts/test-annotation-tool.mjs` 校验 `htmlRegion` 参数、边界与说明。`scripts/test-new-chat.mjs` 覆盖 HTML 区域成为 `source:'region'` 引用、按矩形去重、发送时携带 `htmlRegion` 与提取文字且不带 crop/pdfPage。`scripts/test-immersive.mjs` 覆盖 `E` 的匹配/删除接线、`Z` 分支不触碰高亮、选区栏高亮按钮显示“取消高亮”、摘录按钮保持“摘录”、空文字区域禁用与说明；`scripts/test-html.mjs` 另校验 `Z` 分支没有 `matchingHighlights` / `removeHighlightMatches` 调用。
+- 最终代码：`npm test` **pass 347 / fail 0**、`npm run check` 通过（`version 1.36.0; manifest, lockfile and runtime references are consistent`）、`node --check client.js lib/html-preview.js lib/annotations.js lib/annotation-tool.js` 通过、`git diff --check` 通过（仅 LF→CRLF 提示）；`npm pack --dry-run --json` 为 `study-reader@1.36.0`、29 个文件，不含 `scripts/` 或 `.local/`。
+- 真实浏览器截图验证（无头 Chromium，非 npm test 的依赖）：以与 `/preview` 相同的 CSP 与 `sandbox="allow-scripts"` 加载 `injectHtmlPreview` 的 HTML，从父页面在 `ready` 后通知 iframe 派发 `PointerEvent(ctrlKey:true)`。小页面（红边、蓝标、渐变、中文）得到 **664×78** PNG（data URL 17,830 字符），解码图像含正确文字与颜色；随后对用户样例 `第5-7章考前复习.html` 用 760×540 框选重试，得到 **760×540** PNG（data URL 114,822 字符），解码图像显示复习路线标题、表格、KaTeX/导航等真实页面内容，而不是空白。样例查看器测量包含 Chrome 启动与渲染，约 **2.5 秒**完成一次截图往返。
+
+**运行中 DSH 的实机验收（Windows、DSH 0.3.0-rc.1）：**
+
+- 重新启用 `include:study-reader` 后打开本地测试页 `.local/region-image-fixture.html`（4 KB 自包含 HTML，含红边渐变卡片、中文标题、内嵌 SVG 图形和表格）。页面按钮派发 `PointerEvent(ctrlKey:true)` 模拟 Ctrl + 框选，DSH 出现区域框和统一的选区工具栏（翻译、摘录、高亮、批注、追问、解释）。
+- **Z 图片结果**：按 `Z` 后底部出现“已保存到摘录”，右上角出现 **“文字与区域摘录 · 1 条”**，条目是一张 `<img>` 缩略图，能辨认出目标卡片的 5px 红色圆角边框、渐变背景、酒红色“图片摘录目标”标、中文标题、绿色圆形/蓝色矩形/橙色三角形、表格以及“第二行”文字；卡片之外的“页底文字”没有进入图片，区域内文字也没有作为摘录文本行显示。说明截图、处理与显示链路都在运行中的 DSH 1.36.0 生效。
+- **E 仍只切换高亮**：保存截图后点“再次框选同区域”，按 `E` 出现“已保存到本机”，目标区域出现持久蓝色区域高亮；再框选一次，浮动栏同时保留“摘录”和“取消高亮”，再按 `E` 出现“已取消高亮”，蓝色区域高亮消失，`study_annotations list` 对测试页返回 `annotations: []`；截图摘录仍保留在面板中（会话内临时数据）。说明 `Z` 与高亮互不干涉。
+- **用户样例数据**：本次开始实机检查时发现样例批注文件为空；用已核验含 6 条原高亮的备份恢复。随后打开样例，正文“均匀、无色散、理想导”和“。用”两组蓝色高亮重新显示，`study_annotations list` 返回 6 条；未再对样例执行任何增删。测试页的批注、会话、文档库和阅读位置缓存文件（4 个以测试文档哈希命名的文件）已删除，DSH 已返回用户样例普通阅读界面。测试留下的样例草稿不属于本轮写入，未改动。
+- 说明：桌面 CUA 的窗口级 `drag`/按住 Ctrl 未把修饰键传进 iframe（观察到的是普通文字选区），因此真实 DSH 中的区域选择仍由测试页自身派发带 `ctrlKey:true` 的 `PointerEvent`；但截图的 DOM 快照、父页面收到并显示位图、Z/E 的完整链路均为实机结果。未逐项实测区域 `R` 批注编辑、`T/Q/C` 真实模型请求、拖拽跨越滚动后的截图和跨平台行为；这些由回归/接线和上述 Chromium 截图验证覆盖。截图基于当前 HTML DOM 快照，不是操作系统截图，因此 CSS 外部资源（已被沙箱拦截）、未序列化脚本状态、shadow DOM 或依赖实时媒体流的画面可能与屏幕上略有差异。
+
+## 1.35.0：HTML 摘录、持久高亮与回答引用的原文预览
+
+HTML 原貌此前只有选区、翻译和问答；本轮把 PDF/Office 已有的摘录、高亮/批注和引用预览接到 HTML，而不伪造 PDF 页码或页面坐标。
+
+- **文本偏移锚点**：HTML 选区消息增加 `htmlAnchor: { start:{blockId,offset}, end:{blockId,offset} }`。偏移是相对锚定宿主元素 `Range.toString()` 的 UTF-16 长度，支持选区落在嵌套文本节点以及跨多个原文块；父页面 `normalizeHtmlAnchor` 只接受当前文档块中按顺序前进的安全整数，宿主端 `lib/annotations.js` 再校验并持久化，不读信任 iframe 发来的其他字段。拖到未锚定边缘或 Ctrl+A 从文档根开始时，桥接用 `Range.intersectsNode` 把缺失边界夹到实际相交的首/末原文块，不丢整段选字。
+- **HTML 高亮与批注**：`E` / 浮动“高亮”生成带 `htmlAnchor`、`blockId`、`quote`、`scope:'html'` 的高亮；`R` / “批注”打开原有编辑器增加笔记和标签。`AnnotationDialog` 对 HTML 显示节标签（不再调用物理页码）、只提供高亮/批注类型，仍可搜索、跳回、编辑、删除。原 PDF/Office 批注字段和读取路径不变；HTML 批注不接受 `pdfPage`、`crop` 或 `rects`，`bookmark` 不使用 HTML 锚点。
+- **在沙箱里渲染**：桥接使用 CSS Custom Highlight API 管理 `study-reader-annotations`（蓝）、`study-reader-evidence`（黄）和 `study-reader-reveal`（短暂定位）三个注册项，由块 ID + 偏移重建 Range；新增 `annotations`、`evidence` 消息及带 `anchor` 的 `jump`，`hello` 在父页面晚间挂监听时补发 `ready`。观察者仍在隔离 iframe 内绘制，不授予 `allow-same-origin`，也不把父页面数据交给原页面；不支持 CSS highlight API、过期锚点或找不到块时跳过高亮。
+- **Z 文字摘录**：HTML 选区按 `Z` 或点“摘录”保存到原浮动摘录面板的“文字摘录”模式：仅会话内存保存文字、节标签、块和锚点，列表显示全文、支持跳回/单条删除/清空；无选区 `Z` 打开或关闭该面板，普通模式与沉浸模式共用原有路径。跳回发送带锚点的 `jump`，桥接滚动并短暂蓝色高亮。PDF/Office 的区域截图和自适应图片面板不变。
+- **引用预览**：`resolveEvidence` 在 HTML 情况下返回 `documentKind:'html'`、`previewKind:'html'` 和仅含已注入源锚点块的 `htmlBlockIds`，保持 `canPreview:false`（不声称有 PDF 页）。`EvidenceDialog` 检测到 HTML 预览时渲染新的 `HtmlEvidencePreview`：只带 `allow-scripts` 的 `/preview` iframe，监听 `ready` 后检查能力值并发送 `evidence`，按 `focusBlockId` 滚到对应块并黄色高亮全部被引用块；iframe 内 Esc 也通过桥接 shortcut 消息关闭弹窗。当前 HTML 文档和 `@` 引用的其他 HTML 文档都使用同一路径；无法定位时保留原文摘录和 `evidenceHtmlNoAnchor` 说明。
+- **界面入口与文案**：HTML 原貌工具条新增“高亮与批注”；选区工具栏对 HTML 提供翻译/追问/解释、摘录、高亮、批注；顶栏“摘录”按钮与 `Z` 无选区开关适用于 HTML。HTML 高亮/批注不能定位时会禁用按钮并解释“仍可复制文字或按 Z 保存摘录”。更新了 `clipsEmptyHtml`、`searchPositionHtml` 等旧“不支持”文案。
+
+**自动回归：**
+
+- `scripts/test-html.mjs` 补充最小浏览器全局下的真实桥接执行：两段文字、嵌套文本节点、跨块选区产生精确 UTF-16 偏移；文档根边界选区被夹到首/末锚定块；`annotations` 消息写入 CSS highlight、过期锚点被跳过；`evidence` 消息高亮两个块并调用滚动；`hello` 重发 ready；`clear-selection` 清原生选区；`/evidence` HTTP 返回 `previewKind:'html'`/`htmlBlockIds`/`documentKind:'html'`。另校验 `normalizeHtmlAnchor` 的合法/非法形状和客户端接线。
+- `scripts/test-evidence.mjs` 新增 HTML 证据测试：只返回 6 个有界预览块中带源锚点的 `htmlBlockIds`，`canPreview` 仍为 `false`、不修改源块，未启用预览或不支持时返回空预览信息。`scripts/test-citations.mjs` 检查 `HtmlEvidencePreview` 的 sandbox、`/preview?id=`、能力校验、`evidence` 消息、iframe 内 Esc 关闭及 `EvidenceDialog` 的 HTML 分支。
+- `scripts/test-annotations.mjs` 新增 HTML 锚点持久化/round-trip 测试：保存 `scope:'html'` 与 `htmlAnchor`、不带 `pdfPage`、部分编辑保留锚点；拒绝 bookmark+htmlAnchor、同时带 pdfPage、crop 或 rects、块号不匹配、反向/空/负数/非整数偏移和未知字段。`scripts/test-immersive.mjs` 更新 `Z` 的 HTML 语义为 `save` 及新空状态文案。
+- 最终代码上 `npm test` 返回 0（各 node:test 脚本累计 `pass 344`、`fail 0`）；`npm run check`、`node --check client.js`、`node --check lib/html-preview.js`、`node --check lib/annotations.js`、`node --check lib/evidence.js` 通过；`npm pack --dry-run --json` 为 `study-reader@1.35.0`、29 个文件，包含新桥接与存储校验，不含 `scripts/` 或 `.local/`。
+
+**运行中 DSH 的实机验收（Windows、DSH 0.3.0-rc.1，用户样例 `第5-7章考前复习.html`，普通模式）：**
+
+- 在隔离 HTML 原貌中用鼠标拖选正文，浮动工具栏显示“翻译 / 摘录 / 高亮 / 批注 / 追问 / 解释”。按 `E` 后出现“已保存到本机”；本机批注文件中生成 `htmlAnchor`：start/end 同一原文块，offset 0→9，`quote` 为“默认无损、均匀、无”，`scope:'html'` 且无 `pdfPage`。原文对应文字显示持久蓝色高亮；打开“高亮与批注”显示“第 2 节 · 高亮”和该原文，可编辑/删除。
+- 在另一段拖选文字后按 `Z`：显示“已保存到摘录”，右上角出现“文字摘录 / 1 条”，条目含选中文字和“第 2 节”，并列出“删除这条摘录”“清空摘录”。这验证文字摘录不再提示 HTML 不支持；摘录面板复用原浮动卡片。
+- 关闭批注弹窗后点击回答中的 `B17`：出现“引用依据 · [B17]”弹窗，文案为“引用原文已在下方 HTML 预览中高亮…”，来源标题/“第 2 节 · B17”正确；加载完成后弹窗内 iframe 自动滚到第 2 节，并用黄色高亮整段“统一约定 沿 +z 传播，相量取峰值”（B17 对应块），没有显示旧的纯文字框。弹窗内尚有“跳到原文”，关闭后回到阅读器。
+- 删除测试生成的批注并确认后，列表显示“还没有高亮或批注”空状态，磁盘批注文件中的 `annotations` 为 `[]`，原高亮不再显示。测试用批注已清理；Z 摘录仅会话内存，未写入任何存储。最后重新打开文档并保留正常阅读状态。
+- 实机过程中还确认了 HTML 选区文本高亮在清晰截图里只覆盖存储的 9 个字符，并非恢复整段选区；关闭批注/引用弹窗、清空选区后能回到原阅读区。最终重新加载页面、重开研读后诊断显示 1.35.0，保留普通阅读状态，未修改 DSH 配置或用户原文件。
+
+**验收边界：**
+
+- 这轮实机验证了 HTML 当前文档的 E 高亮、批注列表显示、Z 文字摘录面板、B17 引用预览与块高亮、删除高亮；“R 写批注并编辑保存”“点击摘录跳回并高亮”“按 Esc 关闭引用 iframe”“`@` 引用其他 HTML 文档的预览”由自动回归/接线检查覆盖，未逐项在窗口手动执行。没有用真实模型发起新回答，因此引用预览使用现有历史回答中仍有效的 B17 角标；不评价新回答质量。
+- CSS Custom Highlight API 是浏览器能力；旧浏览器或页面脚本阻止时高亮会安静跳过，不会退回不准确的像素高亮。HTML 仍只支持可注入源锚点的提取块：导航、按钮、脚本生成内容或没有明确元素的页面段落可能无法高亮/批注，但可提问、翻译或摘录。跨平台（macOS/Linux）和移动端未验证。仍未提交 Git 或发布 npm。
+
+## 1.34.0：用 `1` 左边的 `·` 键进入 / 退出沉浸阅读
+
+新增的切换键就是键盘 `1` 左边的键（`Esc` 下方、`Tab` 上方），在中文键盘上可输出 `·`，按住 `Shift` 时输出 `~`。物理键位由 `event.code === 'Backquote'` 识别，`event.key` 为 `·`、反引号或 `~` 时也会命中，因此不依赖当前键盘布局或 Shift 状态。
+
+- **按键策略**：`keyboardCommand(event, 'page' | 'reader')` 在该键未带 `Ctrl`/`⌘`/`Alt` 且不是搜索范围时返回新命令 `immersive`；`Shift` 生成的 `~` 在原本的 Shift 过滤之前处理，所以 `Shift+~` 同样可用。`Ctrl`/`⌘`/`Alt` 组合、搜索输入框内的字符输入和已由 `preventDefault` 处理的事件都不被抢占；`search` 范围不映射此命令。`onReaderKeyDown` 原有的 `if (event.repeat) return` 在命令分支之前，因此长按只切换一次。
+- **复用同一路径**：`onReaderKeyDown` 收到 `immersive` 时，用 `immersiveRef.current` 判断当前状态：已沉浸则调用已有的 `exitImmersive()`，否则 `void enterImmersive()`。没有为快捷键新建第二套全屏、状态恢复或聊天栏展开/收起逻辑；顶栏按钮、`Esc` 和本快捷键仍走相同的请求、校验、`fullscreenchange` 同步和失败提示。顶栏按钮提示文案更新为“沉浸阅读（全屏，仅保留原貌与问答；按 · 进入/退出，Esc 退出）”。
+- **HTML 原貌**：`htmlFrameShortcut` 在过滤 Shift 之前识别 `·`、`` ` ``、`~` 以及 `event.code === 'Backquote'` 并返回 `command`；桥接脚本沿用可信 `keydown` 校验和能力值消息，把原始 `key`/`code` 发给父页面。`HtmlOriginalView` 派发的合成键盘事件带 `code: 'Backquote'`，父页面统一策略命中同一条 `immersive` 分支。输入框、`contenteditable`、`select`、`role=textbox` 仍直接返回 `null`，原页面提前 `preventDefault` 的按键仍优先。
+- **输入保护**：父页面 `isKeyboardInput(event.target)` 和 `onReaderKeyDown` 的对话框早退保持原样，因此在问题框、搜索框、批注、页码等编辑控件内按此键仍只输入字符，不会误触全屏；PDF/HTML 阅读区或问答区普通控件获得焦点时才切换。进入沉浸后的焦点归还逻辑会让焦点回到阅读区，由此可立刻再按同一键退出。
+
+**自动回归：**`scripts/test-shortcuts.mjs` 新增 1 项（16 项）：`page`/`reader` 范围的 `·`、反引号（`Backquote`）、`Shift+~` 都映射为 `immersive`，`Ctrl`/`⌘`/`Alt` 组合返回 `null`，`search` 范围不映射。`scripts/test-html.mjs` 补充可信键盘识别及在最小浏览器全局中运行真实桥接脚本，验证 `·`/`Backquote` 被 `preventDefault`、转发带能力的 `shortcut` 消息且 `keyup` 释放；`scripts/test-immersive.mjs` 新增命令分支测试（共 10 项）核对两分支分别调用已有 `exitImmersive` / `enterImmersive`。最终代码上全量 `npm test` 返回 0，各 node:test 脚本累计 `pass 341`、`fail 0`；`npm run check`、`node --check client.js`、`node --check lib/html-preview.js` 和 `node --check scripts/test-immersive.mjs` 通过；`npm pack --dry-run --json` 为 `study-reader@1.34.0`、29 个文件，实际运行文件为最新的 `client.js` 与 `lib/html-preview.js`。
+
+**运行中 DSH 的实机验收（Windows、DSH 0.3.0-rc.1）：**
+
+- 经插件管理器禁用再启用本机研读插件后，重新打开用户 HTML 样例；诊断面板显示插件版本 **1.34.0**，顶栏“沉浸阅读”按钮的 accessibility `helpText` 已更新为提示 `·` 可进入/退出。初始为普通模式，窗口 bounds 为 3072×1824。
+- 先点击 HTML 原貌正文让焦点进入 iframe，再通过 CUA 发送反引号物理键（`1` 左边，与 `·` 同一键位）：窗口变为 **3072×1920**，顶栏与 DSH 侧栏消失，只留 HTML 原貌和右侧问答，确认这是 HTML iframe 焦点下经桥接触发的真实全屏；再次发送同一键，窗口恢复 3072×1824，顶栏、原貌工具条、侧栏与问答栏全部恢复。随后用 `Shift+反引号`（实际产生 `~`）再次进入和退出，窗口同样完成 1824→1920→1824 的切换，证明 `·` 与 `Shift+~` 两个键面值都可用。
+- 在普通模式把焦点放进“就当前内容提问…”输入框，按反引号键后窗口 bounds 保持 3072×1824、顶栏仍在，输入框的值变为 `` ` ``（随后用 Backspace 清除），说明输入文字不被快捷键抢占。退出/输入测试后未发送任何模型请求。
+- 打开本地 2 页 PDF 测试文档，点击阅读区后按反引号键：普通窗口 3072×1824 进入 3072×1920 沉浸，PDF 页面与问答可见且工具条隐藏；再按同一键回到普通窗口与工具条。最后重新打开用户的 HTML 样例并恢复普通模式、问答栏可见。
+
+**验收边界：**CUA 以反引号物理键模拟“1 左边的键”，未接入真实中文输入法或逐一验证其他键盘布局；`Ctrl`/`⌘`/`Alt` 组合由纯策略回归覆盖，未在实机逐个按下；本轮未使用真实模型，未重做模型相关快捷键；1.33.0 的 Esc、Z、摘录、选区与全屏清理路径未改动，沿用上一节实机结果。仍未提交 Git 或发布 npm。
+
+## 1.33.0：沉浸阅读与无选区 Z 开关摘录窗口
+
+“沉浸阅读”是研读页面自己的显示模式：只在有原貌的文档（`doc.canPreview`）的顶栏出现四角图标按钮。点击时在用户手势内同步调用 `.dsr-root.requestFullscreen()`，只有 Fullscreen API 成功且 `document.fullscreenElement` 确认为阅读区根节点后，才给根节点加 `dsr-immersive` 并进入该模式；无 API、被拒绝或 `fullscreenEnabled === false` 时保持普通界面并提示原因。`fullscreenchange` 是唯一的状态来源，浏览器原生退出全屏也会恢复；组件卸载时若根节点仍全屏会调用 `exitFullscreen()` 清理。
+
+- **两栏布局**：沉浸激活后隐藏插件顶栏、原貌工具条、解析/位置警告、右侧问答的标题、问答/翻译标签、历史下拉、学习/重读模式区、Token 用量条、翻译头部与清空翻译按钮，以及窄屏遮罩；不隐藏原貌内容（HTML iframe 或 PDF 滚动页）、聊天消息、侧栏滚动区与提问框。原来在窄屏下覆盖左栏的侧栏改为仍与左栏并排（`position:relative`），不会遮挡原貌。右侧消息内操作、选区浮动工具栏、查找、目录和摘录窗口等按需交互仍保留，所有读写状态与快捷键路径未另写一套。
+- **进入与退出状态**：进入时收起查找、目录、摘录和诊断等常驻浮层并打开问答、把右侧切到问答页，随后在下一帧把焦点还给阅读区（PDF 滚动层或 HTML iframe），因此不用再次点击原貌就能直接使用快捷键。进入前问答栏若收起的，退出时会恢复为收起；若本来就打开则保持打开。全屏过渡和退出均由真实浏览器状态驱动，失败不会只隐藏按钮假装进入。
+- **`Esc` 优先级**：沉浸期间在 `window` 捕获阶段监听 `keydown`，先于搜索框、选区工具栏、弹层文档监听和 HTML iframe 的快捷键桥接识别 Escape；阻止同一事件继续分发并调用 `document.exitFullscreen()`。因此第一次 Esc 只退出沉浸阅读，不顺手关闭已打开的搜索、摘录窗口或选区；退出后第二次 Esc 再按原有逐层规则处理。`fullscreenchange` 同步恢复常驻控件，普通模式下的 Esc 逻辑未改。
+- **焦点**：`focusPdf` 现在同时查找 `.dsr-pdf-scroll` 和 `.dsr-html-frame`，后者用于 HTML 原貌；这也修正了从 HTML 内关闭搜索/目录后的焦点返回。
+- **`Z` 语义**：新增纯函数 `clipShortcutIntent(selection)`，`null`/`undefined` 返回 `toggle`，`source:'html'` 返回 `unsupported`，其余选区返回 `save`。页面处理中只有在 `toggle` 分支才先关闭搜索和目录并执行 `setClipsOpen(value => !value)`；有选区仍走原有 `saveClip`，普通文字选区提示先框选区域，HTML 文字选区仍提示暂不支持摘录。摘录窗口角色是 `region` 而非 `dialog`，所以窗口打开时第二次 `Z` 不会被“先有对话框就忽略快捷键”的分支挡住，可以正常关闭。HTML 文档的空摘录窗口另给出“HTML 暂不支持框选摘录，仍可按 Z 打开或关闭本窗口”的准确说明，不会提示用户做不可用的框选。
+
+**自动回归：**新增 `scripts/test-immersive.mjs` 并接入 `npm test`，9 项测试均通过：Z 三种意图、页面 `clip` 分支的开关与保存接线、HTML 空窗口文案、进入回调在 `await` 前调用 `requestFullscreen` 且成功后校验元素并打开问答、退出 API 的失败提示、`fullscreenchange` 同步与卸载清理、问答展开/收起状态恢复、Esc 捕获优先级与退出调用、顶栏入口接线，以及真实内嵌 CSS 的规则解析（11 个必须隐藏的插件选择器均 `display:none`，原貌/问答/输入框等 5 个选择器未被隐藏，窄屏侧栏定位覆盖存在，全屏根节点尺寸规则存在）。最终代码上 `npm test` 返回 0、全部 node:test 脚本 `fail 0`；`npm run check`、`node --check client.js`、`node --check scripts/test-immersive.mjs` 通过；`npm pack --dry-run --json` 为 `study-reader@1.33.0`、29 个文件，包含 `client.js`，不含 `scripts/` 测试或 `.local/` 材料。
+
+**运行中 DSH 的实机验收（Windows、DSH 0.3.0-rc.1，用户样例 `第5-7章考前复习.html`）：**
+
+- 1.33.0 经插件管理器禁用再启用两次均返回 `changed:true, application:applied, warnings:[]`；重新打开研读后诊断面板显示版本 **1.33.0**，HTML 统计仍为 23 节 / 1257 文本块 / 94 目录条目，原文档顶部导航、公式、表格与折叠脚本正常显示。
+- 点击顶栏“沉浸阅读”后，CUA 看到的 DSH 窗口 bounds 从 3072×1824 变为 3072×1920（多出任务栏所占高度），随后恢复为 3072×1824。用 DPI-aware 方式抓取的完整 3072×1920 桌面截图只含左侧 HTML 原貌与右侧问答内容、输入框，没有 DSH 顶栏、全局侧栏、Windows 标题栏/任务栏或插件常驻按钮；原 HTML 自带的顶部专题导航仍保留，属于“原貌”本身。可访问性树中“沉浸阅读”等顶栏按钮消失，而提问框仍在。
+- 从问答栏已收起的状态进入时，沉浸画面自动出现右侧问答和输入框；按 Esc 退出后问答栏恢复为进入前的收起状态，顶栏、原貌工具条和 DSH 侧栏均恢复。再以正常方式从普通界面进入，布局与 Esc 退出也通过。
+- 沉浸中不点击原貌、直接按 `F` 打开“搜索正文关键词”查找窗口；按 Esc 后先退出全屏并恢复普通界面，查找窗口保持打开；再按 Esc 才关闭查找，说明 Esc 的退出优先级和不误关浮层均实际生效。用 `Z` 在无选区时打开空摘录窗口（HTML 专用说明），再按 `Z` 关闭；`Ctrl+A` 选中 HTML 文字后按 `Z` 仍只显示“HTML 原貌暂不支持书签、高亮批注或框选摘录…”提示，没有打开空窗口；退出沉浸后普通模式下的 `Z` 打开、`Z` 关闭和 Esc 关闭也正常。
+
+**运行中 DSH 的 PDF 补充验收（本地 2 页 `resume-probe.pdf`）：**
+
+- 普通模式下无选区 `Z` 打开 PDF 版空摘录说明，再 `Z` 关闭；进入沉浸后隐藏 PDF 原貌工具条（缩放、页码、模式、校准书页等），只留页图与问答。直接按 `D` 从第 1 页翻到第 2 页，键盘焦点确已回到 PDF。
+- 在沉浸中的第 2 页按住 Ctrl 拖出区域，仍出现“翻译 / 摘录 / 高亮 / 批注 / 追问 / 解释”选区工具栏；按 `Z` 后显示“已保存到摘录”并打开“框选摘录 · 1 条”，说明截图裁剪与摘录保存路径在沉浸模式下未变。随后无选区再按 `Z` 关闭已有条目窗口、再按 `Z` 打开；按 Esc 先退出全屏并保留摘录窗口，普通界面下第二次 Esc 关闭窗口。
+- 测试结束后重新打开用户 HTML 样例并恢复普通布局、问答栏保持可见，未改变任何书签/批注记录；本次生成的 PDF 摘录为会话内临时数据，切换文档后已清空。
+
+**验收边界：**未用真实模型发起沉浸中的问答或翻译，`C`/`T`/`X` 等模型相关快捷键只在自动策略与原路径复用层面覆盖；未实机用浏览器菜单或系统级按键退出全屏（代码以 `fullscreenchange` 同步）、未实机触发全屏请求失败的提示；窄屏 `<1080px` 并排 CSS 仅由规则解析回归覆盖。未做移动端、macOS/Linux 或跨浏览器验证。改动仍未提交 Git 或发布 npm。
+
+## 1.32.0：在 HTML 原貌中使用研读快捷键
+
+1.31.0 的 HTML 原貌把键盘焦点留在沙箱 iframe 内，父页面的研读快捷键收不到 `keydown`，因此 `F` / `O` / `Q` 等没有反应。本次在原有隔离桥接上补充可信键盘事件转发，沿用父页面同一套 `keyboardCommand`、焦点管理和提示，不另写一份快捷键动作；PDF 的键盘路径未改。
+
+- **转发路径**：iframe 内的桥接脚本在冒泡阶段检查真实、可用的按键，确认原页面没有 `preventDefault` 后，先阻止浏览器默认动作，再带能力值发送 `shortcut`。父页面校验来源 iframe 和能力值，在 iframe 元素上派发合成 `keydown`，让事件走原有 React 键盘处理；转发 `keyup` 释放“长按激活键后切换输入焦点”的保护。输入框、文本域、选择控件、`contenteditable`、Shift 选字、中文输入法组词和页面已处理的按键不被拦截。
+- **能力值与边界**：桥接脚本为每次文档加载生成随机能力值，并在 `ready` / 位置 / 选区 / 快捷键消息中携带；`HtmlOriginalView` 记录最新 `ready` 的能力值，此后拒绝不匹配的消息，iframe 重载后会采用新值。桥接只转发 `isTrusted === true` 的事件，原 HTML 脚本派发的合成 `KeyboardEvent` 不会触发研读命令；但内联脚本与注入桥同处一个 realm，仍可直接发送符合协议的 `postMessage`。能力值只是实例匹配，不是对恶意脚本的权限边界；现有 CSP/sandbox 仍隔离 DSH 源与网络，且只应打开可信来源的 HTML。
+- **快捷键范围**：HTML iframe 聚焦时可用 `F` 或 `Ctrl`/`⌘`+`F` 搜索、`O` 目录、`Q` 聚焦提问、`X` 新对话、`C` 解释选区、`T` 翻译选区、`E`/`R`/`Z` 的 HTML 不支持提示与 `Esc` 退出。`W`/`S`/`↑`/`↓` 改由桥接脚本在 iframe 内用 `requestAnimationFrame` 做 900 px/s 的平滑滚动，点按先移动 18 px，松键/失焦/指针/滚轮停止；`PageUp`/`PageDown` 仍由浏览器原生处理。翻页 `A`/`D` 与左右方向键、`G` 跳页、缩放和历史仍仅适用于 PDF，不会触发浏览器返回。
+- **测试与文档**：`scripts/test-html.mjs` 新增快捷键策略矩阵（修饰键、输入框、已处理/合成/组词事件）、在最小浏览器全局中实际执行桥接脚本以核对能力握手、可信 `F`、`Ctrl+F`、`W` 按住滚动/松开停止；README、CHANGELOG 同步说明 HTML 与 PDF 的快捷键差异；版本升至 `1.32.0`。
+
+**自动回归：**`node scripts/test-html.mjs`、`npm run check`、`node --check client.js`、`node --check lib/html-preview.js`、`node --check scripts/test-html.mjs` 均通过；全量 `npm test` 通过（`fail 0`）；`npm pack --dry-run --json` 为 `study-reader@1.32.0`、29 个文件、size 296775、unpackedSize 1091589，发布包含 `lib/html-preview.js` 且不含测试脚本或 `.local`。
+
+**运行中 DSH 的实机验收（Windows、DSH 0.3.0-rc.1、用户样例 `第5-7章考前复习.html`）：**
+
+- 禁用再启用 `include:study-reader` 均返回 `changed:true, application:applied, warnings:[]`；重开“研读”后诊断显示插件版本 **1.32.0**，文档仍为 23 节 / 1257 文本块 / 94 目录条目，滚动位置恢复。
+- 鼠标点击 iframe 正文后按 `F`，父页面“查找”窗口打开并聚焦输入框；输入“截止频率”回车显示 **6 处**，自动定位并滚动到“第 3 节 · 单模区间由第二低的截止频率决定”，页面内定位状态文案为 HTML 提示。`Esc` 关闭查找后无需重新点击，`O` 立即打开“目录 · 共 23 章”；再按 `Esc` 关闭。
+- `Q` 把焦点移到右侧“就当前内容提问…”输入框，未发送请求；按 `Ctrl+F` 同样打开研读查找窗口而非浏览器查找，`Esc` 可关闭。
+- 在 iframe 中 `Ctrl+A` 后浮动工具栏显示“翻译 / 追问 / 解释”和 8000 字截断提示；按 `E` 弹出“HTML 原貌暂不支持书签、高亮批注或框选摘录；仍可复制、翻译或引用文字提问。”，没有调用 PDF 批注保存。
+- 在 iframe 中按住 `W` 约 0.65 秒，侧栏当前位置由“第 3 节”滚到“第 2 节 · 平行板…”，页面平滑上移；随后按住 `S` 约 0.65 秒回到“第 3 节 · 单模区间由第二低的截止频率决定”。证明 `W`/`S` 的按住连续滚动和松键停止在实际浏览器内生效。
+
+**验收边界：**本轮没有用真实模型触发 `C`/`T` 的翻译或解释请求，没有按 `X`（会改动当前对话历史）；它们与已验证的 `Q`/`E` 共用同一个桥接策略、父页面键盘分发和既有动作路径，并由自动回归覆盖策略。未重新做跨平台或移动端验证；改动仍未提交到 Git 或发布到 npm。
+
+## 1.31.0：在研读中打开自包含 HTML
+
+`.html` / `.htm` 现在与 PDF、Word、PowerPoint 一起出现在文件选择器的可阅读文档中。打开后，研读主区域显示原 HTML 的样式、字体、SVG 和数学排版；独立于 PDF 的正文提取继续为目录、查找、`@` 引用、引用依据和问答提示提供文本块。没有 Office 转换或 PDFium 的 HTML 不需要额外服务。
+
+- **正文提取**：`lib/extract.js` 使用 `parse5` 规范解析 HTML，跳过 `nav`、脚本、样式、表单控件及隐藏的 MathML 重复副本，提取标题（1–3 级目录）、段落、列表、引用、代码块、表格和图片替代文本；折叠在 `<details>` 里的正文仍进入上下文。首个标题前的页眉等短内容并入第一节，避免产生空白章节。含外部 `<script src>`、样式表或 `<img src="…">` 时返回提示，明确这些资源被拦截。
+- **数学公式**：对样例导出的纯 HTML KaTeX（无 MathML）按布局读取堆叠层，恢复 `\frac`、`\sqrt`、上下标、组合重音等为可读线性文本，例如 `f_{mnp}=(v)/(2)√((m/a)^{2}+(n/b)^{2}+(p/d)^{2})`，`Q=(ω_{0}W)/(P_{loss})`；存在 MathML/TeX 注释时使用原 TeX。提取文本是给模型和搜索的语义近似，不参与原貌显示；原貌仍使用浏览器渲染原 HTML 的 KaTeX，二者互不覆盖。
+- **原貌与安全隔离**：`/preview?id=…` 对 HTML 读取原始字节、解码为 UTF-8、给提取块对应的开始标签注入 `data-dsr-block-id`，再附加只读桥接脚本。响应设置 `sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'` 等 CSP；客户端 iframe 仅设置 `sandbox="allow-scripts"`，不含 `allow-same-origin`。脚本可在不透明源中运行并保留页面折叠、跳转等交互，但不能以 DSH 源读取父页面、profile 或同源 API；外链资源和网络请求被拦截。页面没有脚本时桥接仍可工作；HTML 元数据标题、内嵌字体和 SVG 在实测中正常显示。原 HTML 文件不写回，预览的注入仅在 HTTP 响应内存中发生。
+- **选区与交互**：注入桥接脚本监听 `selectionchange`/`mouseup`，通过 `postMessage` 发送文字、截图所需的视口矩形和最近的源块号；父页面校验 `event.source` 为 iframe 后，将坐标加回 iframe 偏移再显示工具栏。找不到源块时按规范化文本选择最短匹配块作为回退。HTML 选区工具栏只显示翻译、追问和解释，隐藏高亮/批注；键盘 E/R/Z 给出明确的不支持提示，而非调用 PDF 专用接口。页面自身的内嵌脚本、折叠 `<details>`、导航下拉和打印按钮保持可用；导航、按钮等仍不进入问答上下文。
+- **目录、查找与位置**：`HtmlOriginalView` 通过同一桥接收父页面发来的 `jump`/`scroll`/`restore` 消息，滚动到 `data-dsr-block-id` 对应元素并短暂描边；滚动时回报最靠近阅读线的块和纵向进度，研究侧栏的当前位置、进度条随之更新。目录使用提取的 H1/H2 标题；搜索结果点击后跳到对应块并提示“已定位到 HTML 原貌中的对应段落；页面内高亮暂不可用”，不伪造 PDF 页码或文字层。打开文档时读取并恢复该路径的阅读位置；Host 对 HTML 只接受 `pageNumber:1` 的纵向比例并持久化。`/page` 对 HTML 返回 415，不尝试用 PDFium 打开 HTML。
+- **提示词与引用**：提取块带 `kind:'html'`、`canPreview:true`、标题、节标签、统计、目录和 `htmlAnchors`；`buildAskPrompt` 可把 HTML 标题、正文、公式文本与选中原文送入模型上下文；`/evidence` 对 `[Bn]` 返回 HTML 文本、`pdfPage:null`、`canPreview:false`，客户端以文字依据显示并提供“跳到原文”定位。引用 HTML 原文档不会声称有页面图片；`@` 引用的 HTML 也使用相同正文读取路径。
+- **文件类型与文档**：Host 的处理扩展名、`/bootstrap.supported`、列表 `supported`、`@` 补全、最近文档、客户端设置、文件筛选、徽章和提示文案均已加入 `html`/`htm`；`parse5@8.0.0` 作为精确版本依赖进入锁文件。README、CHANGELOG、包描述和关键词同步更新，版本升至 `1.31.0`。
+
+**自动回归：**`scripts/test-html.mjs` 新增并接入 `npm test`，覆盖：标题/段落/列表/引用/代码/表格/图片替代文本、折叠正文、跳过导航按钮脚本、外部资源提示、KaTeX HTML-only 的分数根号上下标语义、HTML+MathML 的 TeX 优先级、`htm` 扩展名、源块唯一锚点注入、含 `>` 的属性边界、恶意/重复锚点的拒绝、桥接脚本文本可编译、CSP sandbox/同源/连接/表单策略、选区回退、`buildAskPrompt` 的 HTML 公式与选区上下文，以及真实临时 HTTP 服务的 `/list`、`/bootstrap`、`/open`、`/preview`、`/page`、`/evidence`、`/reading-position` 全链路。全量 `npm test`、`npm run check`、`node --check` 与 `npm pack --dry-run` 结果见本轮最终验证。
+
+**运行中 DSH 的实机验收（Windows 桌面、DSH 0.3.0-rc.1）：**
+
+- 禁用再启用 `include:study-reader` 两次均返回 `changed:true, application:applied, warnings:[]`；插件为 active，工具恢复注册。
+- 通过“打开文档”输入用户提供的 `第5-7章考前复习.html`（约 4.6 MB）完整路径，阅读器显示标题、HTML 徽章和“HTML 4.6 MB”。原 HTML 的内嵌字体、KaTeX 分式/根号/上下标、表格配色、顶部导航、SVG 图表按原样渲染；没有外部资源警告（该样例自包含）。折叠题解一开始收起，鼠标点击 `6.2 金属波导矩形谐振腔` 展开并显示公式，说明原页面脚本/原生折叠均工作。
+- 最终重载后诊断面板显示插件版本 **1.31.0**、页数 **23**、文本块 **1257**、目录条目 **94**、最近问题“无”，页面渲染为“—”（非 PDF）；加载提示更新为“正在加载 HTML 原貌…”。再次进入“研读”时自动恢复到上次 HTML 的滚动位置，侧栏显示“第 3 节 · 核算 5.2 BJ-32 的内尺寸为 72.14 × 34.04 mm”，确认阅读位置经 Host 保存并恢复。
+- 在 iframe 中点击后 Ctrl+A，浮动工具栏出现“翻译 / 追问 / 解释”，没有高亮/批注/摘录按钮，并提示选段超过 8000 字截断；证明沙箱选区和桥接可用。点击另一区域后取消选区，Ctrl+End 滚到题解和公式索引，侧栏当前位置随滚动更新。目录显示“共 23 章”，点击“矩形波导怎样选模式”后页面跳到对应 H1，带蓝色短暂描边；查找“截止频率”显示 6 条结果，点击其中一条跳到相应小节的段落并显示 HTML 定位状态提示。Host `/page` 对 HTML 返回 415 由自动回归验证；实机界面不显示 PDF 页码、缩放控件或批注工具。
+
+**验收边界：**本轮实际验证了 HTML 的显示、样式/公式、脚本折叠、选区桥接、目录/搜索跳转、位置更新和候选打开流程；未使用真实模型发送 HTML 问答或翻译请求，因此不评价真实回答质量，仅由提示词/上下文回归和 Host 路由测试覆盖数据通路。未穷举任意外部 HTML 的脚本兼容性；CSP 有意禁止外链资源、`eval` 等能力，依赖这些的页面可能不完整。未测试 Bash/远程文件系统、移动端或跨平台；未把本轮改动发布到 npm 或 Git 远端。
+
 ## 1.30.0：提示词与上下文组装优化
 
 将原先随页码、选区和资料动态拼接的学习/重读/翻译提示重构为固定系统指令加结构化资料。`lib/prompts.js` 统一提供陪读助教、来源引用规则、模式规则、工具使用提示和翻译规则；提示文本读取实际请求的模式、是否有 @ 辅助资料及是否开启自适应补读，不再在系统提示中写入当前页码。文档、目录、历史、引用原文、图片映射和辅助资料全部封入 `<reading_materials>`，本轮问题作为最后一段；材料中的指令、伪造角色和标记只作待分析内容。陪读要求先直接回答眼前问题，按概念或推导展开；推导沿用原符号并补足关键中间步骤，明确区分原文结论和推断。翻译只输出选区译文，目标语言和源材料分离；只有截图时只翻译截图中可辨认文字。

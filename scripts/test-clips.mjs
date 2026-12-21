@@ -21,6 +21,9 @@ const { clipAspect, clipPanelFit, clipPageRenderWidth } = context.__clip
 
 test('clip width chooses a compact frame from the first two image aspects', () => {
   const fit = (...args) => JSON.parse(JSON.stringify(clipPanelFit(...args)))
+  const fitHtml = (aspects, viewportWidth = 1280, maxImageHeight) => JSON.parse(JSON.stringify(
+    clipPanelFit(aspects, viewportWidth, maxImageHeight, true)
+  ))
   assert.deepEqual(fit([], 1280), { width: 300, maxImageHeight: 320 })
   assert.deepEqual(fit([2], 1280), { width: 360, maxImageHeight: 320 })
   assert.deepEqual(fit([2, 1.5], 1280), { width: 360, maxImageHeight: 220 })
@@ -35,6 +38,14 @@ test('clip width chooses a compact frame from the first two image aspects', () =
   assert.equal(clipAspect(Infinity), 4 / 3)
   assert.deepEqual(fit([2], 1280, 100), { width: 234, maxImageHeight: 100 })
   assert.equal(fit([2], 1280, 500).maxImageHeight, 320, 'a viewport budget never enlarges past the default cap')
+  assert.deepEqual(fitHtml([], 1280), { width: 300, maxImageHeight: 480 })
+  assert.deepEqual(fitHtml([2], 1280), { width: 720, maxImageHeight: 480 })
+  assert.deepEqual(fitHtml([0.6], 1280), { width: 322, maxImageHeight: 480 })
+  assert.deepEqual(fitHtml([2, 1.5], 1280), { width: 484, maxImageHeight: 300 })
+  assert.deepEqual(fitHtml([2], 1280, 200), { width: 434, maxImageHeight: 200 })
+  assert.equal(fitHtml([2], 1280, 1000).maxImageHeight, 480, 'HTML snapshots cap at the larger single-image height')
+  assert.equal(fitHtml([2], 260).width, 244, 'a wide HTML panel still respects a narrow viewport margin')
+  assert.equal(fit([2], 1280).width, 360, 'PDF excerpts keep their compact frame')
 })
 
 test('page rendering requests enough source pixels for a sharp crop', () => {
@@ -89,6 +100,7 @@ test('clip CSS makes rows tight, scrolls older rows, and keeps the header shrink
   const css = source.slice(cssStart, cssEnd)
   assert.ok(!css.includes('${'), 'the extracted CSS must not contain template interpolation')
   assert.match(css, /\.dsr-clip-canvas\{[^}]*max-height:var\(--dsr-clip-image-max-height,220px\)/)
+  assert.match(css, /\.dsr-clip-html-canvas\{[^}]*width:100%[^}]*height:auto/)
   assert.doesNotMatch(css, /\.dsr-clip-canvas\{[^}]*min-height/, 'loaded images must not be stretched by the loading placeholder height')
   assert.match(css, /\.dsr-clip-canvas\.is-loading\{[^}]*min-height:32px/)
   assert.match(css, /\.dsr-clip-head strong\{[^}]*min-width:0[^}]*text-overflow:ellipsis/)

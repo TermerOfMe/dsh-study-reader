@@ -44,6 +44,7 @@ function setup(selection = null, confirm = true) {
     },
   }
   vm.createContext(context)
+  vm.runInContext(source.slice(source.indexOf('    function normalizeHtmlRegion('), source.indexOf('    /** A freshly typed "@"')), context)
   vm.runInContext(source.slice(source.indexOf('    function settledMessages('), source.indexOf('    function contextQuery(')), context)
   for (const name of ['queueConversation', 'cacheLibrary', 'commitConversation', 'saveCurrentConversation', 'activateConversation', 'askFromSelection', 'sendQuestion', 'stopQuestion', 'clearChat', 'switchConversation', 'deleteConversation', 'forkChat', 'editQuestion', 'retrySave']) {
     context[name] = vm.runInContext(callback(name), context)
@@ -171,6 +172,28 @@ test('duplicate quotes are ignored and the per-question limit is enforced', () =
     context.askFromSelection()
   }
   assert.equal(state.quote.length, 4)
+})
+
+test('HTML region quotes retain their normalized rectangle and use extracted text as context', async () => {
+  const { state, context } = setup()
+  context.pendingQuotes = []
+  state.quote = []
+  const htmlRegion = { x: .1, y: .2, width: .4, height: .15 }
+  context.selection = { source: 'region', text: 'region words', blockId: 2, page: 1, pdfPage: null, htmlRegion }
+  context.askFromSelection()
+  assert.equal(state.quote.length, 1)
+  assert.equal(state.quote[0].source, 'region')
+  assert.deepEqual(json(state.quote[0].htmlRegion), htmlRegion)
+  context.askFromSelection()
+  assert.equal(state.quote.length, 1, 'the same HTML region is deduplicated by rectangle rather than by text alone')
+  context.selection = null
+  await context.sendQuestion('What does this region mean?', state.quote)
+  const request = state.requests.at(-1)
+  assert.equal(request.selection, 'region words')
+  assert.deepEqual(request.selections[0].htmlRegion, htmlRegion)
+  assert.equal(request.selections[0].source, 'region')
+  assert.equal(request.selections[0].crop, null)
+  assert.equal(request.selections[0].pdfPage, null)
 })
 
 

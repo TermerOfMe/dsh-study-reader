@@ -49,6 +49,105 @@ test('bookmarks persist across new store instances and support page or region sc
   assert.deepEqual((await readdir(directory)).filter(name => name.endsWith('.tmp')), [])
 })
 
+test('HTML highlights persist as exact text anchors without inventing a physical page', async t => {
+  const { directory, store } = await fixture(t)
+  const HTML = 'C:\\Books\\guide.html'
+  const anchor = { start: { blockId: 3, offset: 4 }, end: { blockId: 7, offset: 11 } }
+  const saved = await store.upsert(HTML, {
+    type: 'highlight', blockId: 3, htmlAnchor: anchor, quote: '跨段落的原文', note: '', tags: ['html'],
+  })
+  assert.equal(saved.scope, 'html')
+  assert.deepEqual(saved.htmlAnchor, anchor)
+  assert.equal(saved.blockId, 3)
+  assert.equal(saved.pdfPage, undefined)
+  assert.equal(saved.crop, undefined)
+  assert.deepEqual(saved.rects, [])
+  assert.deepEqual((await createAnnotationStore({ directory }).list(HTML)), [saved])
+
+  const edited = await store.upsert(HTML, { id: saved.id, note: '补充批注', tags: ['html', '重点'] })
+  assert.equal(edited.scope, 'html')
+  assert.deepEqual(edited.htmlAnchor, anchor)
+  assert.equal(edited.note, '补充批注')
+  assert.equal(edited.createdAt, saved.createdAt)
+  assert.equal(edited.pdfPage, undefined)
+  assert.equal((await store.list(HTML)).length, 1)
+
+  for (const input of [
+    { type: 'bookmark', htmlAnchor: anchor },
+    { type: 'highlight', pdfPage: 2, htmlAnchor: anchor },
+    { type: 'highlight', htmlAnchor: anchor, crop: RECT },
+    { type: 'highlight', htmlAnchor: anchor, rects: [RECT] },
+    { type: 'highlight', blockId: 9, htmlAnchor: anchor },
+    { type: 'highlight', htmlAnchor: { start: { blockId: 3, offset: 7 }, end: { blockId: 3, offset: 4 } } },
+    { type: 'highlight', htmlAnchor: { start: { blockId: 7, offset: 0 }, end: { blockId: 3, offset: 4 } } },
+    { type: 'highlight', htmlAnchor: { start: { blockId: 3, offset: -1 }, end: { blockId: 3, offset: 4 } } },
+    { type: 'highlight', htmlAnchor: { start: { blockId: 3, offset: 0 }, end: { blockId: 3, offset: 1.5 } } },
+    { type: 'highlight', htmlAnchor: { ...anchor, extra: 1 } },
+    { type: 'highlight', htmlAnchor: { start: { blockId: 3, offset: 0 }, end: { blockId: 3, offset: 2 }, extra: 1 } },
+  ]) {
+    await assert.rejects(store.upsert(HTML, input), validation)
+  }
+  assert.equal((await store.list(HTML)).length, 1)
+  const note = await store.upsert(HTML, {
+    type: 'note', htmlAnchor: anchor, quote: '跨段落的原文', note: '批注正文', tags: ['html'],
+  })
+  assert.equal(note.type, 'note')
+  assert.equal(note.scope, 'html')
+  assert.equal(note.note, '批注正文')
+  assert.deepEqual(note.htmlAnchor, anchor)
+  assert.equal(note.pdfPage, undefined)
+})
+
+test('HTML region highlights and notes persist normalized rectangles without page fields', async t => {
+  const { directory, store } = await fixture(t)
+  const HTML = 'C:\\Books\\guide.html'
+  const saved = await store.upsert(HTML, {
+    type: 'highlight', blockId: 3, htmlRegion: RECT, quote: '区域里的文字', note: '', tags: ['html-region'],
+  })
+  assert.equal(saved.scope, 'html-region')
+  assert.deepEqual(saved.htmlRegion, RECT)
+  assert.equal(saved.blockId, 3)
+  assert.equal(saved.pdfPage, undefined)
+  assert.equal(saved.crop, undefined)
+  assert.equal(saved.htmlAnchor, undefined)
+  assert.deepEqual(saved.rects, [])
+  assert.deepEqual((await createAnnotationStore({ directory }).list(HTML)), [saved])
+
+  const edited = await store.upsert(HTML, { id: saved.id, note: '区域批注', tags: ['html-region', '重点'] })
+  assert.equal(edited.scope, 'html-region')
+  assert.deepEqual(edited.htmlRegion, RECT)
+  assert.equal(edited.note, '区域批注')
+  assert.equal(edited.createdAt, saved.createdAt)
+  assert.equal((await store.list(HTML)).length, 1)
+
+  const note = await store.upsert(HTML, { type: 'note', htmlRegion: RECT, note: '区域笔记' })
+  assert.equal(note.type, 'note')
+  assert.equal(note.scope, 'html-region')
+  assert.deepEqual(note.htmlRegion, RECT)
+  assert.equal(note.blockId, undefined)
+  assert.equal(note.pdfPage, undefined)
+
+  const anchor = { start: { blockId: 3, offset: 0 }, end: { blockId: 3, offset: 4 } }
+  for (const input of [
+    { type: 'bookmark', htmlRegion: RECT },
+    { type: 'highlight', pdfPage: 2, htmlRegion: RECT },
+    { type: 'highlight', htmlAnchor: anchor, htmlRegion: RECT },
+    { type: 'highlight', htmlRegion: RECT, crop: RECT },
+    { type: 'highlight', htmlRegion: RECT, rects: [RECT] },
+    { type: 'highlight', htmlRegion: { ...RECT, width: 0 } },
+    { type: 'highlight', htmlRegion: { ...RECT, height: -0.1 } },
+    { type: 'highlight', htmlRegion: { ...RECT, x: 0.9 } },
+    { type: 'highlight', htmlRegion: { ...RECT, extra: 1 } },
+    { type: 'highlight', htmlRegion: { ...RECT, x: '0.1' } },
+    { type: 'highlight', htmlRegion: RECT, blockId: -1 },
+    { type: 'highlight', htmlRegion: RECT, scope: 'html' },
+    { type: 'highlight', htmlRegion: null },
+  ]) {
+    await assert.rejects(store.upsert(HTML, input), validation)
+  }
+  assert.equal((await store.list(HTML)).length, 2, 'invalid region payloads leave existing annotations untouched')
+})
+
 test('updates preserve identity/creation and omitted fields, clear explicit optional fields', async t => {
   const { store } = await fixture(t)
   const first = await store.upsert(DOC, { type: 'highlight', pdfPage: 3, blockId: 5, crop: RECT, rects: [RECT], quote: '原文', note: 'note', tags: ['tag'] })
