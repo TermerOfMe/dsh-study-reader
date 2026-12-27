@@ -412,6 +412,11 @@ async function main() {
     console.log(`Commit message: ${message}`)
     console.log(`Excluded from staging: ${excludes.length ? excludes.join(', ') : '(none)'}`)
     console.log(pending.trim() ? `Pending changes:\n${pending.trimEnd()}` : 'Working tree clean; no commit needed.')
+    if (!args.skipPublish) {
+      npmTokenFor(config.registry)
+      if (typeof npmRequire('libnpmpublish').publish !== 'function') throw new Error('The installed npm does not expose libnpmpublish')
+      console.log('npm publish prerequisites: local authentication token found; libnpmpublish available')
+    }
     console.log(`Plan: ${args.skipPush ? 'skip push' : `push origin ${branch}`}; ${args.skipPublish ? 'skip npm publish' : `publish to ${config.registry} and verify ${config.tag}`}`)
     return
   }
