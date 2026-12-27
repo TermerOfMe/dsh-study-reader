@@ -11,6 +11,25 @@ the project adheres to [Semantic Versioning](https://semver.org/).
 - Multi-document tabs.
 - Split `client.js` into source modules behind a small bundler step.
 
+## [1.36.3] - 2026-12-27
+
+### Fixed
+- **兼容 DSH 0.4.0-rc.1**：更新 `engines.dsh` 为 `^0.4.0-rc.1`，解决升级后整个 bundle 被 `incompatible-version` 拒绝加载的问题；旧版 0.2.x / 0.3.0-rc.1 声明不再保留。客户端可选活动桥接改用 DSH 0.4 的关联服务键名 `remote:session`、`uiSession:sessionStatus`，`ctx.remote.session` / `ctx.uiSession.sessionStatus` 属性访问保持不变。
+- **文件选择器的工作区快捷入口恢复**：DSH 0.4 的 Host `Workspace` 不再提供 `path`；`/bootstrap` 改从 `workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)` 读取主目录，再以工作区标题或目录名展示。某个工作区环境缺失或读取失败时只跳过该条，不再让整组快捷入口变成空列表。
+
+### Tests
+- 新增 `test-dsh-compat.mjs` 回归 DSH 0.4 版本声明、冒号形式的关联服务注入和默认环境目录读取；`test-activity.mjs` 移除旧服务键断言；`smoke-host.mjs` 用不含 `path` 的 DSH 0.4 工作区结构验证 `/bootstrap` 的标题、目录回退和缺省目录顺序。最终 `npm test` 为 **pass 356 / fail 0**；`npm run check`、语法检查与打包检查通过。
+
+## [1.36.2] - 2026-12-24
+
+### Fixed
+- **沉浸阅读用 `P` 查看目录**：全屏时顶栏被隐藏，新增的 `P` 打开并再次关闭同一目录面板；只在沉浸阅读中生效，普通阅读中的 `P` 仍留给页面，`O` 的原行为不变。HTML 原貌的 iframe 桥接会随全屏状态同步，在沉浸阅读中转发 `P`，回到普通阅读后恢复页面对 `P` 的原生处理。
+- **沉浸阅读拖拽时实时显示选区方框**：全屏浏览器只绘制全屏元素的子树，旧的临时方框挂在 `<body>` 下会被遮住，直到松开后 React 选区块出现才看得见。现在把临时方框挂到当前 `document.fullscreenElement`（非全屏仍挂 `<body>`），拖动全程显示；非全屏行为和最终选区数据不变。
+- **`Z` 摘录图片随 DSH 明暗主题变化**：PDF/Office 阅读画布仍以同一夜间滤镜显示，PDF 截图摘录和提问引用的图片预览现在会把滤镜烘焙进画布像素，深色模式下不再存成白底图片；切换主题时已显示的摘录和引用缩略图会重新绘制，浅色模式保持原色。截图坐标、清晰度和发给模型的原始裁切不受影响；HTML 原貌仍保留作者自身配色。
+
+### Tests
+- `test-shortcuts.mjs` 补充 `P` 只在沉浸范围生效、普通范围与搜索输入不抢占的规则；`test-immersive.mjs` 补充 `P` 开关路径、HTML iframe 同步和全屏方框宿主断言；`test-html.mjs` 在真实桥接 VM 中验证普通/沉浸两种状态对 `P` 的处理；新增 `test-night-clips.mjs` 用真实无头 Chromium 验证同一滤镜将白纸压到约 `#181818`、深色文字反转为浅色，并断言摘录和引用画布接线。最终 `npm test` 为 **pass 353 / fail 0**。
+
 ## [1.36.1] - 2026-12-21
 
 ### Fixed

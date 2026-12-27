@@ -7,8 +7,8 @@ import vm from 'node:vm'
 // Anchoring the closing brace to the function's indentation excludes adjacent
 // helpers and deliberately fails if the policy stops being independently pure.
 const source = await readFile(new URL('../client.js', import.meta.url), 'utf8')
-const definitions = [...source.matchAll(/^([ \t]*)function keyboardCommand\(event, scope\) \{[\s\S]*?^\1\}/gm)]
-assert.equal(definitions.length, 1, 'client.js must define exactly one extractable keyboardCommand(event, scope)')
+const definitions = [...source.matchAll(/^([ \t]*)function keyboardCommand\(event, scope, immersive = false\) \{[\s\S]*?^\1\}/gm)]
+assert.equal(definitions.length, 1, 'client.js must define exactly one extractable keyboardCommand(event, scope, immersive)')
 const keyboardCommand = vm.runInNewContext(`(${definitions[0][0]})`, Object.create(null), {
   filename: 'client.js:keyboardCommand', timeout: 1000,
 })
@@ -164,6 +164,19 @@ test('uppercase keys without Shift preserve all letter aliases and actions', () 
   expectKeys('search', [['W', 'previous-result'], ['A', 'previous-result'], ['S', 'next-result'], ['D', 'next-result'], ['F', 'search-input']])
   expectKeys('page', [['F', 'search'], ['O', 'toc'], ['Q', 'ask'], ['X', 'new-chat'], ['T', 'translate'], ['C', 'explain'], ['E', 'highlight'], ['R', 'note'], ['Z', 'clip']])
   expectKeys('reader', [['A', 'back'], ['D', 'forward']], { altKey: true })
+})
+
+test('P opens the outline only while immersive reading is active', () => {
+  for (const scope of ['page', 'reader']) {
+    assert.equal(command('p', scope), null, 'plain reading leaves P to the page')
+    assert.equal(command('p', scope, undefined), null)
+    assert.equal(keyboardCommand(event('p'), scope, true), 'toc')
+    assert.equal(keyboardCommand(event('P'), scope, true), 'toc')
+    for (const extra of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { shiftKey: true }]) {
+      assert.equal(keyboardCommand(event('p', extra), scope, true), null)
+    }
+  }
+  assert.equal(keyboardCommand(event('p'), 'search', true), null, 'search keeps typing literal P')
 })
 
 test('IME, nativeEvent composition, keyCode229 and handled events suppress every command', () => {

@@ -56,6 +56,7 @@ const fs = {
   },
   async stat(target) {
     const display = String(target?.displayPath ?? '')
+    if (display === workspaceAlpha || display === workspaceBeta) return { type: 'directory' }
     if (/(?:^|[\\/])Desktop$/i.test(display)) return { type: 'directory' }
     if (/(?:^|[\\/])Downloads$/i.test(display)) return undefined
     if (/(?:^|[\\/])Documents$/i.test(display)) throw new Error('unreadable shortcut')
@@ -141,6 +142,7 @@ const llm = {
 
 let registered
 let annotationTool
+let workspaceRegistry
 let officeServiceName = 'officeKit'
 let officeFailure
 let officeCalls = 0
@@ -199,7 +201,7 @@ const ctx = {
       }
     }
     if (name === 'workingDirectory') return { defaultDirectory: process.cwd() }
-    if (name === 'workspaceRegistry') return { list: () => [] }
+    if (name === 'workspaceRegistry') return workspaceRegistry
     return undefined
   },
   effect(fn) {
@@ -214,6 +216,25 @@ const expect = (condition, message) => {
 }
 
 const annotationDirectory = await mkdtemp(join(tmpdir(), 'dsh-study-http-'))
+const workspaceAlpha = join(annotationDirectory, 'workspace-alpha')
+const workspaceBeta = join(annotationDirectory, 'workspace-beta')
+await mkdir(workspaceAlpha, { recursive: true })
+await mkdir(workspaceBeta, { recursive: true })
+const workspaceDirectories = new Map([['env-alpha', workspaceAlpha], ['env-beta', workspaceBeta]])
+workspaceRegistry = {
+  list: () => [
+    { id: 'alpha', title: 'Alpha workspace', defaultEnvironmentId: 'env-alpha' },
+    { id: 'beta', title: '', defaultEnvironmentId: 'env-beta' },
+    { id: 'missing', title: 'Missing environment', defaultEnvironmentId: 'env-missing' },
+  ],
+  environments: {
+    mainDirectory(id) {
+      const directory = workspaceDirectories.get(id)
+      if (directory === undefined) throw new Error('unknown workspace environment')
+      return directory
+    },
+  },
+}
 const hostConfig = { maxDocumentBytes: 0, visionMaxPages: 2, annotationDirectory, readingPositionDirectory: join(annotationDirectory, 'positions'), conversationDirectory: join(annotationDirectory, 'conversations'), libraryDirectory: join(annotationDirectory, 'library') }
 let host = installStudyHost(ctx, hostConfig)
 const server = createServer((req, res) => {
@@ -247,6 +268,12 @@ const getJson = async path => {
 try {
   const quickAccess = await getJson('/bootstrap')
   expect(Array.isArray(quickAccess.body.places), 'bootstrap returns a places list')
+  expect(quickAccess.body.workspaces.length === 2, 'bootstrap resolves DSH 0.4 workspace environments and skips missing ones')
+  expect(quickAccess.body.workspaces[0]?.title === 'Alpha workspace' && quickAccess.body.workspaces[0]?.path === workspaceAlpha,
+    'bootstrap keeps an explicit workspace title and its default environment main directory')
+  expect(quickAccess.body.workspaces[1]?.title === 'workspace-beta' && quickAccess.body.workspaces[1]?.path === workspaceBeta,
+    'bootstrap falls back to the main directory name when a workspace title is empty')
+  expect(quickAccess.body.defaultDir === workspaceAlpha, 'bootstrap prefers the first valid workspace directory')
   expect(quickAccess.body.places.some(place => place.id === 'desktop'), 'bootstrap exposes an existing Desktop shortcut')
   expect(!quickAccess.body.places.some(place => place.id === 'downloads'), 'missing shortcuts are skipped')
   expect(!quickAccess.body.places.some(place => place.id === 'documents'), 'unreadable shortcuts are skipped')

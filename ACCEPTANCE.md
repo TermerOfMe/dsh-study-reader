@@ -1,5 +1,45 @@
 # 验收记录
 
+## 1.36.3：适配 DSH 0.4.0-rc.1
+
+DSH 桌面更新到 **0.4.0-rc.1**（Host `Runtime.getVersion` 与安装包清单一致）后，插件管理器报告 `study-reader@1.36.2` 的 `engines.dsh` 拒绝当前版本（`incompatible-version`），bundle 的 rows 为空，侧栏“研读”入口消失，`study_annotations` 工具也不再出现。
+
+**升级核对：** 按已安装的 `docs/upgrade-guide/README.md`，从已核实的起点 0.3.0-rc.1 到目标 0.4.0-rc.1 检查了 `v0.3.0-rc.1`、`v0.3.0-rc.2`、`v0.3.0-rc.3`、`v0.3.0-rc.4`、`v0.4.0-alpha.1`、`v0.4.0-alpha.2`、`v0.4.0-alpha.3` 的索引，并阅读会触及本插件的指南。`cordis-associate-colon` 要求把 `ctx.inject()` 中的关联服务键改为冒号形式；`workspace-environment` 说明 Host `Workspace.path` 已移除，必须经 `workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)` 读取默认环境主目录。另核对了 `workspace-client-environments`、`auxiliary-models`、`session-history-events`、`session-search-remote-stream`、`session-search-service`、`session-directory-readers` 与 `llm-type-map-declarations`：插件使用的 `workspaces.list` 快照仍含 `archivedSessionIds`，活动预览已走 `remote.session.events`，`ctx.slots`、`ctx.theme`、`ctx.locale`、`ctx.llm`、`ctx.webServer` 与工具注册接口保持不变。其余未涉及的指南属于 Agent 工厂/团队、压缩、Forge、CUA、工作区文件 RPC、会话停止/分叉、客户端命令、输入触发、PTC、转录宽度和滚动标记等本插件未使用的表面，未逐篇展开。
+
+**改动：**
+
+- `package.json` 与锁文件的 `engines.dsh` 从旧版的逐项声明改为 `^0.4.0-rc.1`，不再声明 0.2.x / 0.3.0-rc.1；版本升至 `1.36.3`。
+- 客户端活动桥接的服务注入从 `remote.session` / `uiSession.sessionStatus` 迁为 `remote:session` / `uiSession:sessionStatus`；属性访问仍保持 `scope.remote.session` 和 `scope.uiSession.sessionStatus`，不改变活动列表的数据来源和交互。
+- Host `/bootstrap` 不再读取已删除的 `workspace.path`，改从 `workspaceRegistry.environments.mainDirectory(workspace.defaultEnvironmentId)` 取得工作区主目录；标题为空时仍退回目录名，某个环境缺失或异常时跳过该工作区，前 8 个有效目录作为文件选择器快捷入口与默认目录的优先顺序。
+
+**自动回归：** 新增 `scripts/test-dsh-compat.mjs`（3 项）验证 0.4 版本声明、冒号关联服务注入和无 `workspace.path` 的 Host 读取；`scripts/test-activity.mjs` 更新服务键断言；`scripts/smoke-host.mjs` 用 DSH 0.4 形状的工作区注册表（无 `path`，含显式标题、空标题和缺失环境三种情况）经真实本地 HTTP 校验 `/bootstrap` 返回的标题、目录与 `defaultDir`。最终 `npm test` 为 **pass 356 / fail 0**；`npm run check`（`version 1.36.3; manifest, lockfile and runtime references are consistent`）、`node --check client.js lib/app.js scripts/test-dsh-compat.mjs`、`git diff --check` 和 `npm pack --dry-run --json` 均通过。
+
+**运行中 DSH 实机验收（Windows 桌面、DSH 0.4.0-rc.1）：**
+
+- 重新启用 `study-reader` bundle 后，插件管理器的 bundle 列表显示 `study-reader@1.36.3`、`enabled: true`、`rows` 含 `include:study-reader` 且不再有 `incompatible-version` 错误。
+- 工具目录重新出现 `study_annotations`；以现有 CS229 PDF 调用只读 `list` 返回 `{"annotations":[]}`，确认 Host 路由与注解存储可用，没有写入或修改批注。
+- 客户端槽位检查显示 `sidebar.panellist` 中 `study-reader` 的注册为 `active: true`，确认新客户端 bundle 已加载并注册入口。
+- 读取窗口截图时 DSH 正停留在“设置 → 账号与余额”弹层，未关闭该弹层或点击研读界面，因此本轮没有重做文件选择器目视、PDF 打开、模型问答或活动铃铛预览的界面验收；工作区 `/bootstrap` 的新结构由 Host smoke 覆盖，活动桥接的服务键由兼容回归覆盖。未修改持久批注，也未改动 DSH 安装目录或用户界面状态。
+
+## 1.36.2：沉浸阅读 P 目录、拖拽实时方框与 Z 摘录夜间同步
+
+用户反馈三项问题：沉浸阅读时缺少查看目录的快捷键；全屏框选时方框只在拖拽结束后出现；深色模式下按 `Z` 保存的 PDF 摘录图仍是白底。本轮只修复这三处，不改变选区数据、批注存储或 HTML 原貌的作者样式。
+
+- **`P` 只在沉浸阅读中接管目录**：`keyboardCommand` 新增显式沉浸参数；正常阅读仍由 `O` 开关目录，`P`、带修饰键的 `P` 和搜索框里的 `P` 均保持原行为。全屏中第一次 `P` 打开现有目录面板，焦点在目录条目上时再次 `P` 由顶层对话框分支关闭；普通 `O` 继续可用。HTML iframe 桥接新增受控 `immersive` 消息，父页面在进入/退出全屏及桥接 ready 时同步状态：只有沉浸态才转发 `P`，普通阅读继续把该字母留给原页面。进入按钮提示和 README 同步写明 `P 看目录`。
+- **拖拽期间实时显示区域框**：根因是全屏模式只绘制全屏元素的子树，旧代码把临时 `.dsr-region-box` 挂到 `document.body`，所以拖动时看不到，指针松开后才由 React 在阅读器内画出永久选区框。`useRegionSelection` 现在按 `document.fullscreenElement ?? document.body` 选择宿主，并检测宿主变化后重建临时框；非全屏仍挂 `<body>`，坐标、最小选区阈值和最终 `crop` 均未改变。
+- **`Z` 摘录图片跟随 DSH 明暗主题**：PDF 页面仍由阅读画布的 CSS 夜间滤镜显示；PDF/Office 的 `ClipThumb`（摘录面板）和 `RegionShot`（提问引用缩略图、悬停图、放大预览）现在用同一个 `PDF_NIGHT_FILTER` 设置 2D `context.filter` 后再 `drawImage`，把夜间配色真正写入摘录位图，浅色模式显式使用 `none`。`usePdfNight` 订阅 DSH `theme/change`，`PdfNightContext` 将状态传给两处画布，改变主题时既有摘录/引用缩略图会重新绘制；抓取坐标、缩放清晰度、发给模型的原始裁切仍不受影响。HTML 原貌继续保留作者样式，不套用滤镜。
+
+**自动回归：** `scripts/test-shortcuts.mjs` 新增 `P` 仅沉浸范围、普通范围/搜索/修饰键不触发的策略断言；`scripts/test-immersive.mjs` 新增 `P` 开关路径、HTML iframe 状态同步、全屏方框宿主断言；`scripts/test-html.mjs` 在真实桥接 VM 中验证普通态不消费 `P`、沉浸消息后才转发、退出后还原；新增并接入 `scripts/test-night-clips.mjs`，在真实无头 Chromium 中确认同一滤镜把白色 `#ffffff` 画成约 `#181818`、黑色文字反转为约 `#d8d8d8`，浅色模式保持 255，并运行源码接线断言。最终 `npm test` 为 **pass 353 / fail 0**；`npm run check`、`node --check client.js lib/html-preview.js scripts/test-night-clips.mjs`、`git diff --check` 通过。
+
+**运行中 DSH 实机验收（Windows、DSH 0.3.0-rc.1、深色主题、用户 CS229 PDF）：**
+
+- 重新启用 `include:study-reader` 后，诊断弹窗显示 **1.36.2**；无障碍树中“沉浸阅读”按钮的提示已更新为“按 · 进入/退出，P 看目录，Esc 退出”，确认运行的是本轮客户端。
+- 点击“沉浸阅读”进入真实全屏后按 `P`：目录面板打开，显示“目录 共 10 章”及章/节列表；再按一次 `P` 目录关闭；`Esc` 正常退出全屏并恢复顶栏、工具栏与问答栏。
+- 全屏深色阅读中按住 Ctrl 拖动约 580×260px：**指针尚未松开时**窗口截图已显示完整的方框边框与半透明填充；松开后出现同一区域的选区工具栏。退出全屏后无残留临时框。
+- 保持深色主题，在当前全屏选区按 `Z`：底部提示“已保存到摘录”，右上“框选摘录 1 条”面板中的截图与选区对应，呈深色纸面、浅色文字，不再是白底；这是会话内的临时摘录，切换主视图后已随组件卸载清除。本轮没有修改持久批注；`study_annotations list` 对当前 PDF 返回空（原样例批注在另一份 HTML 文档）。
+
+未在运行中实例逐项复测的项目：HTML iframe 内的沉浸 `P`、退出沉浸后的普通 `P` 实机按键、主题切换时已打开摘录的实时重绘（均有上面的自动回归；深色下新保存的摘录已实机确认），以及跨平台验证。
+
 ## 1.36.1：修正 HTML 区域截图错位并放大摘录
 
 用户反馈两处问题：有时蓝色框选位置与按 `Z` 后显示的图片不是同一处；区域截图在摘录卡片里太小。本轮只修正 HTML 区域截图的渲染/裁剪与摘录展示，不改动文本或区域选区的数据、高亮/批注和问答语义。

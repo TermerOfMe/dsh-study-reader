@@ -139,6 +139,12 @@ for (const extra of [{ ctrlKey: true, shiftKey: true }, { ctrlKey: true, altKey:
 for (const key of ['g', '+', '=', '-', 'a', 'd', 'ArrowLeft', 'ArrowRight', 'Enter', 'Tab', ' ']) {
   assert.equal(htmlFrameShortcut(frameKey(key)), null, `${key} is not an HTML command`)
 }
+assert.equal(htmlFrameShortcut(frameKey('p')), null, 'ordinary HTML reading keeps the letter P')
+assert.equal(htmlFrameShortcut(frameKey('p'), true), 'command', 'immersive HTML reading forwards P for the outline')
+assert.equal(htmlFrameShortcut(frameKey('P'), true), 'command')
+for (const extra of [{ ctrlKey: true }, { metaKey: true }, { altKey: true }, { shiftKey: true }]) {
+  assert.equal(htmlFrameShortcut(frameKey('p', extra), true), null, 'P keeps modifier combinations native')
+}
 for (const guard of [{ isTrusted: false }, { defaultPrevented: true }, { isComposing: true }, { keyCode: 229 }]) {
   assert.equal(htmlFrameShortcut(frameKey('f', guard)), null, 'synthetic, handled or composing keys never cross the bridge')
   assert.equal(htmlFrameShortcut(frameKey('ArrowDown', guard)), null)
@@ -347,6 +353,25 @@ const dispatchBridgeMessage = data => {
   }
 }
 const wait = milliseconds => new Promise(resolve => setTimeout(resolve, milliseconds))
+
+const beforeOrdinaryP = bridgeMessages.length
+const ordinaryP = bridgeKeydown('p')
+assert.equal(ordinaryP.defaultPrevented, false, 'normal HTML reading does not consume P')
+assert.equal(bridgeMessages.length, beforeOrdinaryP)
+dispatchBridgeMessage({ type: 'immersive', active: true })
+const beforeImmersiveP = bridgeMessages.length
+const immersiveP = bridgeKeydown('p')
+assert.equal(immersiveP.defaultPrevented, true, 'the bridge forwards P once the parent enters immersive reading')
+assert.deepEqual(
+  { type: bridgeMessages[beforeImmersiveP].type, phase: bridgeMessages[beforeImmersiveP].phase,
+    key: bridgeMessages[beforeImmersiveP].key, code: bridgeMessages[beforeImmersiveP].code },
+  { type: 'shortcut', phase: 'keydown', key: 'p', code: 'KeyP' },
+)
+bridgeKeyup('p', 'KeyP')
+dispatchBridgeMessage({ type: 'immersive', active: false })
+const beforeRestoredP = bridgeMessages.length
+assert.equal(bridgeKeydown('p').defaultPrevented, false, 'leaving immersive restores the page\'s literal P')
+assert.equal(bridgeMessages.length, beforeRestoredP)
 
 // A multi-block selection is anchored by text offsets, not screen coordinates.
 const selectionRange = createBridgeRange()

@@ -112,8 +112,8 @@ test('the immersive class is wired to StudyPage and its top-bar entry is availab
   assert.ok(source.includes("doc !== null && doc.canPreview"))
   assert.ok(source.includes("'aria-label': t('immersive')"))
   assert.ok(source.includes("title: t('immersiveHint')"))
-  assert.ok(source.includes("immersiveHint: '沉浸阅读（全屏，仅保留原貌与问答；按 · 进入/退出，Esc 退出）'"))
-  assert.ok(source.includes("immersiveHint: 'Immersive reading (full screen with only the original and Q&A; · toggles, Esc exits)'"))
+  assert.ok(source.includes("immersiveHint: '沉浸阅读（全屏，仅保留原貌与问答；按 · 进入/退出，P 看目录，Esc 退出）'"))
+  assert.ok(source.includes("immersiveHint: 'Immersive reading (full screen with only the original and Q&A; · toggles, P views contents, Esc exits)'"))
 })
 
 test('the dot/backquote command toggles the existing immersive entry and exit instead of adding another path', () => {
@@ -122,6 +122,28 @@ test('the dot/backquote command toggles the existing immersive entry and exit in
   assert.match(branch[1], /if \(immersiveRef\.current\) exitImmersive\(\)/)
   assert.match(branch[1], /else void enterImmersive\(\)/)
   assert.ok(source.includes("event.code === 'Backquote' || literal === '·' || literal === '`' || literal === '~'"))
+})
+
+test('P opens the existing outline only in immersive reading and can close it again', () => {
+  assert.ok(source.includes("function keyboardCommand(event, scope, immersive = false)"))
+  assert.ok(source.includes("if (immersive === true && literal === 'p' && (scope === 'page' || scope === 'reader')) return 'toc'"))
+  assert.ok(source.includes("keyboardCommand(event, 'page', immersiveRef.current)"))
+  assert.ok(source.includes("keyboardCommand(event, 'reader', immersiveRef.current)"))
+  const dialogBranch = source.match(/if \(dialogs\.length\) \{([\s\S]*?)\n        \}\n        if \(event\.key === 'Escape'\)/)
+  assert.ok(dialogBranch, 'the top-dialog branch must stay extractable')
+  assert.match(dialogBranch[1], /tocOpen && dialogs\[dialogs\.length - 1\] === tocRef\.current[\s\S]*keyboardCommand\(event, 'page', immersiveRef\.current\) === 'toc'[\s\S]*setTocOpen\(false\)/)
+  assert.ok(source.includes("postToFrame({ type: 'immersive', active: immersiveRef.current })"))
+  assert.match(source, /h\(HtmlOriginalView, \{[\s\S]*?\n\s+immersive,/)
+})
+
+test('the PDF region draft box is mounted inside the fullscreen top layer during a drag', () => {
+  const start = source.indexOf('        const boxElement = () => {')
+  const end = source.indexOf('        const removeBox = () => {', start)
+  assert.ok(start >= 0 && end > start, 'the draft-box factory must stay extractable')
+  const factory = source.slice(start, end)
+  assert.ok(factory.includes('const host = document.fullscreenElement ?? document.body'))
+  assert.ok(factory.includes('host.appendChild(box)'), 'the draft must be appended to the element fullscreen actually paints')
+  assert.ok(!factory.includes('document.body.appendChild(box)'), 'a body-level draft disappears while the reader is full screen')
 })
 
 test('immersive CSS hides plugin chrome but never the two content panes or the composer', () => {

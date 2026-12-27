@@ -33,6 +33,10 @@ globalThis.__ModuleLoader__.load({
     })()
     const STORE_PREFIX = 'dsh.study-reader.v1.'
     const HTML_CHANNEL = 'study-reader-html-v1'
+    // Keep the reading surface and the Z excerpt canvases on the same night
+    // transform. CSS uses this for PDF pages; 2D canvases bake it in so a
+    // saved excerpt is dark even outside the filtered reader surface.
+    const PDF_NIGHT_FILTER = 'invert(90%) hue-rotate(180deg) brightness(.94)'
     const MAX_SELECTION = 8000
     const TARGET_LANGUAGES = [
       ['zh-CN', '简体中文', 'Simplified Chinese'],
@@ -107,7 +111,7 @@ globalThis.__ModuleLoader__.load({
         shortcutNeedsSelection: '请先选择文字或框选页面区域',
         shortcutQuestion: 'Q 聚焦提问',
         immersive: '沉浸阅读',
-        immersiveHint: '沉浸阅读（全屏，仅保留原貌与问答；按 · 进入/退出，Esc 退出）',
+        immersiveHint: '沉浸阅读（全屏，仅保留原貌与问答；按 · 进入/退出，P 看目录，Esc 退出）',
         immersiveUnsupported: '当前窗口无法进入全屏，无法开启沉浸阅读。',
         immersiveFailed: '进入沉浸阅读失败：{message}',
         immersiveExitFailed: '无法退出沉浸阅读：{message}',
@@ -518,7 +522,7 @@ globalThis.__ModuleLoader__.load({
         shortcutNeedsSelection: 'Select text or a page region first',
         shortcutQuestion: 'Q focuses the question box',
         immersive: 'Immersive reading',
-        immersiveHint: 'Immersive reading (full screen with only the original and Q&A; · toggles, Esc exits)',
+        immersiveHint: 'Immersive reading (full screen with only the original and Q&A; · toggles, P views contents, Esc exits)',
         immersiveUnsupported: 'This window cannot enter full screen, so immersive reading could not start.',
         immersiveFailed: 'Could not start immersive reading: {message}',
         immersiveExitFailed: 'Could not leave immersive reading: {message}',
@@ -1612,7 +1616,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     // Pure keyboard policy. Text inputs keep literal WASD; navigation scopes
     // normalize them before dispatch so every supported arrow has an alias.
-    function keyboardCommand(event, scope) {
+    function keyboardCommand(event, scope, immersive = false) {
       if (event.defaultPrevented || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229) return null
       const literal = String(event.key).toLowerCase()
       if (event.ctrlKey || event.metaKey) {
@@ -1643,6 +1647,10 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       if ((scope === 'page' || scope === 'reader') &&
           (event.code === 'Backquote' || literal === '·' || literal === '`' || literal === '~')) return 'immersive'
       if (event.shiftKey) return null
+      // P belongs to the immersive reader only: the normal top-bar TOC button
+      // already has O, while full screen hides that button. P opens the same
+      // outline and closes it when the outline is the top dialog.
+      if (immersive === true && literal === 'p' && (scope === 'page' || scope === 'reader')) return 'toc'
       if (scope === 'reader') return ({ arrowleft: 'previous-page', arrowright: 'next-page', arrowup: 'scroll-up', arrowdown: 'scroll-down', g: 'page-number' })[key] ?? null
       return ({ f: 'search', o: 'toc', q: 'ask', x: 'new-chat', c: 'explain', t: 'translate', e: 'highlight', r: 'note', z: 'clip' })[literal] ?? null
     }
@@ -1927,10 +1935,16 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         let drag = null
         let box = null
         const boxElement = () => {
-          if (box !== null) return box
+          const host = document.fullscreenElement ?? document.body
+          if (box !== null && box.parentNode === host) return box
+          if (box !== null) box.remove()
           box = document.createElement('div')
           box.className = 'dsr-region-box'
-          document.body.appendChild(box)
+          // Fullscreen paints only the fullscreen element's subtree. A draft
+          // appended to <body> is invisible while the reader is full screen,
+          // which used to hide the rectangle until pointerup created the
+          // ordinary selection overlay inside the reader.
+          host.appendChild(box)
           return box
         }
         const removeBox = () => {
@@ -3425,6 +3439,30 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       return { lang, t }
     }
 
+    function isPdfNight(snapshot) {
+      return snapshot?.active?.colorScheme === 'dark'
+    }
+
+    /** Follow DSH's active theme for PDF excerpts and quote previews. */
+    function usePdfNight(ctx) {
+      const [night, setNight] = useState(() => {
+        try { return isPdfNight(ctx.theme.getTheme()) } catch { return false }
+      })
+      useEffect(() => {
+        let stop = null
+        try {
+          stop = ctx.on('theme/change', snapshot => setNight(isPdfNight(snapshot)))
+        } catch { /* the reading view still works without theme events */ }
+        try { setNight(isPdfNight(ctx.theme.getTheme())) } catch {}
+        return () => {
+          if (typeof stop === 'function') {
+            try { stop() } catch { /* already disposed */ }
+          }
+        }
+      }, [ctx])
+      return night
+    }
+
     function panelLabel(ctx) {
       try {
         return ctx.locale.getLocale().active.startsWith('en') ? 'Study' : '研读'
@@ -3437,6 +3475,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     const CitationContext = React.createContext(null)
     const CitationReferencesContext = React.createContext(null)
+    const PdfNightContext = React.createContext(false)
     function citationReferenceId(token) {
       const match = /^\[R(\d+)[·.]/.exec(token)
       return match === null ? '' : 'R' + match[1]
@@ -5081,6 +5120,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     function RegionShot({ docId, pdfPage, crop, pixelWidth = 480, className }) {
       const canvasRef = useRef(null)
+      const pdfNight = React.useContext(PdfNightContext)
       const [state, setState] = useState('loading')
       useEffect(() => {
         const page = Number(pdfPage)
@@ -5107,7 +5147,9 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           canvas.width = outputWidth
           canvas.height = outputHeight
           context.imageSmoothingQuality = 'high'
+          context.filter = pdfNight ? PDF_NIGHT_FILTER : 'none'
           context.drawImage(image, x * image.naturalWidth, y * image.naturalHeight, sourceWidth, sourceHeight, 0, 0, outputWidth, outputHeight)
+          context.filter = 'none'
           setState('ready')
         }
         image.onerror = () => { if (!cancelled) setState('failed') }
@@ -5118,7 +5160,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           image.onload = null
           image.onerror = null
         }
-      }, [docId, pdfPage, crop, pixelWidth])
+      }, [docId, pdfPage, crop, pixelWidth, pdfNight])
       if (state === 'failed') return h('span', { className: cls('dsr-region-shot', 'is-failed', className) }, h(Icon, { name: 'alert', size: 12 }))
       return h('span', { className: cls('dsr-region-shot', state !== 'ready' && 'is-loading', className) },
         h('canvas', { ref: canvasRef, 'aria-hidden': true }))
@@ -6225,6 +6267,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     function ClipThumb({ docId, clip, t, onAspect, onSettled }) {
       const canvasRef = useRef(null)
+      const pdfNight = React.useContext(PdfNightContext)
       const [failed, setFailed] = useState(false)
       const [loaded, setLoaded] = useState(false)
       const [shouldLoad, setShouldLoad] = useState(() => typeof IntersectionObserver === 'undefined')
@@ -6268,7 +6311,9 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           canvas.height = height
           context.imageSmoothingEnabled = true
           context.imageSmoothingQuality = 'high'
+          context.filter = pdfNight ? PDF_NIGHT_FILTER : 'none'
           context.drawImage(image, crop.x * image.naturalWidth, crop.y * image.naturalHeight, sourceWidth, sourceHeight, 0, 0, width, height)
+          context.filter = 'none'
           onAspect?.(width / height)
           setLoaded(true)
           settle()
@@ -6280,7 +6325,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         }
         image.src = `${APP_BASE}/page?id=${encodeURIComponent(docId)}&n=${clip.pdfPage}&w=${clipPageRenderWidth(clip.crop?.width)}`
         return () => { cancelled = true; image.onload = null; image.onerror = null }
-      }, [docId, clip, shouldLoad])
+      }, [docId, clip, shouldLoad, pdfNight])
       if (failed) return h('span', { className: 'dsr-clip-crop dsr-clip-failed' }, h(Icon, { name: 'alert', size: 12 }))
       return h('span', { className: 'dsr-clip-crop' },
         h('canvas', { ref: canvasRef, className: cls('dsr-clip-canvas', !loaded && 'is-loading'), 'aria-hidden': true }))
@@ -7219,9 +7264,11 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         ))
     }
 
-    function HtmlOriginalView({ doc, t, annotations, onNotes, onSelect, onPositionBlock, onProgress, controlsRef, jumpRequest, onShortcutRelease, clearSelectionToken }) {
+    function HtmlOriginalView({ doc, t, annotations, immersive, onNotes, onSelect, onPositionBlock, onProgress, controlsRef, jumpRequest, onShortcutRelease, clearSelectionToken }) {
       const frameRef = useRef(null)
       const bridgeCapabilityRef = useRef('')
+      const immersiveRef = useRef(immersive)
+      immersiveRef.current = immersive === true
       const annotationsRef = useRef(annotations)
       annotationsRef.current = annotations
       const loadedRef = useRef(false)
@@ -7280,6 +7327,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             setLoaded(true)
             restoreAndJump()
             postAnnotations()
+            postToFrame({ type: 'immersive', active: immersiveRef.current })
             return
           }
           if (bridgeCapabilityRef.current === '' || data.capability !== bridgeCapabilityRef.current) return
@@ -7390,6 +7438,13 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         if (!loadedRef.current) return
         postAnnotations()
       }, [annotations, postAnnotations])
+
+      // P is an immersive-only shortcut. Tell the opaque iframe bridge when
+      // that mode changes so it can forward P without taking the letter away
+      // from the page in ordinary reading.
+      useEffect(() => {
+        if (loadedRef.current) postToFrame({ type: 'immersive', active: immersiveRef.current })
+      }, [immersive, postToFrame])
 
       useEffect(() => {
         if (clearSelectionToken > 0) postToFrame({ type: 'clear-selection' })
@@ -9486,6 +9541,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
 
     function StudyPage({ ctx, activityBridge }) {
       const { t, lang } = useI18n(ctx)
+      const pdfNight = usePdfNight(ctx)
       const [boot, setBoot] = useState(null)
       const [bootError, setBootError] = useState('')
       const [doc, setDoc] = useState(null)
@@ -10907,7 +10963,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         if (dialogs.length) {
           // O is also the close shortcut while the outline is open. Other
           // dialogs own their keys; none can accidentally flip the PDF.
-          if (tocOpen && dialogs[dialogs.length - 1] === tocRef.current && !isKeyboardInput(event.target) && keyboardCommand(event, 'page') === 'toc' && !event.repeat) {
+          if (tocOpen && dialogs[dialogs.length - 1] === tocRef.current && !isKeyboardInput(event.target) && keyboardCommand(event, 'page', immersiveRef.current) === 'toc' && !event.repeat) {
             event.preventDefault(); event.stopPropagation(); setTocOpen(false)
           }
           return
@@ -10924,7 +10980,8 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
         }
         if (!doc || isKeyboardInput(event.target)) return
         const reading = event.target.closest?.('.dsr-original') || event.target === root
-        const command = keyboardCommand(event, 'page') ?? (reading ? keyboardCommand(event, 'reader') : null)
+        const command = keyboardCommand(event, 'page', immersiveRef.current) ??
+          (reading ? keyboardCommand(event, 'reader', immersiveRef.current) : null)
         if (!command) return
         event.preventDefault(); event.stopPropagation()
         if (['previous-page','next-page','scroll-up','scroll-down','zoom-in','zoom-out'].includes(command)) { readerControlsRef.current?.(command, event); return }
@@ -10989,7 +11046,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
       if (doc?.extractionError) problems.push(doc.extractionError)
       if (engine === 'pdfjs') problems.push(t('diagNoPdfium'))
 
-      return h(CitationContext.Provider, { value: openEvidence }, h('div', { className: cls('dsr-root', immersive && 'dsr-immersive'), ref: rootRef, tabIndex: -1, onKeyDownCapture: onReaderKeyCapture, onKeyDown: onReaderKeyDown },
+      return h(PdfNightContext.Provider, { value: pdfNight }, h(CitationContext.Provider, { value: openEvidence }, h('div', { className: cls('dsr-root', immersive && 'dsr-immersive'), ref: rootRef, tabIndex: -1, onKeyDownCapture: onReaderKeyCapture, onKeyDown: onReaderKeyDown },
         h(TopBar, {
           doc,
           t,
@@ -11061,6 +11118,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
                     doc,
                     t,
                     annotations,
+                    immersive,
                     onNotes: () => setNotesDialog({initial:null}),
                     onSelect: onPdfSelection,
                     onPositionBlock: onPdfPosition,
@@ -11296,7 +11354,7 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
             }, item.message))
           )
           : null
-      ))
+      )))
     }
 
     return {
@@ -11311,9 +11369,9 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           'workspaces',
           'uiWorkspace',
           'remote',
-          'remote.session',
+          'remote:session',
           'uiSession',
-          'uiSession.sessionStatus',
+          'uiSession:sessionStatus',
         ], scope => {
           scope.effect(() => {
             const sessionList = scope.sessions.list
@@ -11347,9 +11405,9 @@ h3.dsr-h{font-size:16.5px;margin:21px 0 9px}
           // intact. Both PDFium and PDF.js, in either paging mode, share this
           // canvas class. Hue rotation keeps chart hues closer to the source;
           // brightness softens white text and gives white paper a #181818 base.
-          night.textContent = '.dsr-root{--dsr-pdf-filter:invert(90%) hue-rotate(180deg) brightness(.94)}'
+          night.textContent = `.dsr-root{--dsr-pdf-filter:${PDF_NIGHT_FILTER}}`
           const syncTheme = snapshot => {
-            night.media = snapshot.active.colorScheme === 'dark' ? 'all' : 'not all'
+            night.media = isPdfNight(snapshot) ? 'all' : 'not all'
           }
           syncTheme(ctx.theme.getTheme())
           document.head.appendChild(style)
