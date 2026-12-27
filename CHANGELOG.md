@@ -6,6 +6,9 @@ the project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- 维护者发布脚本 `npm run release`：默认提交当前改动、运行检查与完整测试、推送 `origin/main`、发布 npm 并等待 registry 的 `latest` 标签确认；通过 npm 的浏览器验证链接自动处理发布时的两步验证，凭据只在内存中使用。支持 `--dry-run`、`--verify-only`、`--skip-tests`、`--skip-publish`、`--skip-push` 和第二参数排除本地文件（默认读取 `.local/release-exclude.txt`）。
+
 ### Planned
 - Print / export of the original document.
 - Multi-document tabs.
